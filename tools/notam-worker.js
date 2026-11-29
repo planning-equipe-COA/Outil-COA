@@ -313,11 +313,12 @@ async function traffic(origin, env) {
   if (!ORIGINS.includes(origin)) return json({ error: 'refusé' }, 403, origin);
   const cache = caches.default, key = new Request('https://notam-cache.local/traffic');
   const hit = await cache.match(key);
-  if (hit) return json(await hit.json(), 200, origin, { 'X-Cache': 'HIT' });
+  if (hit) { const hb = await hit.json(); return json(hb, hb.error ? 502 : 200, origin, { 'X-Cache': 'HIT' }); }
   const [la, lo] = LFML_POS, tok = await osToken(env).catch(() => null);
   const url = `https://opensky-network.org/api/states/all?lamin=${(la - .7).toFixed(2)}&lomin=${(lo - .95).toFixed(2)}&lamax=${(la + .7).toFixed(2)}&lomax=${(lo + .95).toFixed(2)}`;
   const r = await fetch(url, tok ? { headers: { Authorization: 'Bearer ' + tok } } : {});
-  if (!r.ok) return json({ error: 'OpenSky ' + r.status, auth: !!tok }, 502, origin);
+  if (!r.ok) { const eb = { error: 'OpenSky ' + r.status, auth: !!tok }; // échec gardé 1 min : pas un appel par téléphone
+    await cache.put(key, new Response(JSON.stringify(eb), { headers: { 'Cache-Control': 'max-age=60' } })); return json(eb, 502, origin); }
   const j = await r.json(), rad = Math.PI / 180;
   const nm = (a, b) => { const dl = (a[0] - b[0]) * rad, dn = (a[1] - b[1]) * rad, x = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dn / 2) ** 2; return 3440 * 2 * Math.asin(Math.sqrt(x)); };
   // states : [icao24, callsign, pays, t_pos, t_contact, lon, lat, alt_baro (m), au sol, vitesse (m/s), route, vz (m/s), …, alt_geo, squawk]

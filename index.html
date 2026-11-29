@@ -1084,6 +1084,7 @@ function icaoToIata(c){const m=MRS_AL.find(x=>x[2]===c);if(m)return m[1];const r
 function icaoName(c){const m=MRS_AL.find(x=>x[2]===c);if(m)return m[0];const r=loaded===true&&AL.find(x=>x[1]===c&&x[5]===true&&!/air force|a[ée]rienne fran|navy|army|arm[ée]e|military|militar|coast ?guard|police|gendarmerie|douane|s[ée]curit[ée] civile|government|gouvernement|ministry/i.test(x[2]+" "+x[3]));return r?r[2]:""}
 async function trafficLoad(force){if(TR.loading||!NOTAM_URL)return;if(!force&&Date.now()-TR.at<120e3)return;TR.loading=true;
   try{const r=await fetch(`${NOTAM_URL}?traffic=1`,{cache:"no-store"}),j=await r.json();if(j.error||!Array.isArray(j.ac))throw new Error(j.error||"pas de données");
+    if(TR.data&&j.at!==TR.data.at){TR.prev={};TR.data.ac.forEach(x=>TR.prev[x.id]=x.d)} // distances du relevé précédent : l'avion se rapproche-t-il ?
     TR.data=j;TR.err=""}catch(e){TR.err=e.message}TR.at=Date.now();TR.loading=false;if(tab==="home"||tab==="vols")render();bnavRender()}
 function trafficLine(){if(!TR.at)return "";const D=TR.data;
   if(TR.err&&(!D||Date.now()-D.at>6*60e3))return `<p class="sub" style="margin:10px 2px">Trafic ADS-B en direct (OpenSky) : indisponible (${esc(TR.err)}).</p>`;
@@ -1096,6 +1097,8 @@ function trafficAlerts(){const D=TR.data;if(!D||Date.now()-D.at>6*60e3)return []
     if(SQ_TXT[a.sq]){out.push({k:"sq",a,txt:`Squawk ${a.sq} (${SQ_TXT[a.sq]}) : ${a.cs||a.id} à ${a.d} NM${a.alt!=null?", "+a.alt.toLocaleString("fr-FR")+" ft":""}`});continue}
     const m=/^([A-Z]{3})(\d[A-Z0-9]{0,4})$/.exec(a.cs);if(!m||a.sol||a.alt==null||a.alt>10000||a.d>35)continue;
     if(a.vz!=null&&a.vz>300)continue; // en montée : départ
+    /* il faut qu'il vienne vers MRS : en descente, ou plus proche qu'au relevé précédent (un départ en palier s'éloigne) */
+    const closer=TR.prev&&TR.prev[a.id]!=null&&TR.prev[a.id]-a.d>=1;if(!(a.vz!=null&&a.vz<-300)&&!closer)continue;
     const iata=icaoToIata(m[1]);if(!iata&&!icaoName(m[1]))continue; // pas une compagnie connue (militaire, école…)
     const exp=arr.some(v=>{const dt=volMs(v.t)-now;if(dt<-90*60e3||dt>150*60e3)return false;
       return (v.cs&&v.cs===a.cs)||(iata&&String(v.n).split(" ")[0]===iata)});

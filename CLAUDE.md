@@ -513,4 +513,11 @@ L'utilisateur échange en français.
   (403 : curl, scripts, autres sites) et plafonne à `VOL_MAX_PER_HOUR` = 30 vérifications nouvelles par heure, tous téléphones
   confondus (compteur dans le cache, clé `vol-count/<heure>` ; réponses en cache 5 min non comptées). Protège le quota
   AeroDataBox. Testé en local (tp5). L'en-tête Origin peut être imité par un script : le plafond reste la vraie garantie.
+- **Relecture du trafic ADS-B (29/11/2026, session Mac)** : `trafficAlerts` exige en plus que l'avion vienne vers MRS (en
+  descente < −300 ft/min, ou ≥ 1 NM plus proche qu'au relevé précédent, `TR.prev`) : un départ MRS en palier (ex. RYR à 6 000 ft,
+  vz 0) déclenchait un faux « dérouté ? » quand la compagnie n'avait pas d'arrivée prévue. Testé (2 relevés simulés : départ en
+  palier écarté, AF attendu écarté, descente et rapprochement signalés, 7700 signalé). Relais : échec OpenSky gardé 1 min (sinon
+  un appel par téléphone). Quota OpenSky vérifié : 1 crédit par appel (carré ~2,7 deg²), **400/jour sans compte** → insuffisant
+  pour une équipe (relecture 2 min, cache 90 s : jusqu'à ~900/jour) → brancher le compte de Raph (secrets OPENSKY_CLIENT_ID /
+  OPENSKY_CLIENT_SECRET, 4 000/jour). Conditions OpenSky : usage non commercial / recherche — signalé à Raph.
 
