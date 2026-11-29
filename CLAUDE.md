@@ -533,4 +533,9 @@ L'utilisateur échange en français.
   à nous). Ajouts : délai max 5 s pour OpenSky (8 s adsb.lol), après un échec OpenSky sauté 30 min (`opensky-down`).
   Appel direct depuis le téléphone impossible : ni OpenSky (CORS limité à son site) ni adsb.lol / adsb.fi n'autorisent les
   navigateurs. Piste si adsb.lol s'épuise : petit relais hors Cloudflare (ex. Deno Deploy) pour OpenSky, à tester.
+- **Relais OpenSky hors Cloudflare : en attente (29/11/2026, décision de Raph : rester sur adsb.lol et tester)**. Compte OpenSky
+  de Raph vérifié depuis un Mac (jeton OK, 4 000 crédits/jour). Deno Deploy (plus d'inscriptions, arrêt avril 2027) et Val Town
+  (arrêt 10/01/2027) écartés. Code prêt : `tools/opensky-relay.js` (export default (req) → ?ping=1, ?states=1 avec X-Relay-Key ;
+  env OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET / RELAY_KEY), réutilisable sur Vercel / Netlify si adsb.lol ne suffit pas
+  (il faudrait alors brancher le relais Cloudflare dessus). Piste gratuite : écrire au support OpenSky.
 
