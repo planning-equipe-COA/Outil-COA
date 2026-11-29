@@ -305,7 +305,7 @@ async function osToken(env) {
   if (osTok && osTok.exp > Date.now() + 60e3) return osTok.t;
   const r = await fetch('https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.OPENSKY_CLIENT_ID, client_secret: env.OPENSKY_CLIENT_SECRET }) });
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.OPENSKY_CLIENT_ID, client_secret: env.OPENSKY_CLIENT_SECRET }), signal: AbortSignal.timeout(5000) });
   if (!r.ok) return null;
   const j = await r.json(); osTok = { t: j.access_token, exp: Date.now() + (j.expires_in || 1800) * 1000 }; return osTok.t;
 }
@@ -314,7 +314,7 @@ const nmTo = (lat, lon) => { const rad = Math.PI / 180, [a0, b0] = LFML_POS, dl 
 async function trafficOpenSky(env) {
   const [la, lo] = LFML_POS, tok = await osToken(env).catch(() => null);
   const url = `https://opensky-network.org/api/states/all?lamin=${(la - .7).toFixed(2)}&lomin=${(lo - .95).toFixed(2)}&lamax=${(la + .7).toFixed(2)}&lomax=${(lo + .95).toFixed(2)}`;
-  const r = await fetch(url, tok ? { headers: { Authorization: 'Bearer ' + tok } } : {});
+  const r = await fetch(url, { headers: tok ? { Authorization: 'Bearer ' + tok } : {}, signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error('OpenSky ' + r.status);
   const j = await r.json();
   // states : [icao24, callsign, pays, t_pos, t_contact, lon, lat, alt_baro (m), au sol, vitesse (m/s), route, vz (m/s), …, alt_geo, squawk]
@@ -325,7 +325,7 @@ async function trafficOpenSky(env) {
 }
 // adsb.lol : rayon 40 NM autour de LFML, format readsb (alt_baro en ft ou « ground », baro_rate en ft/min)
 async function trafficAdsbLol() {
-  const [la, lo] = LFML_POS, r = await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/40`, { headers: { 'User-Agent': 'coa-outils-worker' } });
+  const [la, lo] = LFML_POS, r = await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/40`, { headers: { 'User-Agent': 'coa-outils-worker' }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error('adsb.lol ' + r.status);
   const j = await r.json();
   const ac = (j.ac || []).filter(x => x.lat != null && x.lon != null).map(x => { const sol = x.alt_baro === 'ground';
@@ -340,8 +340,12 @@ async function traffic(origin, env) {
   const hit = await cache.match(key);
   if (hit) { const hb = await hit.json(); return json(hb, hb.error ? 502 : 200, origin, { 'X-Cache': 'HIT' }); }
   // 1) OpenSky (compte de Raph si secrets présents) ; 2) secours adsb.lol (sans clé, licence ODbL) si OpenSky échoue ou est épuisé
+  // OpenSky injoignable depuis Cloudflare (522 constaté le 29/11/2026) : après un échec, on le saute 30 min (pas 5 s d'attente à chaque fois)
   let body = null, osErr = '';
-  try { body = await trafficOpenSky(env); } catch (e) { osErr = String(e.message || e); }
+  const osDown = new Request('https://notam-cache.local/opensky-down'), down = await cache.match(osDown);
+  if (down) osErr = (await down.text()) + ' (pause 30 min)';
+  else { try { body = await trafficOpenSky(env); } catch (e) { osErr = String(e.message || e);
+    await cache.put(osDown, new Response(osErr, { headers: { 'Cache-Control': 'max-age=1800' } })); } }
   if (!body) {
     try { body = await trafficAdsbLol(); body.secours = osErr; }
     catch (e) { const eb = { error: `${osErr} ; secours ${String(e.message || e)}` }; // échec gardé 1 min : pas un appel par téléphone

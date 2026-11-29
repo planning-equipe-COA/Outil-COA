@@ -526,4 +526,11 @@ L'utilisateur échange en français.
   Les deux en panne → erreur gardée 1 min. Appli : la ligne d'état indique la source. Alternatives regardées : adsb.fi (non
   commercial), airplanes.live (403 depuis un serveur) ; adsb.lol limité à 500/jour **par IP** (IP Cloudflare partagées) →
   secours seulement, OpenSky avec compte reste la source principale. Testé en local (tp6 : 4 cas).
+- **OpenSky injoignable depuis Cloudflare (29/11/2026)** : depuis le relais, OpenSky répond 522 (deux essais), y compris le jeton
+  OAuth (d'où auth:false) ; depuis un poste ordinaire, 200 en 0,2 s → blocage des IP Cloudflare Workers probable. Compte de Raph
+  branché (secrets OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET, à garder si OpenSky lève le blocage). En pratique la source est
+  **adsb.lol** ; son quota de 500/jour est partagé avec les autres sites Cloudflare (497 → 441 en quelques minutes avec 2 appels
+  à nous). Ajouts : délai max 5 s pour OpenSky (8 s adsb.lol), après un échec OpenSky sauté 30 min (`opensky-down`).
+  Appel direct depuis le téléphone impossible : ni OpenSky (CORS limité à son site) ni adsb.lol / adsb.fi n'autorisent les
+  navigateurs. Piste si adsb.lol s'épuise : petit relais hors Cloudflare (ex. Deno Deploy) pour OpenSky, à tester.
 
