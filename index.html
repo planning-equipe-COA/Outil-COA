@@ -1087,9 +1087,9 @@ async function trafficLoad(force){if(TR.loading||!NOTAM_URL)return;if(!force&&Da
     if(TR.data&&j.at!==TR.data.at){TR.prev={};TR.data.ac.forEach(x=>TR.prev[x.id]=x.d)} // distances du relevé précédent : l'avion se rapproche-t-il ?
     TR.data=j;TR.err=""}catch(e){TR.err=e.message}TR.at=Date.now();TR.loading=false;if(tab==="home"||tab==="vols")render();bnavRender()}
 function trafficLine(){if(!TR.at)return "";const D=TR.data;
-  if(TR.err&&(!D||Date.now()-D.at>6*60e3))return `<p class="sub" style="margin:10px 2px">Trafic ADS-B en direct (OpenSky) : indisponible (${esc(TR.err)}).</p>`;
+  if(TR.err&&(!D||Date.now()-D.at>6*60e3))return `<p class="sub" style="margin:10px 2px">Trafic ADS-B en direct (OpenSky, secours adsb.lol) : indisponible (${esc(TR.err)}).</p>`;
   if(!D)return "";const n=D.ac.filter(a=>!a.sol).length;
-  return `<p class="sub" style="margin:10px 2px">Trafic ADS-B en direct (OpenSky${D.auth?"":", sans compte"}) : ${n} avion${n>1?"s":""} en vol autour de LFML · relu à ${new Date(D.at).toISOString().slice(11,16)}Z. Sert à repérer un avion en approche non prévu.</p>`}
+  return `<p class="sub" style="margin:10px 2px">Trafic ADS-B en direct (${D.src==="adsb.lol"?"adsb.lol, secours : OpenSky indisponible":"OpenSky"+(D.auth?"":", sans compte")}) : ${n} avion${n>1?"s":""} en vol autour de LFML · relu à ${new Date(D.at).toISOString().slice(11,16)}Z. Sert à repérer un avion en approche non prévu.</p>`}
 const SQ_TXT={"7700":"urgence","7600":"panne radio","7500":"intervention illicite"};
 function trafficAlerts(){const D=TR.data;if(!D||Date.now()-D.at>6*60e3)return [];const now=Date.now(),out=[];
   const arr=VL.data?[...VL.data.arr,...(Array.isArray(VL.data.ga)?VL.data.ga.filter(f=>f.d==="A").map(f=>({n:f.n,t:f.t,cs:f.cs})):[])]:[];
@@ -1935,7 +1935,7 @@ function volsSearch(q){if(!volsFresh())return null;const c=q.replace(/\s/g,"");i
 /* bandeau d'alertes de l'accueil : vols annulés et gros retards (aujourd'hui, à venir) */
 function homeAlerts(){if(!volsFresh())return "";const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const items=[];
   {const nu=ntImportant().filter(ntUrgent);if(nu.length)items.push(`<div class="wxa danger" data-go="notam"><b>NOTAM en cours</b> : ${nu.slice(0,2).map(n=>`${esc(n.id)} ${esc(String(n.text||"").replace(/\s+/g," ").slice(0,70))}`).join(" · ")}${nu.length>2?" …":""}</div>`)}
-  {const dv=trafficAlerts();dv.forEach(x=>items.push(`<div class="wxa danger" data-go="vols"><b>${esc(x.txt)}</b> <span class="sub">(ADS-B OpenSky, à confirmer avec la tour)</span></div>`))}
+  {const dv=trafficAlerts();dv.forEach(x=>items.push(`<div class="wxa danger" data-go="vols"><b>${esc(x.txt)}</b> <span class="sub">(trafic ADS-B, à confirmer avec la tour)</span></div>`))}
   const hl0=volsHealth();if(hl0)items.push(hl0.replace('style="margin:8px 0"','data-go="vols"'));
   const canc=[...dep.map(v=>[v,0]),...arr.map(v=>[v,1])].filter(([v])=>v.cls==="annulee"&&volMs(v.t)>now-2*3600e3);
   if(canc.length)items.push(`<div class="wxa danger" data-go="vols"><b>${canc.length} vol${canc.length>1?"s":""} annulé${canc.length>1?"s":""}</b> : ${canc.slice(0,4).map(([v,a])=>`${esc(v.n)} ${a?"de":"vers"} ${esc(v.ville)} (${esc(volZ(v.t))}Z)`).join(", ")}${canc.length>4?"…":""}</div>`);
@@ -2482,7 +2482,7 @@ function render(){
     case "home":if(q){tab="all";return render()}h=homeView();break;
     case "wx":h=wxCard(true)+procLinks("Procédures liées",[["LVP","Procédure LVP (faible visibilité)"],["Dégivrage","Dégivrage hiver"]])+freqView();wxLoad();break;
     case "notam":h=notamView(q);notamLoad();break;
-    case "vols":if(PREV_TAB!=="vols"&&!VL.keep)VL.dir="arr";VL.keep=false;trafficLoad();h=(q?"":trafficAlerts().map(x=>`<div class="wxa danger" style="margin:6px 0"><b>${esc(x.txt)}</b><br><span class="sub">Vu sur le trafic ADS-B en direct (OpenSky), à confirmer avec la tour.</span></div>`).join(""))+volsView(q)+trafficLine();volsLoad();break;
+    case "vols":if(PREV_TAB!=="vols"&&!VL.keep)VL.dir="arr";VL.keep=false;trafficLoad();h=(q?"":trafficAlerts().map(x=>`<div class="wxa danger" style="margin:6px 0"><b>${esc(x.txt)}</b><br><span class="sub">Vu sur le trafic ADS-B en direct, à confirmer avec la tour.</span></div>`).join(""))+volsView(q)+trafficLine();volsLoad();break;
     case "fl":h=flView(q);break;
     case "calc":h=calcView();break;
     case "eta":h=calcView("eta");break;

@@ -520,4 +520,10 @@ L'utilisateur échange en français.
   un appel par téléphone). Quota OpenSky vérifié : 1 crédit par appel (carré ~2,7 deg²), **400/jour sans compte** → insuffisant
   pour une équipe (relecture 2 min, cache 90 s : jusqu'à ~900/jour) → brancher le compte de Raph (secrets OPENSKY_CLIENT_ID /
   OPENSKY_CLIENT_SECRET, 4 000/jour). Conditions OpenSky : usage non commercial / recherche — signalé à Raph.
+- **Secours adsb.lol (29/11/2026, demandé par Raph)** : `traffic` essaie `trafficOpenSky` (compte si secrets), puis en cas d'échec
+  ou de quota épuisé `trafficAdsbLol` (api.adsb.lol/v2/point/LFML/40 NM, sans clé, données ODbL, format readsb : alt_baro ft
+  ou « ground », baro_rate ft/min). Même format de sortie + `src` ('opensky' | 'adsb.lol') et `secours` (erreur OpenSky).
+  Les deux en panne → erreur gardée 1 min. Appli : la ligne d'état indique la source. Alternatives regardées : adsb.fi (non
+  commercial), airplanes.live (403 depuis un serveur) ; adsb.lol limité à 500/jour **par IP** (IP Cloudflare partagées) →
+  secours seulement, OpenSky avec compte reste la source principale. Testé en local (tp6 : 4 cas).
 

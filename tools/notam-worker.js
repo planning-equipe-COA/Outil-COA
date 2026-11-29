@@ -309,23 +309,44 @@ async function osToken(env) {
   if (!r.ok) return null;
   const j = await r.json(); osTok = { t: j.access_token, exp: Date.now() + (j.expires_in || 1800) * 1000 }; return osTok.t;
 }
+const nmTo = (lat, lon) => { const rad = Math.PI / 180, [a0, b0] = LFML_POS, dl = (lat - a0) * rad, dn = (lon - b0) * rad;
+  const x = Math.sin(dl / 2) ** 2 + Math.cos(lat * rad) * Math.cos(a0 * rad) * Math.sin(dn / 2) ** 2; return Math.round(3440 * 2 * Math.asin(Math.sqrt(x)) * 10) / 10; };
+async function trafficOpenSky(env) {
+  const [la, lo] = LFML_POS, tok = await osToken(env).catch(() => null);
+  const url = `https://opensky-network.org/api/states/all?lamin=${(la - .7).toFixed(2)}&lomin=${(lo - .95).toFixed(2)}&lamax=${(la + .7).toFixed(2)}&lomax=${(lo + .95).toFixed(2)}`;
+  const r = await fetch(url, tok ? { headers: { Authorization: 'Bearer ' + tok } } : {});
+  if (!r.ok) throw new Error('OpenSky ' + r.status);
+  const j = await r.json();
+  // states : [icao24, callsign, pays, t_pos, t_contact, lon, lat, alt_baro (m), au sol, vitesse (m/s), route, vz (m/s), …, alt_geo, squawk]
+  const ac = (j.states || []).filter(x => x[5] != null && x[6] != null).map(x => ({ id: x[0], cs: (x[1] || '').trim(), pays: x[2] || '',
+    alt: x[7] != null ? Math.round(x[7] * 3.281) : null, sol: !!x[8], gs: x[9] != null ? Math.round(x[9] * 1.944) : null, trk: x[10] != null ? Math.round(x[10]) : null,
+    vz: x[11] != null ? Math.round(x[11] * 196.85) : null, sq: x[14] || '', d: nmTo(x[6], x[5]) }));
+  return { at: Date.now(), t: j.time || 0, src: 'opensky', auth: !!tok, ac, left: r.headers.get('x-rate-limit-remaining') || '' };
+}
+// adsb.lol : rayon 40 NM autour de LFML, format readsb (alt_baro en ft ou « ground », baro_rate en ft/min)
+async function trafficAdsbLol() {
+  const [la, lo] = LFML_POS, r = await fetch(`https://api.adsb.lol/v2/point/${la}/${lo}/40`, { headers: { 'User-Agent': 'coa-outils-worker' } });
+  if (!r.ok) throw new Error('adsb.lol ' + r.status);
+  const j = await r.json();
+  const ac = (j.ac || []).filter(x => x.lat != null && x.lon != null).map(x => { const sol = x.alt_baro === 'ground';
+    return { id: x.hex || '', cs: String(x.flight || '').trim(), pays: '', alt: sol ? 0 : (typeof x.alt_baro === 'number' ? Math.round(x.alt_baro) : null), sol,
+      gs: x.gs != null ? Math.round(x.gs) : null, trk: x.track != null ? Math.round(x.track) : null,
+      vz: x.baro_rate != null ? Math.round(x.baro_rate) : x.geom_rate != null ? Math.round(x.geom_rate) : null, sq: x.squawk || '', d: nmTo(x.lat, x.lon) }; });
+  return { at: Date.now(), t: Math.floor((j.now || Date.now()) / 1000), src: 'adsb.lol', auth: false, ac, left: r.headers.get('x-ratelimit-remaining') || '' };
+}
 async function traffic(origin, env) {
   if (!ORIGINS.includes(origin)) return json({ error: 'refusé' }, 403, origin);
   const cache = caches.default, key = new Request('https://notam-cache.local/traffic');
   const hit = await cache.match(key);
   if (hit) { const hb = await hit.json(); return json(hb, hb.error ? 502 : 200, origin, { 'X-Cache': 'HIT' }); }
-  const [la, lo] = LFML_POS, tok = await osToken(env).catch(() => null);
-  const url = `https://opensky-network.org/api/states/all?lamin=${(la - .7).toFixed(2)}&lomin=${(lo - .95).toFixed(2)}&lamax=${(la + .7).toFixed(2)}&lomax=${(lo + .95).toFixed(2)}`;
-  const r = await fetch(url, tok ? { headers: { Authorization: 'Bearer ' + tok } } : {});
-  if (!r.ok) { const eb = { error: 'OpenSky ' + r.status, auth: !!tok }; // échec gardé 1 min : pas un appel par téléphone
-    await cache.put(key, new Response(JSON.stringify(eb), { headers: { 'Cache-Control': 'max-age=60' } })); return json(eb, 502, origin); }
-  const j = await r.json(), rad = Math.PI / 180;
-  const nm = (a, b) => { const dl = (a[0] - b[0]) * rad, dn = (a[1] - b[1]) * rad, x = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dn / 2) ** 2; return 3440 * 2 * Math.asin(Math.sqrt(x)); };
-  // states : [icao24, callsign, pays, t_pos, t_contact, lon, lat, alt_baro (m), au sol, vitesse (m/s), route, vz (m/s), …, alt_geo, squawk]
-  const ac = (j.states || []).filter(x => x[5] != null && x[6] != null).map(x => ({ id: x[0], cs: (x[1] || '').trim(), pays: x[2] || '',
-    alt: x[7] != null ? Math.round(x[7] * 3.281) : null, sol: !!x[8], gs: x[9] != null ? Math.round(x[9] * 1.944) : null, trk: x[10] != null ? Math.round(x[10]) : null,
-    vz: x[11] != null ? Math.round(x[11] * 196.85) : null, sq: x[14] || '', d: Math.round(nm([x[6], x[5]], LFML_POS) * 10) / 10 }));
-  const body = { at: Date.now(), t: j.time || 0, auth: !!tok, ac, left: r.headers.get('x-rate-limit-remaining') || '' };
+  // 1) OpenSky (compte de Raph si secrets présents) ; 2) secours adsb.lol (sans clé, licence ODbL) si OpenSky échoue ou est épuisé
+  let body = null, osErr = '';
+  try { body = await trafficOpenSky(env); } catch (e) { osErr = String(e.message || e); }
+  if (!body) {
+    try { body = await trafficAdsbLol(); body.secours = osErr; }
+    catch (e) { const eb = { error: `${osErr} ; secours ${String(e.message || e)}` }; // échec gardé 1 min : pas un appel par téléphone
+      await cache.put(key, new Response(JSON.stringify(eb), { headers: { 'Cache-Control': 'max-age=60' } })); return json(eb, 502, origin); }
+  }
   await cache.put(key, new Response(JSON.stringify(body), { headers: { 'Cache-Control': 'max-age=90' } }));
   return json(body, 200, origin, { 'X-Cache': 'MISS' });
 }
