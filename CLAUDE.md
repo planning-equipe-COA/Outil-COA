@@ -584,4 +584,10 @@ L'utilisateur échange en français.
   (arrêt 10/01/2027) écartés. Code prêt : `tools/opensky-relay.js` (export default (req) → ?ping=1, ?states=1 avec X-Relay-Key ;
   env OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET / RELAY_KEY), réutilisable sur Vercel / Netlify si adsb.lol ne suffit pas
   (il faudrait alors brancher le relais Cloudflare dessus). Piste gratuite : écrire au support OpenSky.
+- **Annulés / déroutés / retards : liste ciblée (30/11/2026, retour de Raph : « 2 annulés » au Point de situation puis
+  « 1 annulé » dans la liste d'un seul sens, sans date ni sens)**. `volsFocus` (VL.focus = annul | div | late) en tête de Vols :
+  arrivées et départs ensemble (↓ / ↑), date du jour, motif expliqué (le site ne le donne pas ; ASM CNL → rubrique ASM / SSM).
+  Ouverte par `data-go="vols:annul|div|late"` (Point de situation, bandeau d'accueil) ou `data-vfocus` ; ✕ ferme. Ligne d'info
+  de la liste : « N annulés aujourd'hui au total (arrivées + départs) : voir » quand le total diffère du sens affiché. Lignes du
+  Point de situation : date + « x arrivées, y départs » + sens par vol.
 
