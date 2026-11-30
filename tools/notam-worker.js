@@ -459,6 +459,28 @@ function wxEvents(o, sent, now) {
   return ev;
 }
 
+
+/* ---------- Risques LVP / dégivrage ≥ 90 % (demandé le 30 nov. 2026) : même calcul que l'appli (riskCalc, plus bas) ----------
+   Un épisode : notification quand le risque atteint 90 %, rien de plus tant qu'il ne redescend pas sous 70 %, puis 2 h de pause. */
+async function omCached(env) {
+  try { const c = JSON.parse(await env.PUSH.get('om') || 'null'); if (c && Date.now() - c.at < 30 * 60e3) return c.h; } catch (e) {}
+  try { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.4393&longitude=5.2214&hourly=visibility,temperature_2m,dew_point_2m,wind_speed_10m,cloud_cover_low,cloud_cover,precipitation,snowfall,weather_code&forecast_hours=36&timezone=UTC&wind_speed_unit=kn');
+    const j = await r.json(); if (j.hourly) { await env.PUSH.put('om', JSON.stringify({ at: Date.now(), h: j.hourly })); return j.hourly; } } catch (e) {}
+  return null;
+}
+function riskEvents(R, sent, now) {
+  const ev = [];
+  for (const [k, r, lab] of [['lvp', R.lvp, 'risque LVP sur 12 h'], ['ice', R.ice, 'risque dégivrage ' + (R.ice && R.ice.label || '')]]) {
+    if (!r || !r.ok) continue; const key = 'rk|' + k;
+    if (r.pct < 70) { if (sent[key + '|on']) { delete sent[key + '|on']; sent[key + '|off'] = now; } continue; }
+    if (r.pct < 90 || sent[key + '|on'] || now - (sent[key + '|off'] || 0) < 2 * 3600e3) continue;
+    sent[key + '|on'] = 1;
+    if (k === 'lvp' && sent['w|lvp|on']) continue; // déjà signalé par l'alerte « conditions LVP » (pas de doublon)
+    ev.push({ k: key + '|' + now, type: 'meteo', txt: `LFML : ${lab} ${r.pct} %${r.reasons && r.reasons[0] ? ' (' + r.reasons[0][1] + ')' : ''}` });
+  }
+  return ev;
+}
+
 /* ---------- Notifications (Web Push) : annulations, déroutements, retards ≥ 60 min, source en panne ---------- */
 // Réglages Cloudflare : espace KV lié sous le nom PUSH ; variable VAPID_PUBLIC ; secret VAPID_PRIVATE ;
 // déclencheur cron « */5 * * * * ». Sans eux, rien n'est envoyé (le reste du worker marche normalement).
@@ -607,6 +629,7 @@ async function pushRun(env) {
   let nl = null, wxo = null;
   try { nl = await notamsCached(env); if (nl) ev.push(...notamEvents(nl, sent, now)); } catch (e) {}
   try { wxo = ((await wxFetch(['LFML'])).st || {}).LFML; ev.push(...wxEvents(wxo, sent, now)); } catch (e) {}
+  try { if (wxo) ev.push(...riskEvents(riskCalc({ metar: wxo.metar || '', taf: wxo.taf || '', om: await omCached(env), at: now }), sent, now)); } catch (e) {}
   const first = !sent._init, fresh = ev.filter(e => !sent[e.k]);
   // NOTAM gardés 90 jours (sinon un NOTAM long redeviendrait « nouveau »), le reste 36 h
   for (const k of Object.keys(sent)) if (k[0] !== '_' && !/\|o(n|ff)$/.test(k) && now - sent[k] > (/^n[na]\|/.test(k) ? 90 * 86400e3 : 36 * 3600e3)) delete sent[k];
@@ -671,3 +694,81 @@ export default {
     }
   },
 };
+
+// RISK-START (généré par tools/sync_risk.py depuis index.html : ne pas modifier ici)
+function riskCalc(S) {
+function wxTok(toks){let vis=null,ceil=null,fg=false,br=false;
+  for(const t of toks){let m;if(/^\d{4}$/.test(t)&&vis==null)vis=+t;else if(t==="CAVOK")vis=9999;
+    else if(m=/^(BKN|OVC|VV)(\d{3})/.exec(t)){const h=+m[2]*100;if(ceil==null||h<ceil)ceil=h}
+    else if(/^(\+|-|VC)?(MI|BC|PR|FZ)?FG$/.test(t))fg=!/^(VC|MI|BC|PR)/.test(t)||fg;else if(/BR$/.test(t))br=true}
+  return {vis,ceil,fg,br}}
+function tafWin(g,start){const d=/(\d{2})(\d{2})\/(\d{2})(\d{2})/.exec(g),f=/^FM(\d{2})(\d{2})(\d{2})/.exec(g),base=new Date(),Y=base.getUTCFullYear(),M=base.getUTCMonth();
+  const at=(dd,hh,mm)=>{let t=Date.UTC(Y,M,+dd,+hh,+(mm||0));if(t-Date.now()>20*864e5)t=Date.UTC(Y,M-1,+dd,+hh,+(mm||0));if(Date.now()-t>20*864e5)t=Date.UTC(Y,M+1,+dd,+hh,+(mm||0));return t};
+  if(f)return [at(f[1],f[2],f[3]),null];if(d)return [at(d[1],d[2]),at(d[3],d[4])];return [start,null]}
+function lvpRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,when=null;
+  const bump=(p,txt,t)=>{reasons.push([p,txt]);if(p>pct){pct=p;when=t||null}};
+  if(S.metar&&now-S.at<3*3600e3){const [obs,...tr]=S.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/),o=wxTok(obs.split(/\s+/));
+    if((o.vis!=null&&o.vis<800)||(o.ceil!=null&&o.ceil<300))bump(100,`Critères LVO atteints (METAR : ${[o.vis!=null&&o.vis<800?"visibilité "+o.vis+" m":"",o.ceil!=null&&o.ceil<300?"plafond "+o.ceil+" ft":""].filter(Boolean).join(", ")}) : seuil AMP RVR < 800 m / plafond < 300 ft`,"maintenant");
+    else if(o.fg)bump(85,"Brouillard observé (METAR)","maintenant");
+    else if((o.vis!=null&&o.vis<=1500)||(o.ceil!=null&&o.ceil<=500))bump(60,`Phase de préparation des LVO (METAR : ${o.vis!=null&&o.vis<=1500?"visibilité "+o.vis+" m":"plafond "+o.ceil+" ft"} ; seuil AMP ≤ 1 500 m / ≤ 1 000 ft)`,"maintenant");
+    else if(o.ceil!=null&&o.ceil<=1000)bump(35,`Phase de préparation des LVO (METAR : plafond ${o.ceil} ft ≤ 1 000 ft)`,"maintenant");
+    else if(o.br)bump(30,"Brume observée (METAR)","maintenant");
+    tr.forEach(g=>{const x=wxTok(g.split(/\s+/));if(x.fg||(x.vis!=null&&x.vis<800)||(x.ceil!=null&&x.ceil<300))bump(/^TEMPO/.test(g)?60:80,`Tendance METAR (2 h) : ${/^TEMPO/.test(g)?"par moments":"devenant"} ${x.fg?"brouillard":x.vis!=null&&x.vis<800?"visibilité "+x.vis+" m":"plafond "+x.ceil+" ft"}`,"dans les 2 h")});
+    const m=/\s(M?\d{2})\/(M?\d{2})\s/.exec(" "+obs+" "),w=/(\d{3}|VRB)(\d{2})(G\d{2})?KT/.exec(obs);
+    if(m){const T=+m[1].replace("M","-"),Td=+m[2].replace("M","-"),sp=T-Td,kt=w?+w[2]:null,h=new Date().getUTCHours(),night=h>=17||h<=8;
+      if(sp<=1&&(kt==null||kt<=4)&&night)bump(40,`Air saturé : écart température / point de rosée ${sp} °C, vent faible, de nuit (METAR)`);
+      else if(sp<=2&&(kt==null||kt<=5)&&night)bump(22,`Écart température / point de rosée faible (${sp} °C), de nuit (METAR)`)}}
+  if(S.taf){const body=S.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?LFML\s+\d{6}Z\s+/,""),val=/^(\d{4})\/(\d{4})/.exec(body);
+    const parts=body.split(/(?<!PROB\d{2})\s+(?=(?:BECMG|TEMPO|PROB\d{2}|FM\d{6})\b)/);let prevEnd=null;
+    parts.forEach((g,i)=>{const x=wxTok(g.split(/\s+/));let [a,b]=tafWin(i===0&&val?val[0]+"/"+val[1]:g,now);if(b==null)b=a+12*3600e3;
+      if(b<now||a>H12)return;const lv=x.fg||(x.vis!=null&&x.vis<800)||(x.ceil!=null&&x.ceil<300),near=!lv&&((x.vis!=null&&x.vis<=1500)||(x.ceil!=null&&x.ceil<=1000));
+      if(!lv&&!near)return;const pr=/^PROB(\d{2})/.exec(g),k=pr?+pr[1]:/^TEMPO/.test(g)?60:85,p=lv?k:Math.round(k*.4);
+      const z=t=>new Date(t).toISOString().slice(11,13)+"Z";
+      bump(p,`TAF : ${pr?`probabilité ${pr[1]} %`:/^TEMPO/.test(g)?"par moments":/^BECMG/.test(g)?"devenant":"prévu"} ${lv?(x.fg?"brouillard":x.vis!=null&&x.vis<800?"visibilité "+x.vis+" m":"plafond "+x.ceil+" ft"):("préparation LVO, "+(x.vis!=null&&x.vis<=1500?"visibilité "+x.vis+" m":"plafond "+x.ceil+" ft"))} de ${z(Math.max(a,now))} à ${z(b)}`,`${z(Math.max(a,now))}–${z(b)}`)})}
+  if(S.om&&Date.now()-S.at<3*3600e3){const H=S.om,lowH=[];
+    H.time.forEach((t,i)=>{const ms=Date.parse(t+":00Z");if(ms<now-3600e3||ms>H12)return;const v=H.visibility[i],sp=H.temperature_2m[i]-H.dew_point_2m[i],kt=H.wind_speed_10m[i];
+      if(v<1000||(sp<=0.5&&kt<=3))lowH.push(t.slice(11,13)+"Z")});
+    const minV=Math.min(...H.time.map((t,i)=>{const ms=Date.parse(t+":00Z");return ms>=now-3600e3&&ms<=H12?H.visibility[i]:99999}));
+    if(lowH.length)bump(Math.min(55,25+lowH.length*7),`Prévision des modèles : visibilité basse ou air saturé vers ${lowH.slice(0,4).join(", ")}${lowH.length>4?"…":""} (min. ${Math.round(minV)} m)`,lowH[0]+(lowH.length>1?"–"+lowH[lowH.length-1]:""));
+    else if(minV<3000)bump(15,`Prévision des modèles : visibilité jusqu'à ${Math.round(minV)} m`)}
+  if(S.metar&&now-S.at<3*3600e3){const o=wxTok(S.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/)[0].split(/\s+/));if(o.vis!=null&&o.vis<350)reasons.unshift([101,"Visibilité sous 350 m : message 2 et follow-me (voir la fiche LVP)"])}
+  const strong=reasons.filter(r=>r[0]>=30).length;if(pct<95&&strong>=2)pct=Math.min(95,pct+10);
+  const lvl=pct>=70?"élevé":pct>=40?"probable":pct>=15?"possible":"faible";
+  return {pct,lvl,when,reasons:reasons.sort((a,b)=>b[0]-a[0]),ok:!!(S.metar||S.taf||S.om)}}
+function icePoint(T,Td,o){/* o: {fz,sn,ra,fg,clear,night} → [pct, texte] */const sp=T-Td;
+  if(o.fz)return [95,"précipitations verglaçantes"];if(o.sn)return [90,"neige ou grésil"];
+  if(o.fg&&T<=0)return [80,`brouillard/brume à ${T} °C`];if(o.ra&&T<=3)return [70,`pluie ou bruine à ${T} °C`];
+  if(o.night&&o.clear!==false&&T<=0&&sp<=3)return [75,`givre probable (${T} °C, point de rosée ${Td} °C)`];
+  if(o.night&&T<=2&&sp<=2)return [60,`givre possible (${T} °C, point de rosée ${Td} °C)`];
+  if(o.night&&T<=3)return [30,`températures proches du gel (${T} °C)`];
+  if(o.night&&o.clear!==false&&T<=5)return [15,`nuit fraîche (${T} °C)`];return [0,""]}
+function morningWin(){const now=Date.now(),d=new Date(now);let end=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),9);if(end<=now)end+=864e5;
+  const lh=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(d),10);
+  return {A:Math.max(now,end-7*3600e3),B:end,label:lh<10?"ce matin":"demain matin"}}
+function givreRisk(){const now=Date.now(),W=morningWin(),A=W.A,B=W.B,reasons=[];let pct=0,when=null;
+  const bump=(p,txt,t)=>{if(!p)return;reasons.push([p,txt]);if(p>pct){pct=p;when=t||null}},hr=new Date().getUTCHours(),isNight=h=>h>=16||h<=8;
+  const kinds=toks=>{const j=" "+toks.join(" ")+" ";return {fz:/\s[-+]?(FZRA|FZDZ)\b/.test(j)||/\sFZ(RA|DZ)/.test(j),sn:/\s[-+]?(SH|BL|DR)?(SN|SG|PL|GS|GR)\b/.test(j)||/RASN|SNRA/.test(j),
+    ra:/\s[-+]?(SH|TS)?(RA|DZ)\b/.test(j),fg:/\s(FZ)?FG\b|\sBR\b/.test(j)||/\sFZFG\b/.test(j),fzfg:/\sFZFG\b/.test(j)}};
+  if(S.metar&&now-S.at<3*3600e3&&A-now<3*3600e3){const [obs,...tr]=S.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/),toks=obs.split(/\s+/),k=kinds(toks),m=/\s(M?\d{2})\/(M?\d{2})\s/.exec(" "+obs+" ");
+    if(m){const T=+m[1].replace("M","-"),Td=+m[2].replace("M","-"),clear=!/(BKN|OVC)0[0-4]\d/.test(obs);
+      if(k.fzfg)bump(85,"Brouillard givrant observé (METAR)","maintenant");
+      const [p,t]=icePoint(T,Td,{...k,clear,night:true});bump(p,`METAR : ${t}`,"maintenant")}
+    tr.forEach(g=>{const k2=kinds(g.split(/\s+/));if(k2.fz||k2.sn)bump(/^TEMPO/.test(g)?60:80,`Tendance METAR (2 h) : ${k2.fz?"précipitations verglaçantes":"neige ou grésil"}`,"dans les 2 h")})}
+  if(S.taf){const body=S.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?LFML\s+\d{6}Z\s+/,""),val=/^(\d{4})\/(\d{4})/.exec(body),z=t=>new Date(t).toISOString().slice(11,13)+"Z";
+    body.split(/(?<!PROB\d{2})\s+(?=(?:BECMG|TEMPO|PROB\d{2}|FM\d{6})\b)/).forEach((g,i)=>{const k=kinds(g.split(/\s+/));if(!k.fz&&!k.sn&&!k.fzfg)return;
+      let [a,b]=tafWin(i===0&&val?val[0]+"/"+val[1]:g,now);if(b==null)b=a+12*3600e3;if(b<A||a>B)return;
+      const pr=/^PROB(\d{2})/.exec(g),w=pr?+pr[1]:/^TEMPO/.test(g)?60:85,p=Math.round(w*(k.fz?1:k.sn?.95:.85));
+      bump(p,`TAF : ${pr?`probabilité ${pr[1]} %`:/^TEMPO/.test(g)?"par moments":/^BECMG/.test(g)?"devenant":"prévu"} ${k.fz?"précipitations verglaçantes":k.sn?"neige ou grésil":"brouillard givrant"} de ${z(Math.max(a,A))} à ${z(Math.min(b,B))}`,`${z(Math.max(a,A))}–${z(Math.min(b,B))}`)});
+    const tn=/\bTN(M?\d{2})\/(\d{2})(\d{2})Z/.exec(S.taf);if(tn){const T=+tn[1].replace("M","-"),[a]=tafWin(`${tn[2]}${tn[3]}/${tn[2]}${tn[3]}`,now);
+      if(a>=A-3*3600e3&&a<=B){const p=T<=0?55:T<=2?35:T<=4?15:0;bump(p,`TAF : température minimale prévue ${T} °C vers ${z(a)}`,z(a))}}}
+  if(S.om&&S.om.weather_code&&Date.now()-S.at<3*3600e3){const H=S.om;let best=[0,""],bt=null,hrs=[];
+    H.time.forEach((t,i)=>{const ms=Date.parse(t+":00Z");if(ms<A-3600e3||ms>B)return;const T=Math.round(H.temperature_2m[i]),Td=Math.round(H.dew_point_2m[i]),wc=H.weather_code[i],pr=H.precipitation[i]>0;
+      const r=icePoint(T,Td,{fz:[56,57,66,67].includes(wc),sn:H.snowfall[i]>0||[71,73,75,77,85,86].includes(wc),ra:pr,fg:[45,48].includes(wc)||H.visibility[i]<1500,clear:H.cloud_cover[i]<60,night:isNight(+t.slice(11,13))});
+      if(r[0]>=30)hrs.push(t.slice(11,13)+"Z");if(r[0]>best[0]){best=r;bt=t.slice(11,13)+"Z"}});
+    if(best[0])bump(Math.min(best[0],best[0]>=60?best[0]-10:best[0]),`Prévision des modèles : ${best[1]} vers ${bt}${hrs.length>1?` (de ${hrs[0]} à ${hrs[hrs.length-1]})`:""}`,hrs.length>1?hrs[0]+"–"+hrs[hrs.length-1]:bt)}
+  const strong=reasons.filter(r=>r[0]>=30).length;if(pct<95&&strong>=2)pct=Math.min(95,pct+10);
+  const lvl=pct>=70?"élevé":pct>=40?"probable":pct>=15?"possible":"faible";
+  return {pct,lvl,when,label:W.label,win:new Date(A).toISOString().slice(11,13)+"Z–09Z",reasons:reasons.sort((a,b)=>b[0]-a[0]),ok:!!(S.metar||S.taf||S.om)}}
+return { lvp: lvpRisk(), ice: givreRisk() };
+}
+// RISK-END

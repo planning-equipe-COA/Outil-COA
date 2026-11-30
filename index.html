@@ -142,6 +142,13 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .apur{display:flex;gap:6px}.apub{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg,inherit);font:inherit;font-size:14px;font-weight:600}
 .apub.on{background:var(--acc);border-color:var(--acc);color:#fff}.apul{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .apul input{font:inherit;font-size:16px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.rlv{border-left:5px solid var(--acc)}.rlvh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:16px;margin-bottom:6px}.rlvh small{font-weight:500;color:var(--mute)}
+.rlvr{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;margin:5px 0;border-left:4px solid;cursor:pointer;font-size:14px;line-height:1.4}
+.rlvr.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,var(--card))}.rlvr.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 11%,var(--card))}.rlvr.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,var(--card))}
+.rlvn{margin-top:10px;padding:10px;border-radius:12px;background:var(--acc2)}.rlvi{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rlvi span{font-weight:700;color:var(--acc);white-space:nowrap}.rlvi div{flex:1}.rlvi button{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px}
+.rlvchips{display:flex;gap:6px;margin:8px 0 6px}.rlvchips button{border:1px solid var(--acc);color:var(--acc);background:var(--card);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700}
+.rlvadd{display:flex;gap:6px}.rlvadd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit}
 .glance{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .glt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
 .glg{display:grid;grid-template-columns:1fr;gap:6px}.gli{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--acc2)}
@@ -986,6 +993,25 @@ function lvpNow(){const r=lvpRisk();let ph="Conditions normales",cls="ok";
     else if((o.vis!=null&&o.vis<=1500)||(o.ceil!=null&&o.ceil<=1000)){ph="Phase de préparation des LVO (METAR)";cls="mid"}}
   return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""}</span><small>Le METAR donne la visibilité, pas le RVR : la tour décide.</small></div>`}
 function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""} · fenêtre ${r.win}</span>${r.reasons[0]?`<small>${esc(r.reasons[0][1])}</small>`:""}</div>`}
+
+/* « Quel poste AG ? » (demandé le 30 nov. 2026) : postes du guide AG (champ finder de la fiche chiffrée), 2 conseillé, 1 possible, -1 à éviter */
+const AGS={k:"avion",w:"lt",d:"qt",ev:0,nuit:0};
+function agFinder(){const p=(PROC.items||[]).find(x=>(x.finder||[]).length);if(!MUA.sheets)return `<div class="card"><b>Postes AG protégés</b><p class="sub">Saisis le code du MUA (onglet MUA) pour voir les postes.</p></div>`;
+  if(!p)return `<div class="info">Guide AG pas encore chargé.</div>`;
+  const b=(k,v,l)=>`<button class="apub${AGS[k]==v?" on":""}" data-ags="${k}:${v}">${l}</button>`;
+  const key=AGS.ev?"ev":AGS.d,sc=r=>{let v=r[key];if(v==null&&AGS.ev)v=undefined;if(AGS.ev&&r.ev==null)return null;if(v==null)return null;if(AGS.nuit&&r.nuit===0)return -2;return v};
+  const L=p.finder.filter(r=>r.k===AGS.k&&(AGS.k==="heli"||r.w==="all"||r.w===AGS.w)).map(r=>[r,sc(r)]).filter(([,v])=>v!=null).sort((a,b2)=>b2[1]-a[1]);
+  const lab={2:["Conseillé","ok"],1:["Possible","mid"],"-1":["À éviter","no"],"-2":["Pas de nuit","no"]};
+  return `<div class="card"><h2 style="margin-top:0">Quel poste AG ?</h2><div class="enow apu" style="margin:0 0 8px">
+    <div class="apur">${b("k","avion","Avion")}${b("k","heli","Hélico")}</div>
+    ${AGS.k==="avion"?`<div class="apur">${b("w","lt","Moins de 20 t")}${b("w","gt","20 t et plus")}</div>`:""}
+    <div class="apur">${b("d","qt","Quick-turn")}${b("d","esc","Escale")}${b("d","ns","Night-stop")}${AGS.k==="avion"?b("d","lg","Longue durée"):""}</div>
+    <div class="apur">${b("ev",AGS.ev?0:1,AGS.ev?"EVASAN ✓":"EVASAN")}${b("nuit",AGS.nuit?0:1,AGS.nuit?"Mouvement de nuit ✓":"Mouvement de nuit")}</div></div>
+    <p class="sub" style="margin:0 0 6px">${AGS.d==="qt"?`Quick-turn : 2 h avion, 1 h hélico. `:""}${AGS.k==="heli"?"Toujours garder un poste hélico libre pour le SAMU.":AGS.w==="gt"?"Plus de 20 t : 4Z, 1Z et bloc 90 réservés à ces avions.":"Tractage sur demande obligatoire, même sans pilotes."}</p>
+    ${L.length?L.map(([r,v])=>`<div class="rlvr ${lab[v][1]}" style="cursor:default"><b>${esc(r.p)} <span style="font-weight:600;font-size:12.5px">· ${lab[v][0]}</span></b><span>${esc(r.info)}</span></div>`).join(""):`<p class="sub">Aucun poste du guide pour ce cas : voir la fiche complète.</p>`}
+    <p class="sub" style="margin:8px 0 0">D'après le guide AG (DOA). Vérifie l'occupation réelle et les contraintes du jour.</p>
+    <button class="glink" data-openproc="Postes de stationnement AG" style="margin-top:6px">Guide AG complet (plans)</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ags]");if(!b)return;const [k,v]=b.dataset.ags.split(":");AGS[k]=["k","w","d"].includes(k)?v:+v;if(k==="k"&&v==="heli"&&AGS.d==="lg")AGS.d="qt";render()});
 const APUS={m:"dep",eq:1,hv:0,t:""};
 function apuCalc(){const min=APUS.m==="dep"?(APUS.eq?10:30):(APUS.eq?10:APUS.hv?30:15);let at="";
   if(/^\d{1,2}:\d{2}$/.test(APUS.t)){const [h,m]=APUS.t.split(":").map(Number),x=((h*60+m+(APUS.m==="dep"?-min:min))%1440+1440)%1440;at=`${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`}
@@ -1006,7 +1032,7 @@ function procView(q){
   const items=PROC.items||[];
   if(PROC.open&&!q){const p=items.find(x=>x.id===PROC.open);if(p)return `<p><button class="btn" id="procBack">‹ Toutes les procédures</button></p>
     <div class="wx"><div class="wxh" style="display:block"><b style="white-space:normal;display:block;font-size:17px">${esc(p.title)}</b><span class="sub">${esc(p.cat)}${p.date?" · mise à jour "+esc(p.date):""}${p.ref?" · réf. "+esc(p.ref):""}</span></div>
-    ${glanceHTML(p)}${p.resume&&!(p.glance||[]).length?`<p>${esc(p.resume)}</p>`:""}
+    ${glanceHTML(p)}${(p.finder||[]).length?`<button class="btn p" data-go="agposte" style="margin:2px 0 8px">Quel poste AG ? (choix guidé)</button>`:""}${p.resume&&!(p.glance||[]).length?`<p>${esc(p.resume)}</p>`:""}
     ${(p.etapes||[]).length?((p.glance||[]).length?`<details style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><summary style="cursor:pointer;color:var(--acc);font-weight:700">À retenir pour le PCE (déroulé)</summary><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></details>`:`<div style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><b style="color:var(--acc)">À retenir pour le PCE</b><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></div>`):""}
     ${p.pages.length?`<div class="sub" style="margin-top:10px">${p.pages.some(g=>g.label)?"Plans et fiches en grand :":""}</div><div class="finder" style="margin-top:4px;flex-wrap:wrap">${p.pages.map((g,j)=>`<button class="btn p" data-ppage="${j}">${g.label?esc(g.label):p.pages.length>1?"Page "+(j+1):"Ouvrir le document"}</button>`).join("")}</div>`:""}
     ${p.text?(p.pages.length&&!p.pages.some(g=>g.label)?`<details><summary class="sub" style="cursor:pointer">Texte extrait du document</summary><div style="white-space:pre-wrap;font-size:14px;line-height:1.45;margin-top:6px">${esc(p.text)}</div></details>`:`<div style="font-size:14.5px">${mdLite(p.text)}</div>`):""}</div>`}
@@ -1045,7 +1071,7 @@ function abInit(){ABMAP={};ABBR.forEach(([,k,v])=>{const toks=k.split(/\s*\/\s*/
   Object.assign(ABMAP,Object.fromEntries(Object.entries(ABX).filter(([k])=>!ABMAP[k])));
   const keys=Object.keys(ABMAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[-]/g,"\\-"));
   ABRE=new RegExp("(?<![A-Za-z0-9À-ÿ-])("+keys.join("|")+")(?![A-Za-z0-9À-ÿ-])","g")}
-const ABTABS=new Set(["essais","lvp","givre","home","mua","codes","vols","wx","notam","proc","lfml","ct","calc"]);
+const ABTABS=new Set(["agposte","releve","essais","lvp","givre","home","mua","codes","vols","wx","notam","proc","lfml","ct","calc"]);
 function abbrTips(root){
   if(!ABTABS.has(tab)||!root)return;if(!ABMAP)abInit();
   [...root.children].forEach(card=>{const seen=new Set(),w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
@@ -1262,9 +1288,63 @@ function givreCard(full){omLoad();const r=givreRisk();if(!r.ok)return "";const c
     ${r.pct>=40?`<p class="sub" style="margin:6px 0 0">Early de-icing, zones de dégivrage : voir la fiche.</p>`:""}
     <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli, pas une décision : le commandant de bord et l'assistant décident du dégivrage.</p>
     <button class="glink" data-openproc="Dégivrage" style="margin-top:6px">Dégivrage hiver</button></div>`}
+
+/* ---------- Récap de relève (demandé le 30 nov. 2026) : carte sur l'accueil autour des prises de service (6 h, 14 h, 22 h locale)
+   et rubrique « releve ». Pas de notification. Risques météo, NOTAM, vols annulés / déroutés / retardés, mouvements de la vacation,
+   notes « à transmettre » (AOG…) gardées sur le téléphone (coa-releve), texte à copier pour la relève. */
+function parisMin(){const f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).formatToParts(new Date());return +f.find(x=>x.type==="hour").value*60+ +f.find(x=>x.type==="minute").value}
+function shiftInfo(){const m=parisMin(),B=[360,840,1320];let nb=B.find(b=>b>m);const next=nb==null?360+1440:nb,toNext=next-m;
+  const prev=[...B].reverse().find(b=>b<=m)??(1320-1440),since=m-prev,lab=b=>`${(b%1440)/60} h`;
+  const up=toNext<=90,start=up?next:prev,end=start+480,ms=Date.now(),endMs=ms+(end-m)*60e3;
+  return {up,auto:toNext<=90||since<=45,label:up?`Relève de ${lab(start)}`:`Vacation ${lab(start)} – ${lab(end)}`,range:`${lab(start)} – ${lab(end)}`,endMs}}
+function rlvNotes(){let a=[];try{a=JSON.parse(store("coa-releve")||"[]")}catch(e){}const lim=Date.now()-72*3600e3;return a.filter(x=>x&&x.at>lim)}
+const rlvSave=a=>store("coa-releve",JSON.stringify(a));
+const zHM=ms=>new Date(ms).toISOString().slice(11,16);
+function releveData(){const S=shiftInfo(),now=Date.now(),D=VL.data,o={S,canc:[],div:[],late:[],mv:[],first:[],ga:0};
+  if(D&&volsFresh()){const all=[...D.dep.map(v=>[v,0]),...D.arr.map(v=>[v,1])];
+    o.canc=all.filter(([v])=>v.cls==="annulee"&&v.t.slice(0,10)===D.today);
+    o.div=all.filter(([v,a])=>a&&volDiverted(v)&&volMs(v.t)>now-6*3600e3);
+    o.late=all.map(([v,a])=>[v,a,volDelay(v)]).filter(([v,,d])=>d>=30&&volMs(v.t)+d*60e3>now).sort((x,y)=>y[2]-x[2]);
+    o.mv=all.filter(([v])=>v.cls!=="annulee"&&!volDone(v)&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=S.endMs).sort((x,y)=>volMs(x[0].t)-volMs(y[0].t));
+    o.first=o.mv.slice(0,4)}
+  o.traffic=trafficAlerts();o.ntNow=ntImportant().filter(n=>(Date.parse(n.start)||0)<=now);o.ntSoon=ntImportant().filter(n=>{const st=Date.parse(n.start)||0;return st>now&&st<=S.endMs});
+  o.wxa=WX.metar?wxAlerts():[];try{o.lvp=lvpRisk();o.ice=givreRisk()}catch(e){}o.notes=rlvNotes();return o}
+function releveText(){const o=releveData(),L=[`RÉCAP ${o.S.label.toUpperCase()} · ${zHM(Date.now())}Z`];
+  if(o.lvp)L.push(`Météo : risque LVP 12 h ${o.lvp.pct} % · dégivrage ${o.ice.label} ${o.ice.pct} %${o.wxa.length?" · "+o.wxa.map(a=>a.txt).join(" ; "):""}`);
+  if(o.notes.length)L.push("À transmettre :",...o.notes.map(n=>`- ${zHM(n.at)}Z ${n.txt}`));
+  if(o.traffic.length)L.push(...o.traffic.map(x=>"Trafic : "+x.txt));
+  if(o.div.length)L.push("Déroutés : "+o.div.map(([v])=>`${v.n} de ${v.ville} (${volZ(v.t)}Z)`).join(", "));
+  if(o.canc.length)L.push("Annulés : "+o.canc.map(([v,a])=>`${v.n} ${a?"de":"vers"} ${v.ville} (${volZ(v.t)}Z)`).join(", "));
+  if(o.late.length)L.push("Retards ≥ 30 min : "+o.late.map(([v,a,d])=>`${v.n} ${a?"de":"vers"} ${v.ville} +${d}`).join(", "));
+  if(o.ntNow.length)L.push("NOTAM en vigueur : "+o.ntNow.map(n=>n.id).join(", "));
+  if(o.ntSoon.length)L.push("NOTAM qui commencent : "+o.ntSoon.map(n=>`${n.id} (${zHM(Date.parse(n.start))}Z)`).join(", "));
+  if(VL.data&&volsFresh())L.push(`Mouvements d'ici la fin de vacation : ${o.mv.length}`);
+  return L.join("\n")}
+function releveCard(full){const o=releveData(),S=o.S,row=(c,t,b,go)=>`<div class="rlvr ${c}"${go?` data-go="${go}"`:""}><b>${t}</b><span>${b}</span></div>`,rows=[];
+  if(o.lvp){const c=Math.max(o.lvp.pct,o.ice.pct)>=70?"no":Math.max(o.lvp.pct,o.ice.pct)>=40?"mid":"ok";
+    rows.push(row(c,"Météo",`LVP 12 h <b style="color:${riskCol(o.lvp.pct)}">${o.lvp.pct} %</b> · dégivrage ${o.ice.label} <b style="color:${riskCol(o.ice.pct)}">${o.ice.pct} %</b>${o.wxa.length?"<br>"+esc(o.wxa.map(a=>a.txt).join(" ; ")):""}`,"wx"))}
+  if(o.traffic.length)rows.push(row("no","Trafic inattendu",esc(o.traffic.map(x=>x.txt).join(" · ")),"vols"));
+  if(o.div.length)rows.push(row("no",`${o.div.length} dérouté${o.div.length>1?"s":""}`,esc(o.div.map(([v])=>`${v.n} de ${v.ville} (${volZ(v.t)}Z)`).join(", ")),"vols"));
+  if(o.canc.length)rows.push(row("no",`${o.canc.length} annulé${o.canc.length>1?"s":""} aujourd'hui`,esc(o.canc.map(([v,a])=>`${v.n} ${a?"de":"vers"} ${v.ville} (${volZ(v.t)}Z)`).join(", ")),"vols"));
+  if(o.late.length)rows.push(row("mid",`${o.late.length} retard${o.late.length>1?"s":""} ≥ 30 min`,esc(o.late.slice(0,6).map(([v,a,d])=>`${v.n} ${a?"de":"vers"} ${v.ville} +${d} min`).join(", "))+(o.late.length>6?"…":""),"vols"));
+  if(o.ntNow.length||o.ntSoon.length)rows.push(row(o.ntNow.some(ntUrgent)?"no":"mid","NOTAM",`${o.ntNow.length} en vigueur${o.ntNow.length?" ("+esc(o.ntNow.slice(0,4).map(n=>n.id).join(", "))+(o.ntNow.length>4?"…":"")+")":""}${o.ntSoon.length?` · ${o.ntSoon.length} commence${o.ntSoon.length>1?"nt":""} pendant la vacation`:""}`,"notam"));
+  if(VL.data&&volsFresh())rows.push(row("ok",`${o.mv.length} mouvement${o.mv.length>1?"s":""} d'ici ${S.range.split(" – ")[1]}`,o.first.length?"Prochains : "+esc(o.first.map(([v,a])=>`${volZ(v.t)}Z ${v.n} ${a?"←":"→"} ${v.code||v.ville}`).join(" · ")):"aucun","vols"));
+  else rows.push(row("mid","Vols","liste pas encore chargée : ouvre « Vols du jour »","vols"));
+  const notes=`<div class="rlvn"><b>À transmettre</b>${o.notes.length?o.notes.map((n,i)=>`<div class="rlvi"><span>${zHM(n.at)}Z</span><div>${esc(n.txt)}</div><button data-rlv-del="${n.at}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="sub" style="margin:4px 0">Rien pour l'instant (AOG, poste inutilisable, info importante…).</p>`}
+    <div class="rlvchips">${["AOG","Poste HS","Info"].map(c=>`<button data-rlv-chip="${c}">${c}</button>`).join("")}</div>
+    <div class="rlvadd"><input id="rlvIn" placeholder="Ex. AOG F-HBNH poste 5B, attente pièce" autocomplete="off"><button class="btn p" data-rlv-add>Ajouter</button></div>
+    <p class="sub" style="margin:4px 0 0">Gardé sur ce téléphone seulement, effacé après 72 h.</p></div>`;
+  return `<div class="card rlv"><div class="rlvh"><span>${esc(S.label)}</span><small>récap à ${zHM(Date.now())}Z</small></div>${rows.join("")}${full?notes:o.notes.length?`<div class="rlvr mid" data-go="releve"><b>À transmettre (${o.notes.length})</b><span>${esc(o.notes.map(n=>n.txt).join(" · "))}</span></div>`:""}
+    <div class="vbtns" style="margin-top:8px"><button class="glink" data-rlv-copy>Copier pour la relève</button>${full?"":`<button class="glink" data-go="releve">Ouvrir le récap</button>`}</div></div>`}
+document.addEventListener("click",async e=>{let b;
+  if(b=e.target.closest("[data-rlv-chip]")){const i=$("#rlvIn");if(i){i.value=b.dataset.rlvChip+" "+i.value.replace(/^(AOG|Poste HS|Info)\s*/,"");i.focus()}return}
+  if(b=e.target.closest("[data-rlv-add]")){const i=$("#rlvIn"),t=(i&&i.value||"").trim();if(!t)return;const a=rlvNotes();a.push({at:Date.now(),txt:t.slice(0,200)});rlvSave(a);render();return}
+  if(b=e.target.closest("[data-rlv-del]")){rlvSave(rlvNotes().filter(n=>String(n.at)!==b.dataset.rlvDel));render();return}
+  if(b=e.target.closest("[data-rlv-copy]")){e.stopPropagation();const t=releveText();try{if(navigator.share&&/iPhone|Android/i.test(navigator.userAgent))await navigator.share({text:t});else{await navigator.clipboard.writeText(t);b.textContent="Copié ✓";setTimeout(()=>b.textContent="Copier pour la relève",2000)}}catch(x){}}},true);
+document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Récap relève"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1274,8 +1354,8 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["Référentiels",[["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
-  ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
-  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
+  ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Récap relève","Annulés, déroutés, retards, NOTAM, à transmettre"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
+  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","ASM / SSM","Décoder les messages de programme"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
@@ -1290,6 +1370,8 @@ const HELP={
  immat:"<b>Immatriculations.</b> Tape une immatriculation (F-HBXA ou FHBXA) : type d'avion, compagnie, nombre de sièges et masse maximale. Base interne, accès par code.",
  vols:"<b>Vols du jour à Marseille</b>, d'après le tableau public de l'aéroport, mis à jour toutes les 3 minutes. Départs, arrivées, ou « Arr. + Dép. » (arrivée et départ du même avion sur une ligne, avec le temps d'escale), aujourd'hui ou demain : statut, porte, tapis, assistant. Le bouton « Fiche MUA » ouvre le poste au contact de la porte. Consultation seulement : le GANTT fait foi.",
  wx:"<b>Météo de Marseille.</b> METAR (observation) et TAF (prévision) décodés, alertes vent, orages et visibilité, lever et coucher du soleil, fréquences utiles. Mise à jour automatique.",
+ releve:"<b>Récap pour la relève.</b> Météo, trafic inattendu, vols annulés, déroutés et retardés, NOTAM, mouvements jusqu'à la fin de la vacation, et tes notes « à transmettre » (AOG…). Affiché aussi sur l'accueil autour de 6 h, 14 h et 22 h.",
+ agposte:"<b>Quel poste AG ?</b> Choisis avion ou hélico, la masse, la durée, EVASAN ou mouvement de nuit : les postes du guide AG s'affichent, conseillés d'abord.",
  essais:"<b>Essais moteurs.</b> La fiche de procédure ouverte directement (protégée par le code du MUA).",
  lvp:"<b>LVP (faible visibilité).</b> Risque calculé par l'appli pour les 12 prochaines heures (METAR, TAF, prévision des modèles), seuils et accès direct à la procédure. La tour décide de l'activation.",
  givre:"<b>Dégivrage / antigivrage.</b> Risque calculé par l'appli pour le matin (02Z–09Z : demain matin en journée, ce matin après minuit) : gel, givre, neige, pluie froide, et accès direct à la procédure hiver.",
@@ -1307,7 +1389,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={agposte:"Poste AG",releve:"Relève",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 function layGet(){try{return JSON.parse(store(LAY_KEY)||"null")||{}}catch(e){return {}}}
 function laySet(o){store(LAY_KEY,JSON.stringify(o))}
 const RUB=Object.fromEntries(THEMES.flatMap(([t,it])=>it.map(r=>[r[0],{r,t}])));
@@ -1377,6 +1459,8 @@ const TI={
  immat:'<rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 12h4M12 10.5v3M15 10.5h3v3h-3z"/>',
  vols:'<path d="M2.5 19h19"/><path d="M4 15.5 20 9.5l-1.2-2.4-4.8 1.6L9.5 4.5 8 5l2.4 4.6-4 1.4L4.6 9.8 3.5 10.4z"/>',
  lfml:'<path d="M4 20 20 4M7 21h10M12 3v4"/><circle cx="12" cy="12" r="2"/>',
+ releve:'<path d="M8 4h8v3H8zM6 5.5H4.5v15h15v-15H18"/><path d="M8 12h8M8 16h5"/>',
+ agposte:'<path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5M8.5 9.5h7"/>',
  essais:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4V4.5M13.4 12.8l5 3M10.6 12.8l-5 3"/>',
  lvp:'<path d="M4 8h16M2.5 12h19M4 16h16M6 20h12"/><path d="M8 4.5h8"/>',
  givre:'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
@@ -1402,7 +1486,7 @@ function homeView(){
     return `<h2>${t}${t==="En direct"?'<i class="live" title="Mis à jour en continu"></i>':""}${mv}</h2><div class="tiles" data-th="${esc(t)}">${items.map(tile).join("")}${EDIT&&!items.length?'<div class="tempty">Glisse une rubrique ici</div>':""}</div>`}).join("");
   const masked=EDIT&&hid.size?`<h2>Rubriques masquées</h2><div class="tiles hidden-tiles">${[...hid].filter(k=>RUB[k]).map(k=>{const [kk,l,d]=RUB[k].r;return `<button class="tile off" data-k="${kk}">${ico(kk)}<b>${l}</b><small>${d}</small><i class="tadd" data-unhide="${kk}" role="button" aria-label="Remettre ${esc(l)}">+</i></button>`}).join("")}</div>`:"";
   const bar=EDIT?`<div class="editbar"><span>Glisse les tuiles pour les ranger · <b>−</b> pour masquer</span><button class="btn p" id="editDone">Terminé</button></div>`:"";
-  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}${givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
+  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"'):homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}${givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
     (EDIT?"":`<button class="btn perso-open" id="editStart">Ranger l'accueil</button><p class="sub" style="text-align:center;margin-top:0">ou appui long sur une tuile</p>`)+"</div>";
 }
 function homeLayoutFromDom(){const th=myThemes(),L=layGet();
@@ -2116,6 +2200,7 @@ function liveTiles(){const o={};
     const c=[...dep,...arr].filter(v=>v.cls==="annulee").length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
   if(WX.metar){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));o.wx=esc([w.wind&&"Vent "+w.wind.replace(/ \(de .*\)/,""),w.qnh&&"QNH "+w.qnh.replace(" hPa","")].filter(Boolean).join(" · "))}
   if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(r.when):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
+  try{const r=releveData(),n=r.canc.length+r.div.length+r.traffic.length;o.releve=`${esc(r.S.label)}${n?` · <b style="color:#c62828">${n} annulé${n>1?"s":""}/dérouté${n>1?"s":""}</b>`:""}${r.notes.length?` · ${r.notes.length} à transmettre`:""}`}catch(e){}
   {const lh=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);
     o.essais=lh>=22||lh<6?`<b style="color:#c62828">Interdits maintenant</b> (22 h–6 h locale, sauf départ avant 7 h)`:`<b style="color:#2e7d32">Possibles maintenant</b> (accord du PCE) · interdits 22 h–6 h`}
   const c=airacCycles(2);if(c.length>1){const n=Math.ceil((c[1].date-Date.now())/864e5);o.lfml=`AIRAC ${c[0].id} · ${c[1].id} dans ${n} j`}
@@ -2650,6 +2735,8 @@ function render(){
     case "nato":h=natoTable(q);break;
     case "ct":h=ctView(q);break;
     case "home":if(q){tab="all";return render()}h=homeView();break;
+    case "agposte":h=agFinder();break;
+    case "releve":h=releveCard(true);if(!VL.data||!volsFresh())volsLoad&&volsLoad();wxLoad();break;
     case "lvp":h=lvpCard(true)+`<div class="card"><h2>Seuils (procédure AMP)</h2><table class="tbl"><tr><td>Préparation des LVO</td><td><b>RVR ≤ 1 500 m</b> et/ou plafond <b>≤ 1 000 ft</b></td></tr><tr><td>LVO en vigueur</td><td><b>RVR &lt; 800 m</b> et/ou plafond <b>&lt; 300 ft</b></td></tr><tr><td>Fin des LVO</td><td>RVR ≥ 800 m et plafond ≥ 300 ft, amélioration attendue</td></tr><tr><td>Sous 350 m</td><td>Message 2 et follow-me (voir la fiche)</td></tr></table></div>`+wxRaw();wxLoad();break;
     case "givre":h=givreCard(true)+wxRaw();wxLoad();break;
     case "wx":h=wxCard(true)+lvpCard(true)+givreCard(true)+procLinks("Procédures liées",[["LVP","Procédure LVP (faible visibilité)"],["Dégivrage","Dégivrage hiver"]])+freqView();wxLoad();break;
@@ -2708,7 +2795,7 @@ render();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 const SHARE_URL="https://planning-equipe-coa.github.io/Outil-COA/";
 /* notifications (Web Push par le relais : annulations, déroutements, retards ≥ 60 min, source en panne) */
-const PUSH_TYPES=[["annul","Vols annulés"],["derout","Arrivées déroutées"],["retard","Retards de 60 min ou plus"],["src","Source des vols en panne"],["notam","NOTAM importants : pistes, voies, postes, ILS (nouveau ou en vigueur)"],["meteo","Météo LFML : LVP, orage, vent fort (observés ou prévus d'ici 3 h)"]];
+const PUSH_TYPES=[["annul","Vols annulés"],["derout","Arrivées déroutées"],["retard","Retards de 60 min ou plus"],["src","Source des vols en panne"],["notam","NOTAM importants : pistes, voies, postes, ILS (nouveau ou en vigueur)"],["meteo","Météo LFML : LVP, orage, vent fort (observés ou prévus d'ici 3 h), risque LVP ou dégivrage de 90 % ou plus"]];
 function pushPrefs(){try{const p=JSON.parse(localStorage.getItem("coa-push-prefs"));if(Array.isArray(p))return p}catch(e){}return PUSH_TYPES.map(x=>x[0])}
 const u8=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 /* « seulement en service » : code de liaison (16 caractères, sans 0/O/1/I), mode, source des horaires */

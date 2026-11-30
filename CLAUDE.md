@@ -187,6 +187,18 @@ L'utilisateur échange en français.
   vert/rouge `essaisNow` (temps restant, QFU probable d'après le vent du METAR, à confirmer avec la tour). Avec un résumé, « À retenir » est replié.
   Résumés aussi pour LVP (`lvpNow` : phase d'après le METAR + risque), Dégivrage (`givreNow`), APU (`apuCalc` : Départ/Arrivée,
   équipé ou non, masse, heure SOBT/arrivée → heure limite ; règles de l'arrêté public du 28/07/2023), Aviation générale (sans bandeau).
+- **Récap relève** (30 nov. 2026, demandé, sans notification) : `releveCard` / `releveData` / `releveText`, rubrique `releve` (thème En
+  direct) et carte en tête de l'accueil de 1 h 30 avant à 45 min après 6 h, 14 h, 22 h locale (`shiftInfo`, alors `homeAlerts` est
+  remplacé par la carte + `volsHealth`). Contenu : météo (LVP 12 h, dégivrage matin, alertes), trafic ADS-B, déroutés, annulés du jour,
+  retards ≥ 30 min, NOTAM en vigueur / qui commencent pendant la vacation, mouvements jusqu'à la fin de vacation, notes « À transmettre »
+  (AOG, Poste HS, Info ; localStorage `coa-releve`, 72 h). « Copier pour la relève » = feuille de partage sur téléphone, sinon copie.
+- **Quel poste AG ?** (30 nov. 2026, demandé ; rubrique `agposte`, thème Plateforme MRS + bouton dans la fiche AG) : `agFinder`, données
+  dans le champ `finder` de la fiche AG chiffrée (poste, k avion/heli, w lt/gt/all, qt/esc/ns/lg/ev = 2 conseillé, 1 possible, -1 à
+  éviter, nuit 0 = non accessible de nuit, info). Critères `AGS`.
+- **Notifications risque ≥ 90 %** (30 nov. 2026, demandé) : le relais calcule les mêmes risques (`riskCalc`, recopié depuis index.html
+  par `python3 tools/sync_risk.py` : À RELANCER après toute modification de lvpRisk / givreRisk, puis redéployer), Open-Meteo en cache KV
+  `om` 30 min, `riskEvents` (type meteo) : notification à 90 %, épisode clos sous 70 %, 2 h de pause ; pas de doublon LVP si l'alerte
+  « conditions LVP » est déjà partie. **Worker à redéployer par Raph.**
 - **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
   (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
   givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.
