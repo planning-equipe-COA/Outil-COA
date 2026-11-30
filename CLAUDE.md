@@ -171,12 +171,14 @@ L'utilisateur échange en français.
   seuils 65, BR 30, tendance TEMPO 60 / BECMG 80, air saturé de nuit 40/22), TAF (FG, vis ≤ 600 m, plafond < 200 ft : prévu/BECMG
   85, TEMPO 60, PROBxx = xx ; proche des seuils = moitié) et prévision horaire Open-Meteo (`OM`, cache `coa-om` 30 min : vis < 1 000 m
   ou air saturé + vent ≤ 3 kt) ; +10 si au moins deux signes ≥ 30. Seuils AMP PROC-048 (donnés par Raph le 30 nov.) : LVO en vigueur RVR < 800 m et/ou
-  plafond < 300 ft (METAR 100), préparation ≤ 1 500 m / ≤ 1 000 ft (METAR 60, ou 35 pour un plafond 501–1 000 ft ; TAF × 0,4). Visibilité < 350 m → ligne « G6/B7 fermés, message 2 + appel du COP
-  (follow-me) » ; fiche LVP refaite avec PROC-048 (critères, mesures, rôles, pannes de balisage, image « Cheminements LVO ») en tête des raisons.
+  plafond < 300 ft (METAR 100), préparation ≤ 1 500 m / ≤ 1 000 ft (METAR 60, ou 35 pour un plafond 501–1 000 ft ; TAF × 0,4). Visibilité < 350 m → ligne « message 2 et follow-me (voir la fiche) » ; fiche LVP refaite avec PROC-048 (critères, mesures, rôles, pannes de balisage, image « Cheminements LVO ») en tête des raisons.
 - **Risque dégivrage / antigivrage en %** (30 nov. 2026, demandé) : `givreRisk` / `givreCard` (sous la carte LVP, pastille accueil
   ≥ 15 %), `icePoint(T,Td,…)` : verglaçant 95, neige/grésil 90, FG/BR à T ≤ 0 80, pluie/bruine à T ≤ 3 °C 70, givre (nuit claire,
   T ≤ 0, écart ≤ 3) 75, T ≤ 2 écart ≤ 2 60, T ≤ 3 de nuit 30, T ≤ 5 nuit claire 15 ; TAF (FZ/SN/PL pondérés, TN mini) ; Open-Meteo
-  (champs précipitations, neige, weather_code, nébulosité ajoutés ; modèles −10 au-dessus de 60). Rappel early de-icing si ≥ 40 %.
+  (champs précipitations, neige, weather_code, nébulosité ajoutés ; modèles −10 au-dessus de 60). Renvoi « voir la fiche » si ≥ 40 % (détails internes seulement dans la fiche chiffrée).
+- **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
+  (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
+  givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.
 
 ## Fichiers
 - `index.html` — toute l'appli (HTML + CSS + JS). **Page d'accueil** (onglet « Accueil », ouverte au lancement, bouton maison en
