@@ -171,7 +171,12 @@ L'utilisateur échange en français.
   seuils 65, BR 30, tendance TEMPO 60 / BECMG 80, air saturé de nuit 40/22), TAF (FG, vis ≤ 600 m, plafond < 200 ft : prévu/BECMG
   85, TEMPO 60, PROBxx = xx ; proche des seuils = moitié) et prévision horaire Open-Meteo (`OM`, cache `coa-om` 30 min : vis < 1 000 m
   ou air saturé + vent ≤ 3 kt) ; +10 si au moins deux signes ≥ 30. Seuils génériques (vis/RVR 550 m, plafond 200 ft) : à caler sur
-  les critères LVP de LFML si Raph les donne.
+  les critères LVP de LFML si Raph les donne. Seul seuil connu du document AMP : visibilité < 350 m → ligne « message 2 + appel du COP
+  (follow-me) » en tête des raisons.
+- **Risque dégivrage / antigivrage en %** (30 nov. 2026, demandé) : `givreRisk` / `givreCard` (sous la carte LVP, pastille accueil
+  ≥ 15 %), `icePoint(T,Td,…)` : verglaçant 95, neige/grésil 90, FG/BR à T ≤ 0 80, pluie/bruine à T ≤ 3 °C 70, givre (nuit claire,
+  T ≤ 0, écart ≤ 3) 75, T ≤ 2 écart ≤ 2 60, T ≤ 3 de nuit 30, T ≤ 5 nuit claire 15 ; TAF (FZ/SN/PL pondérés, TN mini) ; Open-Meteo
+  (champs précipitations, neige, weather_code, nébulosité ajoutés ; modèles −10 au-dessus de 60). Rappel early de-icing si ≥ 40 %.
 
 ## Fichiers
 - `index.html` — toute l'appli (HTML + CSS + JS). **Page d'accueil** (onglet « Accueil », ouverte au lancement, bouton maison en

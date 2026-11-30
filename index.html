@@ -138,7 +138,7 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .vc-cargo{background:#455a64;border-color:transparent;color:#fff;font-weight:800}
 .vc-hors{background:#e5a000;border-color:transparent;color:#1c1b29;font-weight:800}
 .lvpcard{border-left:5px solid var(--lc)}
-.lvph{display:flex;align-items:baseline;justify-content:space-between;font-weight:800;font-size:16px}.lvph>b{font-size:26px;color:var(--lc)}
+.lvph{display:flex;align-items:baseline;justify-content:space-between;font-weight:800;font-size:16px}.lvph>b{font-size:26px;white-space:nowrap;color:var(--lc)}
 .lvpbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px}.lvpbar i{display:block;height:100%;background:var(--lc);border-radius:99px;transition:width .6s}
 .lvpl{font-size:14px}.lvpr{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}
 .lvpchip{margin:-4px 0 10px;padding:7px 12px;border-radius:12px;background:color-mix(in srgb,var(--lc) 14%,var(--card));border-left:4px solid var(--lc);font-size:13.5px}
@@ -1117,9 +1117,9 @@ function trafficAlerts(){const D=TR.data;if(!D||Date.now()-D.at>6*60e3)return []
    PROB40 40 %, PROB30 30 %) ; 3) prévision horaire Open-Meteo (visibilité des modèles, écart température / point de rosée, vent).
    Seuils repères : conditions LVP ≈ visibilité / RVR < 550 m ou plafond < 200 ft ; préparation ≈ < 1 500 m ou < 300 ft. */
 const OM={h:null,at:0,loading:false};
-try{Object.assign(OM,JSON.parse(store("coa-om")||"{}"))}catch(e){}
+try{Object.assign(OM,JSON.parse(store("coa-om")||"{}"));if(OM.h&&!OM.h.weather_code)OM.at=0}catch(e){}
 async function omLoad(){if(OM.loading||Date.now()-OM.at<30*60e3)return;OM.loading=true;
-  try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=43.4393&longitude=5.2214&hourly=visibility,temperature_2m,dew_point_2m,wind_speed_10m,cloud_cover_low&forecast_hours=14&timezone=UTC&wind_speed_unit=kn",{cache:"no-store"});
+  try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=43.4393&longitude=5.2214&hourly=visibility,temperature_2m,dew_point_2m,wind_speed_10m,cloud_cover_low,cloud_cover,precipitation,snowfall,weather_code&forecast_hours=14&timezone=UTC&wind_speed_unit=kn",{cache:"no-store"});
     const j=await r.json();if(!j.hourly)throw 0;OM.h=j.hourly;OM.at=Date.now();store("coa-om",JSON.stringify({h:OM.h,at:OM.at}))}catch(e){OM.at=Date.now()-25*60e3}
   OM.loading=false;if(tab==="wx"||tab==="home")render()}
 function wxTok(toks){let vis=null,ceil=null,fg=false,br=false;
@@ -1155,6 +1155,7 @@ function lvpRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,w
     const minV=Math.min(...H.time.map((t,i)=>{const ms=Date.parse(t+":00Z");return ms>=now-3600e3&&ms<=H12?H.visibility[i]:99999}));
     if(lowH.length)bump(Math.min(55,25+lowH.length*7),`Prévision des modèles : visibilité basse ou air saturé vers ${lowH.slice(0,4).join(", ")}${lowH.length>4?"…":""} (min. ${Math.round(minV)} m)`,lowH[0]+(lowH.length>1?"–"+lowH[lowH.length-1]:""));
     else if(minV<3000)bump(15,`Prévision des modèles : visibilité jusqu'à ${Math.round(minV)} m`)}
+  if(WX.metar&&now-WX.at<3*3600e3){const o=wxTok(WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/)[0].split(/\s+/));if(o.vis!=null&&o.vis<350)reasons.unshift([101,"Visibilité sous 350 m : message 2 (SITA + Alert Manager) et appel du COP pour le follow-me"])}
   const strong=reasons.filter(r=>r[0]>=30).length;if(pct<95&&strong>=2)pct=Math.min(95,pct+10);
   const lvl=pct>=70?"élevé":pct>=40?"probable":pct>=15?"possible":"faible";
   return {pct,lvl,when,reasons:reasons.sort((a,b)=>b[0]-a[0]),ok:!!(WX.metar||WX.taf||OM.h)}}
@@ -1167,6 +1168,53 @@ function lvpCard(full){omLoad();const r=lvpRisk();if(!r.ok)return "";
     ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="sub">Aucun signe de brouillard ou de plafond bas dans le METAR, le TAF ni la prévision des modèles.</p>`}
     <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli (METAR, TAF, prévision Open-Meteo), pas une prévision officielle. L'activation des LVP est décidée par la tour.</p>
     <button class="glink" data-openproc="LVP" style="margin-top:6px">Procédure LVP</button></div>`}
+
+/* ---------- Risque dégivrage / antigivrage (demandé le 30 nov. 2026) : indice en %, prochaines 12 h ----------
+   Indice indicatif, le plus pessimiste des signes : précipitations verglaçantes (FZRA/FZDZ, codes 56-57/66-67) 95, neige / grésil 90,
+   brouillard givrant ou brume/brouillard à T ≤ 0 80, pluie/bruine à T ≤ 3 °C 70 (voilure froide), givre : nuit claire à T ≤ 0 et
+   écart T/Td ≤ 3 → 75, T ≤ 2 et écart ≤ 2 → 60 (la voilure peut être plus froide que l'air), T ≤ 3 de nuit 30, T ≤ 5 nuit claire 15.
+   Sources : METAR, TAF (groupes FZ/SN/PL pondérés comme pour les LVP, TN mini prévue), prévision horaire Open-Meteo. */
+function icePoint(T,Td,o){/* o: {fz,sn,ra,fg,clear,night} → [pct, texte] */const sp=T-Td;
+  if(o.fz)return [95,"précipitations verglaçantes"];if(o.sn)return [90,"neige ou grésil"];
+  if(o.fg&&T<=0)return [80,`brouillard/brume à ${T} °C`];if(o.ra&&T<=3)return [70,`pluie ou bruine à ${T} °C`];
+  if(o.night&&o.clear!==false&&T<=0&&sp<=3)return [75,`givre probable (${T} °C, point de rosée ${Td} °C)`];
+  if(o.night&&T<=2&&sp<=2)return [60,`givre possible (${T} °C, point de rosée ${Td} °C)`];
+  if(o.night&&T<=3)return [30,`températures proches du gel (${T} °C)`];
+  if(o.night&&o.clear!==false&&T<=5)return [15,`nuit fraîche (${T} °C)`];return [0,""]}
+function givreRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,when=null;
+  const bump=(p,txt,t)=>{if(!p)return;reasons.push([p,txt]);if(p>pct){pct=p;when=t||null}},hr=new Date().getUTCHours(),isNight=h=>h>=16||h<=8;
+  const kinds=toks=>{const j=" "+toks.join(" ")+" ";return {fz:/\s[-+]?(FZRA|FZDZ)\b/.test(j)||/\sFZ(RA|DZ)/.test(j),sn:/\s[-+]?(SH|BL|DR)?(SN|SG|PL|GS|GR)\b/.test(j)||/RASN|SNRA/.test(j),
+    ra:/\s[-+]?(SH|TS)?(RA|DZ)\b/.test(j),fg:/\s(FZ)?FG\b|\sBR\b/.test(j)||/\sFZFG\b/.test(j),fzfg:/\sFZFG\b/.test(j)}};
+  if(WX.metar&&now-WX.at<3*3600e3){const [obs,...tr]=WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/),toks=obs.split(/\s+/),k=kinds(toks),m=/\s(M?\d{2})\/(M?\d{2})\s/.exec(" "+obs+" ");
+    if(m){const T=+m[1].replace("M","-"),Td=+m[2].replace("M","-"),clear=!/(BKN|OVC)0[0-4]\d/.test(obs);
+      if(k.fzfg)bump(85,"Brouillard givrant observé (METAR)","maintenant");
+      const [p,t]=icePoint(T,Td,{...k,clear,night:isNight(hr)});bump(p,`METAR : ${t}`,"maintenant")}
+    tr.forEach(g=>{const k2=kinds(g.split(/\s+/));if(k2.fz||k2.sn)bump(/^TEMPO/.test(g)?60:80,`Tendance METAR (2 h) : ${k2.fz?"précipitations verglaçantes":"neige ou grésil"}`,"dans les 2 h")})}
+  if(WX.taf){const body=WX.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?LFML\s+\d{6}Z\s+/,""),val=/^(\d{4})\/(\d{4})/.exec(body),z=t=>new Date(t).toISOString().slice(11,13)+"Z";
+    body.split(/(?<!PROB\d{2})\s+(?=(?:BECMG|TEMPO|PROB\d{2}|FM\d{6})\b)/).forEach((g,i)=>{const k=kinds(g.split(/\s+/));if(!k.fz&&!k.sn&&!k.fzfg)return;
+      let [a,b]=tafWin(i===0&&val?val[0]+"/"+val[1]:g,now);if(b==null)b=a+12*3600e3;if(b<now||a>H12)return;
+      const pr=/^PROB(\d{2})/.exec(g),w=pr?+pr[1]:/^TEMPO/.test(g)?60:85,p=Math.round(w*(k.fz?1:k.sn?.95:.85));
+      bump(p,`TAF : ${pr?`probabilité ${pr[1]} %`:/^TEMPO/.test(g)?"par moments":/^BECMG/.test(g)?"devenant":"prévu"} ${k.fz?"précipitations verglaçantes":k.sn?"neige ou grésil":"brouillard givrant"} de ${z(Math.max(a,now))} à ${z(b)}`,`${z(Math.max(a,now))}–${z(b)}`)});
+    const tn=/\bTN(M?\d{2})\/(\d{2})(\d{2})Z/.exec(WX.taf);if(tn){const T=+tn[1].replace("M","-"),[a]=tafWin(`${tn[2]}${tn[3]}/${tn[2]}${tn[3]}`,now);
+      if(a>=now-3600e3&&a<=H12+6*3600e3){const p=T<=0?55:T<=2?35:T<=4?15:0;bump(p,`TAF : température minimale prévue ${T} °C vers ${z(a)}`,z(a))}}}
+  if(OM.h&&OM.h.weather_code&&Date.now()-OM.at<3*3600e3){const H=OM.h;let best=[0,""],bt=null,hrs=[];
+    H.time.forEach((t,i)=>{const ms=Date.parse(t+":00Z");if(ms<now-3600e3||ms>H12)return;const T=Math.round(H.temperature_2m[i]),Td=Math.round(H.dew_point_2m[i]),wc=H.weather_code[i],pr=H.precipitation[i]>0;
+      const r=icePoint(T,Td,{fz:[56,57,66,67].includes(wc),sn:H.snowfall[i]>0||[71,73,75,77,85,86].includes(wc),ra:pr,fg:[45,48].includes(wc)||H.visibility[i]<1500,clear:H.cloud_cover[i]<60,night:isNight(+t.slice(11,13))});
+      if(r[0]>=30)hrs.push(t.slice(11,13)+"Z");if(r[0]>best[0]){best=r;bt=t.slice(11,13)+"Z"}});
+    if(best[0])bump(Math.min(best[0],best[0]>=60?best[0]-10:best[0]),`Prévision des modèles : ${best[1]} vers ${bt}${hrs.length>1?` (de ${hrs[0]} à ${hrs[hrs.length-1]})`:""}`,hrs.length>1?hrs[0]+"–"+hrs[hrs.length-1]:bt)}
+  const strong=reasons.filter(r=>r[0]>=30).length;if(pct<95&&strong>=2)pct=Math.min(95,pct+10);
+  const lvl=pct>=70?"élevé":pct>=40?"probable":pct>=15?"possible":"faible";
+  return {pct,lvl,when,reasons:reasons.sort((a,b)=>b[0]-a[0]),ok:!!(WX.metar||WX.taf||OM.h)}}
+function riskCol(p){return p>=70?"#c62828":p>=40?"#e07a00":p>=15?"#e5a000":"#2e7d32"}
+function givreCard(full){omLoad();const r=givreRisk();if(!r.ok)return "";const col=riskCol(r.pct);
+  if(!full)return r.pct<15?"":`<div class="lvpchip" style="--lc:${col}">Risque dégivrage <b>${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(r.when):""}</div>`;
+  return `<div class="card lvpcard" style="--lc:${col}"><div class="lvph"><span>Risque dégivrage <span class="sub">· 12 h</span></span><b>${r.pct} %</b></div>
+    <div class="lvpbar"><i style="width:${Math.max(3,r.pct)}%"></i></div>
+    <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(r.when)}</b>`:""}</div>
+    ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="sub">Ni gel, ni givre, ni précipitation froide dans le METAR, le TAF ou la prévision des modèles.</p>`}
+    ${r.pct>=40?`<p class="sub" style="margin:6px 0 0">Early de-icing Aviapartner (night-stops T1/T2) : au moins 1 h 30 avant le départ, début vers 3 h. Blocs 25 et 40 : voir la fiche.</p>`:""}
+    <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli, pas une décision : le commandant de bord et l'assistant décident du dégivrage.</p>
+    <button class="glink" data-openproc="Dégivrage" style="margin-top:6px">Dégivrage hiver</button></div>`}
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
 const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
@@ -1299,7 +1347,7 @@ function homeView(){
     return `<h2>${t}${t==="En direct"?'<i class="live" title="Mis à jour en continu"></i>':""}${mv}</h2><div class="tiles" data-th="${esc(t)}">${items.map(tile).join("")}${EDIT&&!items.length?'<div class="tempty">Glisse une rubrique ici</div>':""}</div>`}).join("");
   const masked=EDIT&&hid.size?`<h2>Rubriques masquées</h2><div class="tiles hidden-tiles">${[...hid].filter(k=>RUB[k]).map(k=>{const [kk,l,d]=RUB[k].r;return `<button class="tile off" data-k="${kk}">${ico(kk)}<b>${l}</b><small>${d}</small><i class="tadd" data-unhide="${kk}" role="button" aria-label="Remettre ${esc(l)}">+</i></button>`}).join("")}</div>`:"";
   const bar=EDIT?`<div class="editbar"><span>Glisse les tuiles pour les ranger · <b>−</b> pour masquer</span><button class="btn p" id="editDone">Terminé</button></div>`:"";
-  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
+  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}${givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
     (EDIT?"":`<button class="btn perso-open" id="editStart">Ranger l'accueil</button><p class="sub" style="text-align:center;margin-top:0">ou appui long sur une tuile</p>`)+"</div>";
 }
 function homeLayoutFromDom(){const th=myThemes(),L=layGet();
@@ -2543,7 +2591,7 @@ function render(){
     case "nato":h=natoTable(q);break;
     case "ct":h=ctView(q);break;
     case "home":if(q){tab="all";return render()}h=homeView();break;
-    case "wx":h=wxCard(true)+lvpCard(true)+procLinks("Procédures liées",[["LVP","Procédure LVP (faible visibilité)"],["Dégivrage","Dégivrage hiver"]])+freqView();wxLoad();break;
+    case "wx":h=wxCard(true)+lvpCard(true)+givreCard(true)+procLinks("Procédures liées",[["LVP","Procédure LVP (faible visibilité)"],["Dégivrage","Dégivrage hiver"]])+freqView();wxLoad();break;
     case "notam":h=notamView(q);notamLoad();break;
     case "vols":if(PREV_TAB!=="vols"&&!VL.keep)VL.dir="arr";VL.keep=false;trafficLoad();h=(q?"":trafficAlerts().map(x=>`<div class="wxa danger" style="margin:6px 0"><b>${esc(x.txt)}</b><br><span class="sub">Vu sur le trafic ADS-B en direct, à confirmer avec la tour.</span></div>`).join(""))+volsView(q)+trafficLine();volsLoad();break;
     case "fl":h=flView(q);break;
