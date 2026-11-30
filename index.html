@@ -1307,7 +1307,7 @@ function rlvNotes(){let a=[];try{a=JSON.parse(store("coa-releve")||"[]")}catch(e
 const rlvSave=a=>store("coa-releve",JSON.stringify(a));
 const zHM=ms=>new Date(ms).toISOString().slice(11,16);
 function releveData(){const S=shiftInfo(),now=Date.now(),D=VL.data,o={S,canc:[],div:[],late:[],mv:[],first:[],ga:0};
-  if(D&&volsFresh()){const all=[...D.dep.map(v=>[v,0]),...D.arr.map(v=>[v,1])];
+  if(D&&volsFresh()){const tm=new Date(Date.parse(D.today+"T12:00:00Z")+864e5).toISOString().slice(0,10),A=volsOf(D.today),B=volsOf(tm),all=[...A.dep.map(v=>[v,0]),...A.arr.map(v=>[v,1]),...B.dep.map(v=>[v,0]),...B.arr.map(v=>[v,1])];
     o.canc=all.filter(([v])=>v.cls==="annulee"&&v.t.slice(0,10)===D.today);
     o.div=all.filter(([v,a])=>a&&volDiverted(v)&&volMs(v.t)>now-6*3600e3);
     o.late=all.map(([v,a])=>[v,a,volDelay(v)]).filter(([v,,d])=>d>=30&&volMs(v.t)+d*60e3>now).sort((x,y)=>y[2]-x[2]);
@@ -2203,7 +2203,7 @@ function homeAlerts(){if(!volsFresh())return "";const now=Date.now(),{dep,arr}=v
 /* sous-titres en direct des tuiles de l'accueil */
 function liveTiles(){const o={};
   if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const soon=[...dep,...arr].filter(v=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=now+2*3600e3).length;
-    const c=[...dep,...arr].filter(v=>v.cls==="annulee").length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
+    const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
   if(WX.metar){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));o.wx=esc([w.wind&&"Vent "+w.wind.replace(/ \(de .*\)/,""),w.qnh&&"QNH "+w.qnh.replace(" hPa","")].filter(Boolean).join(" · "))}
   if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(r.when):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
   try{const r=releveData(),n=r.canc.length+r.div.length+r.traffic.length;o.releve=`${esc(r.S.label)}${n?` · <b style="color:#c62828">${n} annulé${n>1?"s":""}/dérouté${n>1?"s":""}</b>`:""}${r.notes.length?` · ${r.notes.length} à transmettre`:""}`}catch(e){}

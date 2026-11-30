@@ -158,12 +158,12 @@ async function fetchBoard(kind, stopDay) {
 // Chaque tranche est gardée en cache : une tranche passée n'est plus jamais redemandée (24 h), un échec bloque 30 min.
 let adbLast = 0; // l'offre gratuite n'accepte qu'un appel par seconde : appels espacés de 2,5 s, un nouvel essai si refus
 async function adbWindow(env, from, to, current) {
-  const cache = caches.default, key = new Request(`https://notam-cache.local/adb3/${from}`);
+  const cache = caches.default, key = new Request(`https://notam-cache.local/adb4/${from}`);
   const hit = await cache.match(key);
   if (hit) return hit.json();
   let body, failTtl = 1800;
   try {
-    const url = `https://aerodatabox.p.rapidapi.com/flights/airports/icao/LFML/${from}/${to}?withLeg=false&direction=Both&withCancelled=true&withCodeshared=false&withCargo=false&withPrivate=true&withLocation=false`;
+    const url = `https://aerodatabox.p.rapidapi.com/flights/airports/icao/LFML/${from}/${to}?withLeg=false&direction=Both&withCancelled=true&withCodeshared=false&withCargo=true&withPrivate=true&withLocation=false`;
     let r;
     for (let k = 0; k < 2; k++) {
       const wait = adbLast + (k ? 4000 : 2500) - Date.now();
@@ -205,8 +205,8 @@ async function addRegs(env, body, now) {
   if (!env.ADB_KEY) return;
   const today = body.today, hier = parisDay(new Date(now.getTime() - 86400000));
   const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(now));
-  const wins = [[hier + 'T12:00', hier + 'T23:59', false], [today + 'T00:00', today + 'T11:59', h < 12]];
-  if (h >= 12) wins.push([today + 'T12:00', today + 'T23:59', true]);
+  // l'après-midi est lu dès le matin (vols cargo et AG du soir visibles à l'avance ; 30 nov. 2026)
+  const wins = [[hier + 'T12:00', hier + 'T23:59', false], [today + 'T00:00', today + 'T11:59', h < 12], [today + 'T12:00', today + 'T23:59', true]];
   const res = [];
   for (const [a, b, c] of wins) res.push(await adbWindow(env, a, b, c)); // l'une après l'autre (limite 1 appel / s)
   // même n° de vol, horaire le plus proche à ±4 h (les horaires AeroDataBox et ceux du site peuvent différer)

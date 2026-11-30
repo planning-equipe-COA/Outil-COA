@@ -201,6 +201,9 @@ L'utilisateur échange en français.
   par `python3 tools/sync_risk.py` : À RELANCER après toute modification de lvpRisk / givreRisk, puis redéployer), Open-Meteo en cache KV
   `om` 30 min, `riskEvents` (type meteo) : notification à 90 %, épisode clos sous 70 %, 2 h de pause ; pas de doublon LVP si l'alerte
   « conditions LVP » est déjà partie. **Worker à redéployer par Raph.**
+- **Vols cargo** (30 nov. 2026, signalé) : le relais demandait AeroDataBox avec `withCargo=false` (cargo exclus) et ne lisait
+  l'après-midi qu'après midi : maintenant `withCargo=true`, fenêtre 12 h–24 h toujours lue, cache `adb4`. Tuile Vols : « N cargo à venir ».
+  Récap relève : mouvements AG / cargo compris (`volsOf`). **Worker à redéployer.**
 - **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
   (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
   givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.
