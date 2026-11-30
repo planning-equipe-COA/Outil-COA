@@ -1302,7 +1302,7 @@ function parisMin(){const f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minu
 function shiftInfo(){const m=parisMin(),B=[360,840,1320];let nb=B.find(b=>b>m);const next=nb==null?360+1440:nb,toNext=next-m;
   const prev=[...B].reverse().find(b=>b<=m)??(1320-1440),since=m-prev,lab=b=>`${(b%1440)/60} h`;
   const up=toNext<=90,start=up?next:prev,end=start+480,ms=Date.now(),endMs=ms+(end-m)*60e3;
-  return {up,auto:toNext<=90||since<=45,label:up?`Relève de ${lab(start)}`:`Vacation ${lab(start)} – ${lab(end)}`,range:`${lab(start)} – ${lab(end)}`,endMs}}
+  return {up,auto:toNext<=90||since<=45,label:up?`Point de situation · vacation de ${lab(start)}`:`Point de situation · vacation ${lab(start)} – ${lab(end)}`,range:`${lab(start)} – ${lab(end)}`,endMs}}
 function rlvNotes(){let a=[];try{a=JSON.parse(store("coa-releve")||"[]")}catch(e){}const lim=Date.now()-72*3600e3;return a.filter(x=>x&&x.at>lim)}
 const rlvSave=a=>store("coa-releve",JSON.stringify(a));
 const zHM=ms=>new Date(ms).toISOString().slice(11,16);
@@ -1315,9 +1315,9 @@ function releveData(){const S=shiftInfo(),now=Date.now(),D=VL.data,o={S,canc:[],
     o.first=o.mv.slice(0,4)}
   o.traffic=trafficAlerts();o.ntNow=ntImportant().filter(n=>(Date.parse(n.start)||0)<=now);o.ntSoon=ntImportant().filter(n=>{const st=Date.parse(n.start)||0;return st>now&&st<=S.endMs});
   o.wxa=WX.metar?wxAlerts():[];try{o.lvp=lvpRisk();o.ice=givreRisk()}catch(e){}o.notes=rlvNotes();return o}
-function releveText(){const o=releveData(),L=[`RÉCAP ${o.S.label.toUpperCase()} · ${zHM(Date.now())}Z`];
+function releveText(){const o=releveData(),L=[`${o.S.label.toUpperCase()} · ${zHM(Date.now())}Z`];
   if(o.lvp)L.push(`Météo : risque LVP 12 h ${o.lvp.pct} % · dégivrage ${o.ice.label} ${o.ice.pct} %${o.wxa.length?" · "+o.wxa.map(a=>a.txt).join(" ; "):""}`);
-  if(o.notes.length)L.push("À transmettre :",...o.notes.map(n=>`- ${zHM(n.at)}Z ${n.txt}`));
+  if(o.notes.length)L.push("Notes :",...o.notes.map(n=>`- ${zHM(n.at)}Z ${n.txt}`));
   if(o.traffic.length)L.push(...o.traffic.map(x=>"Trafic : "+x.txt));
   if(o.div.length)L.push("Déroutés : "+o.div.map(([v])=>`${v.n} de ${v.ville} (${volZ(v.t)}Z)`).join(", "));
   if(o.canc.length)L.push("Annulés : "+o.canc.map(([v,a])=>`${v.n} ${a?"de":"vers"} ${v.ville} (${volZ(v.t)}Z)`).join(", "));
@@ -1336,12 +1336,12 @@ function releveCard(full){const o=releveData(),S=o.S,row=(c,t,b,go)=>`<div class
   if(o.ntNow.length||o.ntSoon.length)rows.push(row(o.ntNow.some(ntUrgent)?"no":"mid","NOTAM",`${o.ntNow.length} en vigueur${o.ntNow.length?" ("+esc(o.ntNow.slice(0,4).map(n=>n.id).join(", "))+(o.ntNow.length>4?"…":"")+")":""}${o.ntSoon.length?` · ${o.ntSoon.length} commence${o.ntSoon.length>1?"nt":""} pendant la vacation`:""}`,"notam"));
   if(VL.data&&volsFresh())rows.push(row("ok",`${o.mv.length} mouvement${o.mv.length>1?"s":""} d'ici ${S.range.split(" – ")[1]}`,o.first.length?"Prochains : "+esc(o.first.map(([v,a])=>`${volZ(v.t)}Z ${v.n} ${a?"←":"→"} ${v.code||v.ville}`).join(" · ")):"aucun","vols"));
   else rows.push(row("mid","Vols","liste pas encore chargée : ouvre « Vols du jour »","vols"));
-  const notes=`<div class="rlvn"><b>À transmettre</b>${o.notes.length?o.notes.map((n,i)=>`<div class="rlvi"><span>${zHM(n.at)}Z</span><div>${esc(n.txt)}</div><button data-rlv-del="${n.at}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="sub" style="margin:4px 0">Rien pour l'instant (AOG, poste inutilisable, info importante…).</p>`}
+  const notes=`<div class="rlvn"><b>Mes notes</b>${o.notes.length?o.notes.map((n,i)=>`<div class="rlvi"><span>${zHM(n.at)}Z</span><div>${esc(n.txt)}</div><button data-rlv-del="${n.at}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="sub" style="margin:4px 0">Rien pour l'instant (AOG, poste inutilisable, info importante…).</p>`}
     <div class="rlvchips">${["AOG","Poste HS","Info"].map(c=>`<button data-rlv-chip="${c}">${c}</button>`).join("")}</div>
     <div class="rlvadd"><input id="rlvIn" placeholder="Ex. AOG F-HBNH poste 5B, attente pièce" autocomplete="off"><button class="btn p" data-rlv-add>Ajouter</button></div>
     <p class="sub" style="margin:4px 0 0">Gardé sur ce téléphone seulement, effacé après 72 h.</p></div>`;
-  return `<div class="card rlv"><div class="rlvh"><span>${esc(S.label)}</span><small>récap à ${zHM(Date.now())}Z</small></div>${rows.join("")}${full?notes:o.notes.length?`<div class="rlvr mid" data-go="releve"><b>À transmettre (${o.notes.length})</b><span>${esc(o.notes.map(n=>n.txt).join(" · "))}</span></div>`:""}
-    <div class="vbtns" style="margin-top:8px"><button class="glink" data-rlv-copy>Copier pour la relève</button>${full?"":`<button class="glink" data-go="releve">Ouvrir le récap</button>`}</div></div>`}
+  return `<div class="card rlv"><div class="rlvh"><span>${esc(S.label)}</span><small>à ${zHM(Date.now())}Z</small></div>${rows.join("")}${full?notes:o.notes.length?`<div class="rlvr mid" data-go="releve"><b>Mes notes (${o.notes.length})</b><span>${esc(o.notes.map(n=>n.txt).join(" · "))}</span></div>`:""}
+    ${full?"":`<div class="vbtns" style="margin-top:8px"><button class="glink" data-gotab="releve">Ouvrir le point de situation</button></div>`}</div>`}
 document.addEventListener("click",async e=>{let b;
   if(b=e.target.closest("[data-rlv-chip]")){const i=$("#rlvIn");if(i){i.value=b.dataset.rlvChip+" "+i.value.replace(/^(AOG|Poste HS|Info)\s*/,"");i.focus()}return}
   if(b=e.target.closest("[data-rlv-add]")){const i=$("#rlvIn"),t=(i&&i.value||"").trim();if(!t)return;const a=rlvNotes();a.push({at:Date.now(),txt:t.slice(0,200)});rlvSave(a);render();return}
@@ -1350,7 +1350,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Récap relève"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1360,7 +1360,7 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["Référentiels",[["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
-  ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Récap relève","Annulés, déroutés, retards, NOTAM, à transmettre"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
+  ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
   ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","ASM / SSM","Décoder les messages de programme"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"]]],
@@ -1376,7 +1376,7 @@ const HELP={
  immat:"<b>Immatriculations.</b> Tape une immatriculation (F-HBXA ou FHBXA) : type d'avion, compagnie, nombre de sièges et masse maximale. Base interne, accès par code.",
  vols:"<b>Vols du jour à Marseille</b>, d'après le tableau public de l'aéroport, mis à jour toutes les 3 minutes. Départs, arrivées, ou « Arr. + Dép. » (arrivée et départ du même avion sur une ligne, avec le temps d'escale), aujourd'hui ou demain : statut, porte, tapis, assistant. Le bouton « Fiche MUA » ouvre le poste au contact de la porte. Consultation seulement : le GANTT fait foi.",
  wx:"<b>Météo de Marseille.</b> METAR (observation) et TAF (prévision) décodés, alertes vent, orages et visibilité, lever et coucher du soleil, fréquences utiles. Mise à jour automatique.",
- releve:"<b>Récap pour la relève.</b> Météo, trafic inattendu, vols annulés, déroutés et retardés, NOTAM, mouvements jusqu'à la fin de la vacation, et tes notes « à transmettre » (AOG…). Affiché aussi sur l'accueil autour de 6 h, 14 h et 22 h.",
+ releve:"<b>Point de situation.</b> Météo, trafic inattendu, vols annulés, déroutés et retardés, NOTAM, mouvements jusqu'à la fin de la vacation, et tes notes personnelles (AOG…). Affiché aussi sur l'accueil autour de 6 h, 14 h et 22 h.",
  agposte:"<b>Quel poste AG ?</b> Choisis avion ou hélico, la masse, la durée, EVASAN ou mouvement de nuit : les postes du guide AG s'affichent, conseillés d'abord.",
  essais:"<b>Essais moteurs.</b> La fiche de procédure ouverte directement (protégée par le code du MUA).",
  lvp:"<b>LVP (faible visibilité).</b> Risque calculé par l'appli pour les 12 prochaines heures (METAR, TAF, prévision des modèles), seuils et accès direct à la procédure. La tour décide de l'activation.",
@@ -1395,7 +1395,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={agposte:"Poste AG",releve:"Relève",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 function layGet(){try{return JSON.parse(store(LAY_KEY)||"null")||{}}catch(e){return {}}}
 function laySet(o){store(LAY_KEY,JSON.stringify(o))}
 const RUB=Object.fromEntries(THEMES.flatMap(([t,it])=>it.map(r=>[r[0],{r,t}])));
@@ -2212,7 +2212,7 @@ function liveTiles(){const o={};
     const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
   if(WX.metar){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));o.wx=esc([w.wind&&"Vent "+w.wind.replace(/ \(de .*\)/,""),w.qnh&&"QNH "+w.qnh.replace(" hPa","")].filter(Boolean).join(" · "))}
   if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(r.when):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
-  try{const r=releveData(),n=r.canc.length+r.div.length+r.traffic.length;o.releve=`${esc(r.S.label)}${n?` · <b style="color:#c62828">${n} annulé${n>1?"s":""}/dérouté${n>1?"s":""}</b>`:""}${r.notes.length?` · ${r.notes.length} à transmettre`:""}`}catch(e){}
+  try{const r=releveData(),n=r.canc.length+r.div.length+r.traffic.length;o.releve=`${esc(r.S.label.replace("Point de situation · ",""))}${n?` · <b style="color:#c62828">${n} annulé${n>1?"s":""}/dérouté${n>1?"s":""}</b>`:""}${r.notes.length?` · ${r.notes.length} note${r.notes.length>1?"s":""}`:""}`}catch(e){}
   {const lh=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);
     o.essais=lh>=22||lh<6?`<b style="color:#c62828">Interdits maintenant</b> (22 h–6 h locale, sauf départ avant 7 h)`:`<b style="color:#2e7d32">Possibles maintenant</b> (accord du PCE) · interdits 22 h–6 h`}
   const c=airacCycles(2);if(c.length>1){const n=Math.ceil((c[1].date-Date.now())/864e5);o.lfml=`AIRAC ${c[0].id} · ${c[1].id} dans ${n} j`}

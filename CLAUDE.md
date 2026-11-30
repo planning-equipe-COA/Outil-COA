@@ -189,7 +189,8 @@ L'utilisateur échange en français.
   vert/rouge `essaisNow` (temps restant, QFU probable d'après le vent du METAR, à confirmer avec la tour). Avec un résumé, « À retenir » est replié.
   Résumés aussi pour LVP (`lvpNow` : phase d'après le METAR + risque), Dégivrage (`givreNow`), APU (`apuCalc` : Départ/Arrivée,
   équipé ou non, masse, heure SOBT/arrivée → heure limite ; règles de l'arrêté public du 28/07/2023), Aviation générale (sans bandeau).
-- **Récap relève** (30 nov. 2026, demandé, sans notification) : `releveCard` / `releveData` / `releveText`, rubrique `releve` (thème En
+- **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
+  bouton « Copier pour la relève » retiré ; « À transmettre » → « Mes notes » ; « Ouvrir » en `data-gotab`) (30 nov. 2026, sans notification) : `releveCard` / `releveData` / `releveText`, rubrique `releve` (thème En
   direct) et carte en tête de l'accueil de 1 h 30 avant à 45 min après 6 h, 14 h, 22 h locale (`shiftInfo`, alors `homeAlerts` est
   remplacé par la carte + `volsHealth`). Contenu : météo (LVP 12 h, dégivrage matin, alertes), trafic ADS-B, déroutés, annulés du jour,
   retards ≥ 30 min, NOTAM en vigueur / qui commencent pendant la vacation, mouvements jusqu'à la fin de vacation, notes « À transmettre »
