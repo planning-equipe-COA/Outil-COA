@@ -2645,7 +2645,7 @@ function render(){
     const hd=document.querySelector("header"),y=h.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-8;
     scrollTo({top:Math.max(0,y),behavior:"instant"});t.classList.remove("back");void t.offsetWidth;t.classList.add("back")}))}
   PREV_TAB=tab;
-  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{if(EDIT||e.target.closest("a,button:not(.tile)"))return;tab=b.dataset.go;location.hash=tab;render();scrollTo(0,0)});
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{if(EDIT||e.target.closest("a,button:not(.tile)"))return;const ig=e.target.closest("[data-go]");if(ig&&ig!==b&&b.contains(ig))return;tab=b.dataset.go;location.hash=tab;render();scrollTo(0,0)});
   const wr=$("#wxRefresh");if(wr)wr.onclick=()=>{wr.textContent="…";wxLoad(true)};
   const nr=$("#ntRefresh");if(nr)nr.onclick=()=>{nr.textContent="…";notamLoad(true)};
   const vr=$("#vlRefresh");if(vr)vr.onclick=()=>{vr.textContent="…";volsLoad(true)};
