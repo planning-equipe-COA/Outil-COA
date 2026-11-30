@@ -980,7 +980,7 @@ function bindProc(){
   document.querySelectorAll("[data-copymsg]").forEach(b=>b.onclick=async()=>{const t=b.parentElement.querySelector("pre").textContent;
     try{await navigator.clipboard.writeText(t);b.textContent="Copié ✓"}catch(e){const r=document.createRange();r.selectNodeContents(b.parentElement.querySelector("pre"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Sélectionné"}
     setTimeout(()=>{b.textContent="Copier"},2000)});
-  const bk=document.getElementById("procBack");if(bk)bk.onclick=()=>{PROC.open=null;render()};
+  const bk=document.getElementById("procBack");if(bk)bk.onclick=()=>{PROC.open=null;if(tab=="essais"){tab="proc";location.hash="proc"}render()};
   document.querySelectorAll("[data-ppage]").forEach(b=>b.onclick=()=>{const p=(PROC.items||[]).find(x=>x.id===PROC.open);if(p)procPage(p,+b.dataset.ppage)});
 }
 
@@ -1004,7 +1004,7 @@ function abInit(){ABMAP={};ABBR.forEach(([,k,v])=>{const toks=k.split(/\s*\/\s*/
   Object.assign(ABMAP,Object.fromEntries(Object.entries(ABX).filter(([k])=>!ABMAP[k])));
   const keys=Object.keys(ABMAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[-]/g,"\\-"));
   ABRE=new RegExp("(?<![A-Za-z0-9À-ÿ-])("+keys.join("|")+")(?![A-Za-z0-9À-ÿ-])","g")}
-const ABTABS=new Set(["lvp","givre","home","mua","codes","vols","wx","notam","proc","lfml","ct","calc"]);
+const ABTABS=new Set(["essais","lvp","givre","home","mua","codes","vols","wx","notam","proc","lfml","ct","calc"]);
 function abbrTips(root){
   if(!ABTABS.has(tab)||!root)return;if(!ABMAP)abInit();
   [...root.children].forEach(card=>{const seen=new Set(),w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
@@ -1223,7 +1223,7 @@ function givreCard(full){omLoad();const r=givreRisk();if(!r.ok)return "";const c
     <button class="glink" data-openproc="Dégivrage" style="margin-top:6px">Dégivrage hiver</button></div>`}
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["lvp","LVP"],["givre","Dégivrage"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1234,7 +1234,7 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["Référentiels",[["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
-  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
+  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","ASM / SSM","Décoder les messages de programme"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
@@ -1249,6 +1249,7 @@ const HELP={
  immat:"<b>Immatriculations.</b> Tape une immatriculation (F-HBXA ou FHBXA) : type d'avion, compagnie, nombre de sièges et masse maximale. Base interne, accès par code.",
  vols:"<b>Vols du jour à Marseille</b>, d'après le tableau public de l'aéroport, mis à jour toutes les 3 minutes. Départs, arrivées, ou « Arr. + Dép. » (arrivée et départ du même avion sur une ligne, avec le temps d'escale), aujourd'hui ou demain : statut, porte, tapis, assistant. Le bouton « Fiche MUA » ouvre le poste au contact de la porte. Consultation seulement : le GANTT fait foi.",
  wx:"<b>Météo de Marseille.</b> METAR (observation) et TAF (prévision) décodés, alertes vent, orages et visibilité, lever et coucher du soleil, fréquences utiles. Mise à jour automatique.",
+ essais:"<b>Essais moteurs.</b> La fiche de procédure ouverte directement (protégée par le code du MUA).",
  lvp:"<b>LVP (faible visibilité).</b> Risque calculé par l'appli pour les 12 prochaines heures (METAR, TAF, prévision des modèles), seuils et accès direct à la procédure. La tour décide de l'activation.",
  givre:"<b>Dégivrage / antigivrage.</b> Risque calculé par l'appli pour le matin (02Z–09Z : demain matin en journée, ce matin après minuit) : gel, givre, neige, pluie froide, et accès direct à la procédure hiver.",
  notam:"<b>NOTAM de Marseille</b> classés par thème (postes, voies, pistes, balisage…). Aide à la consultation : le briefing officiel du SIA fait foi.",
@@ -1265,7 +1266,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 function layGet(){try{return JSON.parse(store(LAY_KEY)||"null")||{}}catch(e){return {}}}
 function laySet(o){store(LAY_KEY,JSON.stringify(o))}
 const RUB=Object.fromEntries(THEMES.flatMap(([t,it])=>it.map(r=>[r[0],{r,t}])));
@@ -1335,6 +1336,7 @@ const TI={
  immat:'<rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 12h4M12 10.5v3M15 10.5h3v3h-3z"/>',
  vols:'<path d="M2.5 19h19"/><path d="M4 15.5 20 9.5l-1.2-2.4-4.8 1.6L9.5 4.5 8 5l2.4 4.6-4 1.4L4.6 9.8 3.5 10.4z"/>',
  lfml:'<path d="M4 20 20 4M7 21h10M12 3v4"/><circle cx="12" cy="12" r="2"/>',
+ essais:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4V4.5M13.4 12.8l5 3M10.6 12.8l-5 3"/>',
  lvp:'<path d="M4 8h16M2.5 12h19M4 16h16M6 20h12"/><path d="M8 4.5h8"/>',
  givre:'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
  notam:'<path d="M12 3.5 2.5 20h19zM12 10v4.5"/><circle cx="12" cy="17.3" r=".9" fill="currentColor"/>'};
@@ -2073,6 +2075,8 @@ function liveTiles(){const o={};
     const c=[...dep,...arr].filter(v=>v.cls==="annulee").length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
   if(WX.metar){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));o.wx=esc([w.wind&&"Vent "+w.wind.replace(/ \(de .*\)/,""),w.qnh&&"QNH "+w.qnh.replace(" hPa","")].filter(Boolean).join(" · "))}
   if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(r.when):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
+  {const lh=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);
+    o.essais=lh>=22||lh<6?`<b style="color:#c62828">Interdits maintenant</b> (22 h–6 h locale, sauf départ avant 7 h)`:`<b style="color:#2e7d32">Possibles maintenant</b> (accord du PCE) · interdits 22 h–6 h`}
   const c=airacCycles(2);if(c.length>1){const n=Math.ceil((c[1].date-Date.now())/864e5);o.lfml=`AIRAC ${c[0].id} · ${c[1].id} dans ${n} j`}
   if(NT.list){const now=Date.now(),n=NT.list.filter(x=>!x.end||/PERM/i.test(x.end)||new Date(x.end).getTime()>now).length;o.notam=`${n} NOTAM en vigueur ou à venir`}
   const off=parisOffset(new Date());o.calc=`Calculatrice · Marseille = Z + ${off/60} h`;
@@ -2599,6 +2603,7 @@ function render(){
     case "codes":h=codesView(q);break;
     case "asm":h=asmView(q);break;
     case "proc":h=procView(q);break;
+    case "essais":{const p=(PROC.items||[]).find(x=>/essais moteurs/i.test(x.title));if(p&&!q)PROC.open=p.id;h=procView(q);break}
     case "dl":h=`<div class="info">Codes retard IATA standard (AHM 730), traduction résumée. Ta compagnie peut utiliser des sous-codes propres.</div>`+grouped(DELAY,q,1,"60px");break;
     case "ab":h=grouped(ABBR,q,1,"150px");break;
     case "nato":h=natoTable(q);break;

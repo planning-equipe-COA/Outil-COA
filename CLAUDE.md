@@ -180,6 +180,8 @@ L'utilisateur échange en français.
   ce matin (fenêtre à partir de maintenant). METAR pris en compte seulement si la fenêtre commence dans moins de 3 h. Open-Meteo
   `forecast_hours=36`. Accueil : deux bandes toujours affichées sous la météo (« Risque LVP 12 h », « Dégivrage demain matin / ce
   matin »), toucher = rubrique lvp / givre.
+- **Tuile Essais moteurs** (30 nov. 2026, demandée ; thème Plateforme MRS, rubrique `essais`) : ouvre directement la fiche « Essais
+  moteurs » (`PROC.open`), « Toutes les procédures » renvoie vers `proc` ; sous-titre vivant possibles / interdits (22 h–6 h locale, AIP AD 2.21).
 - **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
   (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
   givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.
