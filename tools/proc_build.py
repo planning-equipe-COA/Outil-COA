@@ -4,6 +4,7 @@ Usage : MUA_CODE="…" python3 tools/proc_build.py DOSSIER_DES_PROCEDURES
 Chaque procédure = un fichier du dossier (PDF, image JPG/PNG, ou texte .md/.txt), nommé « Catégorie - Titre.ext »
 (ex. « Sûreté - Bagage abandonné.pdf »). Sans « - », la catégorie est « Général ».
 Un fichier « Titre.json » de même nom (facultatif) peut préciser : {"date":"JJ/MM/AAAA","ref":"…","resume":"…","etapes":["…"],
+"glance":[["icône","libellé","valeur avec **gras**"], …] (résumé en un coup d'œil en tête de fiche ; icônes : user, clock, stop, idle, power, runway, flag, plane, warn),
 "images":[["dossier/page.jpg","libellé du bouton"], …]} (images jointes à un texte .md, ex. plans).
 Écrit mua/procedures.enc (liste + texte) et mua/p-<id>.enc (pages en JPEG). Les anciens p-*.enc sont supprimés (tout est refait).
 Les documents sources ne doivent JAMAIS être ajoutés au dépôt (public).
@@ -40,7 +41,7 @@ def main(src):
         if os.path.exists(mp): meta = json.load(open(mp, encoding='utf-8'))
         pid = hashlib.sha256(f.encode()).hexdigest()[:10]
         it = {'id': pid, 'cat': cat.strip(), 'title': title.strip(), 'date': meta.get('date', ''), 'ref': meta.get('ref', ''),
-              'resume': meta.get('resume', ''), 'etapes': meta.get('etapes', []), 'text': '', 'pages': []}
+              'resume': meta.get('resume', ''), 'etapes': meta.get('etapes', []), 'glance': meta.get('glance', []), 'text': '', 'pages': []}
         if ext in ('.md', '.txt'):
             it['text'] = open(path, encoding='utf-8').read()
             for n, (img, label) in enumerate(meta.get('images', [])):  # pages en images jointes au texte (plans)

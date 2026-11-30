@@ -137,6 +137,14 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .asmbref{background:color-mix(in srgb,#2e7d32 12%,var(--card));border-left:4px solid #2e7d32;border-radius:10px;padding:9px 11px;margin:6px 0 10px;font-size:14.5px;line-height:1.45}
 .vc-cargo{background:#455a64;border-color:transparent;color:#fff;font-weight:800}
 .vc-hors{background:#e5a000;border-color:transparent;color:#1c1b29;font-weight:800}
+.glance{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
+.glt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
+.glg{display:grid;grid-template-columns:1fr;gap:6px}.gli{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--acc2)}
+.gli svg{width:22px;height:22px;flex:none;color:var(--acc);margin-top:2px}.gli small{display:block;font-size:12px;color:var(--sub,#777);font-weight:600}.gli div div{font-size:14.5px;line-height:1.35}
+@media (min-width:560px){.glg{grid-template-columns:1fr 1fr}}
+.enow{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;margin-bottom:8px;border-left:5px solid}
+.enow.ok{background:color-mix(in srgb,#2e7d32 13%,var(--card));border-color:#2e7d32}.enow.no{background:color-mix(in srgb,#c62828 12%,var(--card));border-color:#c62828}
+.enow b{font-size:16px}.enow.ok b{color:#2e7d32}.enow.no b{color:#c62828}.enow span{font-size:14px}.enow small{font-size:13px;margin-top:3px}
 .lvpcard{border-left:5px solid var(--lc)}
 .lvph{display:flex;align-items:baseline;justify-content:space-between;font-weight:800;font-size:16px}.lvph>b{font-size:26px;white-space:nowrap;color:var(--lc)}
 .lvpbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px}.lvpbar i{display:block;height:100%;background:var(--lc);border-radius:99px;transition:width .6s}
@@ -960,13 +968,23 @@ function mdLite(t){
         h+=`<li style="margin:3px 0;${sub?"margin-left:18px;list-style:circle":""}">${inl(L[i].replace(/^\s*-\s*/,""))}</li>`;i++}h+="</ul>";continue}
     h+=`<p style="margin:6px 0;line-height:1.45">${inl(l)}</p>`;i++}
   return h}
+/* résumé « en un coup d'œil » en tête de fiche (champ glance du fichier chiffré ; demandé le 30 nov. 2026) */
+const GLI={user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ stop:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',idle:'<path d="M4.5 16a7.5 7.5 0 1 1 15 0"/><path d="M12 16l-3-4"/>',power:'<path d="M13 2.5 5.5 13.5H12l-1 8 7.5-11H12z"/>',
+ runway:'<path d="M8 21 10 3h4l2 18M12 6v2M12 11v2M12 16v2"/>',flag:'<path d="M5.5 21V4M5.5 4h11l-2 4 2 4h-11"/>',plane:'<path d="M3.5 13.5l7-1.5 4-7 2 .5-2 7 5-1 1.5 1.5-6.5 2-3 4.5-1.5-.5 1-4-6 1z"/>',warn:'<path d="M12 3.5 2.5 20h19zM12 10v4.5"/>'};
+function essaisNow(){const f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).formatToParts(new Date()),hh=+f.find(x=>x.type==="hour").value,mm=+f.find(x=>x.type==="minute").value,t=hh*60+mm;
+  const ok=t>=360&&t<1320,left=ok?1320-t:(t>=1320?1800-t:360-t),d=`${Math.floor(left/60)} h ${String(left%60).padStart(2,"0")}`;
+  let q="";if(WX.metar){const w=/(\d{3})(\d{2,3})(G\d+)?KT/.exec(WX.metar);if(w){const dir=+w[1],kt=+w[2],c=kt*Math.cos((dir-310)*Math.PI/180);q=kt<=3?`vent calme : QFU décidé par la tour`:`QFU probable d'après le vent (${w[1]}° ${kt} kt) : <b>${c>=0?"31":"13"}</b> · à confirmer avec la tour`}}
+  return `<div class="enow ${ok?"ok":"no"}"><b>${ok?"Essais possibles maintenant":"Essais interdits maintenant"}</b><span>${ok?`avec l'accord du PCE · encore ${d} (jusqu'à 22 h)`:`jusqu'à 6 h (dans ${d}) · sauf départ du poste avant 7 h`}</span>${q?`<small>${q}</small>`:""}</div>`}
+function glanceHTML(p){if(!(p.glance||[]).length)return "";const b=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  return `<div class="glance"><div class="glt">En un coup d'œil</div>${/essais moteurs/i.test(p.title)?essaisNow():""}<div class="glg">${p.glance.map(([i,l,v])=>`<div class="gli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small><div>${b(v)}</div></div></div>`).join("")}</div></div>`}
 function procView(q){
   if(!MUA.sheets)return `<div class="card"><b>Procédures protégées</b><p class="sub">Les procédures sont chiffrées avec le code du MUA. Ouvre l'onglet MUA et saisis le code pour les voir.</p></div>`;
   const items=PROC.items||[];
   if(PROC.open&&!q){const p=items.find(x=>x.id===PROC.open);if(p)return `<p><button class="btn" id="procBack">‹ Toutes les procédures</button></p>
     <div class="wx"><div class="wxh" style="display:block"><b style="white-space:normal;display:block;font-size:17px">${esc(p.title)}</b><span class="sub">${esc(p.cat)}${p.date?" · mise à jour "+esc(p.date):""}${p.ref?" · réf. "+esc(p.ref):""}</span></div>
-    ${p.resume?`<p>${esc(p.resume)}</p>`:""}
-    ${(p.etapes||[]).length?`<div style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><b style="color:var(--acc)">À retenir pour le PCE</b><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></div>`:""}
+    ${glanceHTML(p)}${p.resume&&!(p.glance||[]).length?`<p>${esc(p.resume)}</p>`:""}
+    ${(p.etapes||[]).length?((p.glance||[]).length?`<details style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><summary style="cursor:pointer;color:var(--acc);font-weight:700">À retenir pour le PCE (déroulé)</summary><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></details>`:`<div style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><b style="color:var(--acc)">À retenir pour le PCE</b><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></div>`):""}
     ${p.pages.length?`<div class="sub" style="margin-top:10px">${p.pages.some(g=>g.label)?"Plans et fiches en grand :":""}</div><div class="finder" style="margin-top:4px;flex-wrap:wrap">${p.pages.map((g,j)=>`<button class="btn p" data-ppage="${j}">${g.label?esc(g.label):p.pages.length>1?"Page "+(j+1):"Ouvrir le document"}</button>`).join("")}</div>`:""}
     ${p.text?(p.pages.length&&!p.pages.some(g=>g.label)?`<details><summary class="sub" style="cursor:pointer">Texte extrait du document</summary><div style="white-space:pre-wrap;font-size:14px;line-height:1.45;margin-top:6px">${esc(p.text)}</div></details>`:`<div style="font-size:14.5px">${mdLite(p.text)}</div>`):""}</div>`}
   const list=q?items.filter(p=>p._n.includes(q)):items;

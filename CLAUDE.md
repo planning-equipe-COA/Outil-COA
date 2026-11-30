@@ -182,6 +182,9 @@ L'utilisateur échange en français.
   matin »), toucher = rubrique lvp / givre.
 - **Tuile Essais moteurs** (30 nov. 2026, demandée ; thème Plateforme MRS, rubrique `essais`) : ouvre directement la fiche « Essais
   moteurs » (`PROC.open`), « Toutes les procédures » renvoie vers `proc` ; sous-titre vivant possibles / interdits (22 h–6 h locale, AIP AD 2.21).
+  **Résumé « En un coup d'œil »** (demandé) : champ `glance` [[icône, libellé, valeur **gras**]] dans le .json de la fiche (chiffré,
+  `proc_build.py` le garde), rendu par `glanceHTML` en tête de n'importe quelle fiche (icônes `GLI`) ; pour les essais, bandeau
+  vert/rouge `essaisNow` (temps restant, QFU probable d'après le vent du METAR, à confirmer avec la tour). Avec un résumé, « À retenir » est replié.
 - **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
   (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
   givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.
