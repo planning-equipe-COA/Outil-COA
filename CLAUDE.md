@@ -176,6 +176,10 @@ L'utilisateur échange en français.
   ≥ 15 %), `icePoint(T,Td,…)` : verglaçant 95, neige/grésil 90, FG/BR à T ≤ 0 80, pluie/bruine à T ≤ 3 °C 70, givre (nuit claire,
   T ≤ 0, écart ≤ 3) 75, T ≤ 2 écart ≤ 2 60, T ≤ 3 de nuit 30, T ≤ 5 nuit claire 15 ; TAF (FZ/SN/PL pondérés, TN mini) ; Open-Meteo
   (champs précipitations, neige, weather_code, nébulosité ajoutés ; modèles −10 au-dessus de 60). Renvoi « voir la fiche » si ≥ 40 % (détails internes seulement dans la fiche chiffrée).
+- **Dégivrage pour le matin** (30 nov. 2026, demandé) : `morningWin()` = 02Z–09Z ; heure de Paris ≥ 10 h → demain matin, avant 10 h →
+  ce matin (fenêtre à partir de maintenant). METAR pris en compte seulement si la fenêtre commence dans moins de 3 h. Open-Meteo
+  `forecast_hours=36`. Accueil : deux bandes toujours affichées sous la météo (« Risque LVP 12 h », « Dégivrage demain matin / ce
+  matin »), toucher = rubrique lvp / givre.
 - **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
   (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
   givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.
