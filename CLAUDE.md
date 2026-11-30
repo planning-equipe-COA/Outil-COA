@@ -170,9 +170,9 @@ L'utilisateur échange en français.
   si ≥ 15 %). Indice, pas une probabilité officielle : le plus pessimiste de METAR (conditions LVP observées 100, FG 85, proche des
   seuils 65, BR 30, tendance TEMPO 60 / BECMG 80, air saturé de nuit 40/22), TAF (FG, vis ≤ 600 m, plafond < 200 ft : prévu/BECMG
   85, TEMPO 60, PROBxx = xx ; proche des seuils = moitié) et prévision horaire Open-Meteo (`OM`, cache `coa-om` 30 min : vis < 1 000 m
-  ou air saturé + vent ≤ 3 kt) ; +10 si au moins deux signes ≥ 30. Seuils génériques (vis/RVR 550 m, plafond 200 ft) : à caler sur
-  les critères LVP de LFML si Raph les donne. Seul seuil connu du document AMP : visibilité < 350 m → ligne « message 2 + appel du COP
-  (follow-me) » en tête des raisons.
+  ou air saturé + vent ≤ 3 kt) ; +10 si au moins deux signes ≥ 30. Seuils AMP PROC-048 (donnés par Raph le 30 nov.) : LVO en vigueur RVR < 800 m et/ou
+  plafond < 300 ft (METAR 100), préparation ≤ 1 500 m / ≤ 1 000 ft (METAR 60, ou 35 pour un plafond 501–1 000 ft ; TAF × 0,4). Visibilité < 350 m → ligne « G6/B7 fermés, message 2 + appel du COP
+  (follow-me) » ; fiche LVP refaite avec PROC-048 (critères, mesures, rôles, pannes de balisage, image « Cheminements LVO ») en tête des raisons.
 - **Risque dégivrage / antigivrage en %** (30 nov. 2026, demandé) : `givreRisk` / `givreCard` (sous la carte LVP, pastille accueil
   ≥ 15 %), `icePoint(T,Td,…)` : verglaçant 95, neige/grésil 90, FG/BR à T ≤ 0 80, pluie/bruine à T ≤ 3 °C 70, givre (nuit claire,
   T ≤ 0, écart ≤ 3) 75, T ≤ 2 écart ≤ 2 60, T ≤ 3 de nuit 30, T ≤ 5 nuit claire 15 ; TAF (FZ/SN/PL pondérés, TN mini) ; Open-Meteo
