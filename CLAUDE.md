@@ -204,6 +204,9 @@ L'utilisateur échange en français.
 - **Vols cargo** (30 nov. 2026, signalé) : le relais demandait AeroDataBox avec `withCargo=false` (cargo exclus) et ne lisait
   l'après-midi qu'après midi : maintenant `withCargo=true`, fenêtre 12 h–24 h toujours lue, cache `adb4`. Tuile Vols : « N cargo à venir ».
   Récap relève : mouvements AG / cargo compris (`volsOf`). **Worker à redéployer.**
+  Liste des cargo réguliers de MRS donnée par Raph (n° arrivée/départ, sans horaires) : champ `cargo` de la fiche AG chiffrée,
+  `isCargoNo` (même préfixe, même numéro ou même fin : 5O 772 = 5O 5772) → badge Cargo aussi sur les vols du tableau (AH 1800/1801).
+  Avec jours et horaires, on pourrait afficher les cargo manquants comme « programme ».
 - **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
   (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
   givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.
