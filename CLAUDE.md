@@ -185,6 +185,8 @@ L'utilisateur échange en français.
   **Résumé « En un coup d'œil »** (demandé) : champ `glance` [[icône, libellé, valeur **gras**]] dans le .json de la fiche (chiffré,
   `proc_build.py` le garde), rendu par `glanceHTML` en tête de n'importe quelle fiche (icônes `GLI`) ; pour les essais, bandeau
   vert/rouge `essaisNow` (temps restant, QFU probable d'après le vent du METAR, à confirmer avec la tour). Avec un résumé, « À retenir » est replié.
+  Résumés aussi pour LVP (`lvpNow` : phase d'après le METAR + risque), Dégivrage (`givreNow`), APU (`apuCalc` : Départ/Arrivée,
+  équipé ou non, masse, heure SOBT/arrivée → heure limite ; règles de l'arrêté public du 28/07/2023), Aviation générale (sans bandeau).
 - **Tuiles LVP et Dégivrage** (30 nov. 2026, demandées ; thème En direct, rubriques `lvp` / `givre`) : sous-titre vivant « Risque xx % · niveau »
   (`liveTiles`), clignotement jaune à partir de 40 % jusqu'à consultation (`bdotSig`), rouge si critères LVO atteints (100 %) ou
   givre ≥ 90 % (`alertUrgent`). Contenu : carte de risque, seuils (LVP), METAR/TAF bruts (`wxRaw`), lien vers la fiche.

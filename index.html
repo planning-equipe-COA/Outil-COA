@@ -137,6 +137,11 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .asmbref{background:color-mix(in srgb,#2e7d32 12%,var(--card));border-left:4px solid #2e7d32;border-radius:10px;padding:9px 11px;margin:6px 0 10px;font-size:14.5px;line-height:1.45}
 .vc-cargo{background:#455a64;border-color:transparent;color:#fff;font-weight:800}
 .vc-hors{background:#e5a000;border-color:transparent;color:#1c1b29;font-weight:800}
+.enow.mid{background:color-mix(in srgb,#e5a000 14%,var(--card));border-color:#e5a000}.enow.mid b{color:#b07800}
+.enow.apu{border-color:var(--acc);background:var(--card);gap:6px}.enow.apu b{color:var(--acc);font-size:15.5px}
+.apur{display:flex;gap:6px}.apub{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg,inherit);font:inherit;font-size:14px;font-weight:600}
+.apub.on{background:var(--acc);border-color:var(--acc);color:#fff}.apul{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.apul input{font:inherit;font-size:16px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}
 .glance{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .glt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
 .glg{display:grid;grid-template-columns:1fr;gap:6px}.gli{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--acc2)}
@@ -971,13 +976,31 @@ function mdLite(t){
 /* résumé « en un coup d'œil » en tête de fiche (champ glance du fichier chiffré ; demandé le 30 nov. 2026) */
 const GLI={user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  stop:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',idle:'<path d="M4.5 16a7.5 7.5 0 1 1 15 0"/><path d="M12 16l-3-4"/>',power:'<path d="M13 2.5 5.5 13.5H12l-1 8 7.5-11H12z"/>',
- runway:'<path d="M8 21 10 3h4l2 18M12 6v2M12 11v2M12 16v2"/>',flag:'<path d="M5.5 21V4M5.5 4h11l-2 4 2 4h-11"/>',plane:'<path d="M3.5 13.5l7-1.5 4-7 2 .5-2 7 5-1 1.5 1.5-6.5 2-3 4.5-1.5-.5 1-4-6 1z"/>',warn:'<path d="M12 3.5 2.5 20h19zM12 10v4.5"/>'};
+ runway:'<path d="M8 21 10 3h4l2 18M12 6v2M12 11v2M12 16v2"/>',flag:'<path d="M5.5 21V4M5.5 4h11l-2 4 2 4h-11"/>',plane:'<path d="M3.5 13.5l7-1.5 4-7 2 .5-2 7 5-1 1.5 1.5-6.5 2-3 4.5-1.5-.5 1-4-6 1z"/>',warn:'<path d="M12 3.5 2.5 20h19zM12 10v4.5"/>',
+ msg:'<path d="M4 5h16v11H9l-5 4z"/>',truck:'<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
+ snow:'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/>',heli:'<path d="M3 5h18M12 5v3"/><path d="M6 12a6 4 0 0 0 12 0 6 4 0 0 0-12 0zM18 12h3M9 16l-1 3M15 16l1 3M7 19h10"/>'};
+/* bandeaux vivants en tête des résumés (30 nov. 2026) */
+function lvpNow(){const r=lvpRisk();let ph="Conditions normales",cls="ok";
+  if(WX.metar){const o=wxTok(WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/)[0].split(/\s+/));
+    if(o.vis!=null&&o.vis<350){ph="Sous 350 m (METAR)";cls="no"}else if((o.vis!=null&&o.vis<800)||(o.ceil!=null&&o.ceil<300)){ph="Critères LVO atteints (METAR)";cls="no"}
+    else if((o.vis!=null&&o.vis<=1500)||(o.ceil!=null&&o.ceil<=1000)){ph="Phase de préparation des LVO (METAR)";cls="mid"}}
+  return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""}</span><small>Le METAR donne la visibilité, pas le RVR : la tour décide.</small></div>`}
+function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""} · fenêtre ${r.win}</span>${r.reasons[0]?`<small>${esc(r.reasons[0][1])}</small>`:""}</div>`}
+const APUS={m:"dep",eq:1,hv:0,t:""};
+function apuCalc(){const min=APUS.m==="dep"?(APUS.eq?10:30):(APUS.eq?10:APUS.hv?30:15);let at="";
+  if(/^\d{1,2}:\d{2}$/.test(APUS.t)){const [h,m]=APUS.t.split(":").map(Number),x=((h*60+m+(APUS.m==="dep"?-min:min))%1440+1440)%1440;at=`${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`}
+  const b=(k,v,l)=>`<button class="apub${APUS[k]==v?" on":""}" data-apu="${k}:${v}">${l}</button>`;
+  return `<div class="enow apu"><div class="apur">${b("m","dep","Départ")}${b("m","arr","Arrivée")}</div><div class="apur">${b("eq",1,"Poste équipé")}${b("eq",0,"Non équipé")}</div>${APUS.m==="arr"&&!APUS.eq?`<div class="apur">${b("hv",0,"MTOW < 140 t")}${b("hv",1,"≥ 140 t")}</div>`:""}
+    <b>${APUS.m==="dep"?`APU au plus tôt ${min} min avant la SOBT`:`APU coupé au plus tard ${min} min après l'arrivée au poste`}</b>
+    <label class="apul">${APUS.m==="dep"?"SOBT":"Arrivée au poste"} <input type="time" id="apuT" value="${esc(APUS.t)}"> <span id="apuRes">${at?(APUS.m==="dep"?"→ APU pas avant <b>"+at+"</b>":"→ APU coupé à <b>"+at+"</b> au plus tard"):""}</span></label></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-apu]");if(!b)return;const [k,v]=b.dataset.apu.split(":");APUS[k]=k==="m"?v:+v;render()});
+document.addEventListener("change",e=>{if(e.target.id==="apuT"){APUS.t=e.target.value;render()}});
 function essaisNow(){const f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).formatToParts(new Date()),hh=+f.find(x=>x.type==="hour").value,mm=+f.find(x=>x.type==="minute").value,t=hh*60+mm;
   const ok=t>=360&&t<1320,left=ok?1320-t:(t>=1320?1800-t:360-t),d=`${Math.floor(left/60)} h ${String(left%60).padStart(2,"0")}`;
   let q="";if(WX.metar){const w=/(\d{3})(\d{2,3})(G\d+)?KT/.exec(WX.metar);if(w){const dir=+w[1],kt=+w[2],c=kt*Math.cos((dir-310)*Math.PI/180);q=kt<=3?`vent calme : QFU décidé par la tour`:`QFU probable d'après le vent (${w[1]}° ${kt} kt) : <b>${c>=0?"31":"13"}</b> · à confirmer avec la tour`}}
   return `<div class="enow ${ok?"ok":"no"}"><b>${ok?"Essais possibles maintenant":"Essais interdits maintenant"}</b><span>${ok?`avec l'accord du PCE · encore ${d} (jusqu'à 22 h)`:`jusqu'à 6 h (dans ${d}) · sauf départ du poste avant 7 h`}</span>${q?`<small>${q}</small>`:""}</div>`}
 function glanceHTML(p){if(!(p.glance||[]).length)return "";const b=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-  return `<div class="glance"><div class="glt">En un coup d'œil</div>${/essais moteurs/i.test(p.title)?essaisNow():""}<div class="glg">${p.glance.map(([i,l,v])=>`<div class="gli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small><div>${b(v)}</div></div></div>`).join("")}</div></div>`}
+  return `<div class="glance"><div class="glt">En un coup d'œil</div>${/essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}<div class="glg">${p.glance.map(([i,l,v])=>`<div class="gli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small><div>${b(v)}</div></div></div>`).join("")}</div></div>`}
 function procView(q){
   if(!MUA.sheets)return `<div class="card"><b>Procédures protégées</b><p class="sub">Les procédures sont chiffrées avec le code du MUA. Ouvre l'onglet MUA et saisis le code pour les voir.</p></div>`;
   const items=PROC.items||[];
