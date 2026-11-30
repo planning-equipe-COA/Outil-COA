@@ -166,6 +166,13 @@ L'utilisateur échange en français.
 - **Menu Rubriques** : page dessous bloquée quand il est ouvert (`html.menu-open`, `body.noscroll` via MutationObserver,
   `overscroll-behavior:contain`) — signalé : deux barres de défilement superposées.
 
+- **Risque LVP en %** (30 nov. 2026, demandé) : `lvpRisk` / `lvpCard` (carte en haut de Météo, pastille sous la météo de l'accueil
+  si ≥ 15 %). Indice, pas une probabilité officielle : le plus pessimiste de METAR (conditions LVP observées 100, FG 85, proche des
+  seuils 65, BR 30, tendance TEMPO 60 / BECMG 80, air saturé de nuit 40/22), TAF (FG, vis ≤ 600 m, plafond < 200 ft : prévu/BECMG
+  85, TEMPO 60, PROBxx = xx ; proche des seuils = moitié) et prévision horaire Open-Meteo (`OM`, cache `coa-om` 30 min : vis < 1 000 m
+  ou air saturé + vent ≤ 3 kt) ; +10 si au moins deux signes ≥ 30. Seuils génériques (vis/RVR 550 m, plafond 200 ft) : à caler sur
+  les critères LVP de LFML si Raph les donne.
+
 ## Fichiers
 - `index.html` — toute l'appli (HTML + CSS + JS). **Page d'accueil** (onglet « Accueil », ouverte au lancement, bouton maison en
   haut à droite ; demandée le 20 nov. 2026) : thèmes de haut en bas (`THEMES` sauf Recherche), tuiles encadrées 2 par ligne en
