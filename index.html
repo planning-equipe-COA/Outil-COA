@@ -1197,8 +1197,8 @@ function wxTok(toks){let vis=null,ceil=null,fg=false,br=false;
 function tafWin(g,start){const d=/(\d{2})(\d{2})\/(\d{2})(\d{2})/.exec(g),f=/^FM(\d{2})(\d{2})(\d{2})/.exec(g),base=new Date(),Y=base.getUTCFullYear(),M=base.getUTCMonth();
   const at=(dd,hh,mm)=>{let t=Date.UTC(Y,M,+dd,+hh,+(mm||0));if(t-Date.now()>20*864e5)t=Date.UTC(Y,M-1,+dd,+hh,+(mm||0));if(Date.now()-t>20*864e5)t=Date.UTC(Y,M+1,+dd,+hh,+(mm||0));return t};
   if(f)return [at(f[1],f[2],f[3]),null];if(d)return [at(d[1],d[2]),at(d[3],d[4])];return [start,null]}
-function lvpRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,when=null;
-  const bump=(p,txt,t)=>{reasons.push([p,txt]);if(p>pct){pct=p;when=t||null}};
+function lvpRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,when=null,ipct=0,iwhen=null,metarClear=false;
+  const bump=(p,txt,t)=>{reasons.push([p,txt]);if(p>pct){pct=p;when=t||null}},ibump=(p,txt,t)=>{reasons.push([p,txt,1]);if(p>ipct){ipct=p;iwhen=t||null}};
   if(WX.metar&&now-WX.at<3*3600e3){const [obs,...tr]=WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/),o=wxTok(obs.split(/\s+/));
     if((o.vis!=null&&o.vis<800)||(o.ceil!=null&&o.ceil<300))bump(100,`Critères LVO atteints (METAR : ${[o.vis!=null&&o.vis<800?"visibilité "+o.vis+" m":"",o.ceil!=null&&o.ceil<300?"plafond "+o.ceil+" ft":""].filter(Boolean).join(", ")}) : seuil AMP RVR < 800 m / plafond < 300 ft`,"maintenant");
     else if(o.fg)bump(85,"Brouillard observé (METAR)","maintenant");
@@ -1208,8 +1208,9 @@ function lvpRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,w
     tr.forEach(g=>{const x=wxTok(g.split(/\s+/));if(x.fg||(x.vis!=null&&x.vis<800)||(x.ceil!=null&&x.ceil<300))bump(/^TEMPO/.test(g)?60:80,`Tendance METAR (2 h) : ${/^TEMPO/.test(g)?"par moments":"devenant"} ${x.fg?"brouillard":x.vis!=null&&x.vis<800?"visibilité "+x.vis+" m":"plafond "+x.ceil+" ft"}`,"dans les 2 h")});
     const m=/\s(M?\d{2})\/(M?\d{2})\s/.exec(" "+obs+" "),w=/(\d{3}|VRB)(\d{2})(G\d{2})?KT/.exec(obs);
     if(m){const T=+m[1].replace("M","-"),Td=+m[2].replace("M","-"),sp=T-Td,kt=w?+w[2]:null,h=new Date().getUTCHours(),night=h>=17||h<=8;
-      if(sp<=1&&(kt==null||kt<=4)&&night)bump(40,`Air saturé : écart température / point de rosée ${sp} °C, vent faible, de nuit (METAR)`);
-      else if(sp<=2&&(kt==null||kt<=5)&&night)bump(22,`Écart température / point de rosée faible (${sp} °C), de nuit (METAR)`)}}
+      metarClear=!o.fg&&!o.br&&(o.vis==null||o.vis>=5000)&&(o.ceil==null||o.ceil>=1500)&&/NOSIG/.test(WX.metar);
+      if(sp<=1&&(kt==null||kt<=4)&&night)ibump(40,`Air saturé : écart température / point de rosée ${sp} °C, vent faible, de nuit (METAR)`);
+      else if(sp<=2&&(kt==null||kt<=5)&&night)ibump(22,`Écart température / point de rosée faible (${sp} °C), de nuit (METAR)`)}}
   if(WX.taf){const body=WX.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?LFML\s+\d{6}Z\s+/,""),val=/^(\d{4})\/(\d{4})/.exec(body);
     const parts=body.split(/(?<!PROB\d{2})\s+(?=(?:BECMG|TEMPO|PROB\d{2}|FM\d{6})\b)/);let prevEnd=null;
     parts.forEach((g,i)=>{const x=wxTok(g.split(/\s+/));let [a,b]=tafWin(i===0&&val?val[0]+"/"+val[1]:g,now);if(b==null)b=a+12*3600e3;
@@ -1221,10 +1222,15 @@ function lvpRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,w
     H.time.forEach((t,i)=>{const ms=Date.parse(t+":00Z");if(ms<now-3600e3||ms>H12)return;const v=H.visibility[i],sp=H.temperature_2m[i]-H.dew_point_2m[i],kt=H.wind_speed_10m[i];
       if(v<1000||(sp<=0.5&&kt<=3))lowH.push(t.slice(11,13)+"Z")});
     const minV=Math.min(...H.time.map((t,i)=>{const ms=Date.parse(t+":00Z");return ms>=now-3600e3&&ms<=H12?H.visibility[i]:99999}));
-    if(lowH.length)bump(Math.min(55,25+lowH.length*7),`Prévision des modèles : visibilité basse ou air saturé vers ${lowH.slice(0,4).join(", ")}${lowH.length>4?"…":""} (min. ${Math.round(minV)} m)`,lowH[0]+(lowH.length>1?"–"+lowH[lowH.length-1]:""));
-    else if(minV<3000)bump(15,`Prévision des modèles : visibilité jusqu'à ${Math.round(minV)} m`)}
+    if(lowH.length)ibump(Math.min(55,25+lowH.length*7),`Prévision des modèles : visibilité basse ou air saturé vers ${lowH.slice(0,4).join(", ")}${lowH.length>4?"…":""} (min. ${Math.round(minV)} m)`,lowH[0]+(lowH.length>1?"–"+lowH[lowH.length-1]:""));
+    else if(minV<3000)ibump(15,`Prévision des modèles : visibilité jusqu'à ${Math.round(minV)} m`)}
   if(WX.metar&&now-WX.at<3*3600e3){const o=wxTok(WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/)[0].split(/\s+/));if(o.vis!=null&&o.vis<350)reasons.unshift([101,"Visibilité sous 350 m : message 2 et follow-me (voir la fiche LVP)"])}
-  const strong=reasons.filter(r=>r[0]>=30).length;if(pct<95&&strong>=2)pct=Math.min(95,pct+10);
+  /* calage du 30 nov. 2026 (retour de Raph) : signes indirects (air saturé, modèles) minorés quand le TAF du prévisionniste ne prévoit
+     ni brouillard ni visibilité basse et que le METAR est dégagé avec NOSIG ; bonus +10 seulement avec un signe direct (METAR/TAF) */
+  const direct=reasons.filter(r=>!r[2]&&r[0]>=30).length,tafSilent=!!WX.taf&&!reasons.some(r=>/^TAF/.test(r[1]));
+  if(ipct&&tafSilent&&metarClear&&!pct){ipct=Math.round(ipct*.6);reasons.forEach(r=>{if(r[2])r[0]=Math.round(r[0]*.6)});reasons.push([0,"Le TAF ne prévoit pas de brouillard et le METAR est dégagé (NOSIG) : signes des modèles minorés"])}
+  if(ipct>pct){pct=ipct;when=iwhen}
+  if(pct<95&&direct>=1&&reasons.filter(r=>r[0]>=30).length>=2)pct=Math.min(95,pct+10);
   const lvl=pct>=70?"élevé":pct>=40?"probable":pct>=15?"possible":"faible";
   return {pct,lvl,when,reasons:reasons.sort((a,b)=>b[0]-a[0]),ok:!!(WX.metar||WX.taf||OM.h)}}
 function lvpCard(full){omLoad();const r=lvpRisk();if(!r.ok)return "";
