@@ -154,6 +154,7 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .chg-l{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:3px}.chg-l b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 .rlvr{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;margin:5px 0;border-left:4px solid;cursor:pointer;font-size:14px;line-height:1.4}
 .rlvr.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,var(--card))}.rlvr.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 11%,var(--card))}.rlvr.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,var(--card))}
+.agmua{font-size:12.5px;color:var(--mute);margin-top:2px}.agsrc{font-style:normal;font-size:10.5px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 4px;margin-left:2px;white-space:nowrap}
 .rlvn{margin-top:10px;padding:10px;border-radius:12px;background:var(--acc2)}.rlvi{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .rlvi span{font-weight:700;color:var(--acc);white-space:nowrap}.rlvi div{flex:1}.rlvi button{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px}
 .rlvchips{display:flex;gap:6px;margin:8px 0 6px}.rlvchips button{border:1px solid var(--acc);color:var(--acc);background:var(--card);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700}
@@ -1150,22 +1151,25 @@ function lvpNow(){const r=lvpRisk();let ph="Conditions normales",cls="ok";
 function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""} · fenêtre ${esc(zfmt(r.win))}</span>${r.reasons[0]?`<small>${esc(zfmt(r.reasons[0][1]))}</small>`:""}</div>`}
 
 /* « Quel poste AG ? » (demandé le 30 nov. 2026) : postes du guide AG (champ finder de la fiche chiffrée), 2 conseillé, 1 possible, -1 à éviter */
-const AGS={k:"avion",w:"lt",d:"qt",ev:0,nuit:0};
+const AGS={k:"avion",w:"lt",d:"qt",ev:0,nuit:0,env:""};
 function agFinder(){const p=(PROC.items||[]).find(x=>(x.finder||[]).length);if(!MUA.sheets)return `<div class="card"><b>Postes AG protégés</b><p class="sub">Saisis le code du MUA (onglet MUA) pour voir les postes.</p></div>`;
   if(!p)return `<div class="info">Guide AG pas encore chargé.</div>`;
   const b=(k,v,l)=>`<button class="apub${AGS[k]==v?" on":""}" data-ags="${k}:${v}">${l}</button>`;
   const key=AGS.ev?"ev":AGS.d,sc=r=>{let v=r[key];if(v==null&&AGS.ev)v=undefined;if(AGS.ev&&r.ev==null)return null;if(v==null)return null;if(AGS.nuit&&r.nuit===0)return -2;return v};
-  const L=p.finder.filter(r=>r.k===AGS.k&&(AGS.k==="heli"||r.w==="all"||r.w===AGS.w)).map(r=>[r,sc(r)]).filter(([,v])=>v!=null).sort((a,b2)=>b2[1]-a[1]);
+  const ev=parseFloat(String(AGS.env).replace(",","."))||0;let tooSmall=0;
+  const L=p.finder.filter(r=>r.k===AGS.k&&(AGS.k==="heli"||r.w==="all"||r.w===AGS.w)).map(r=>[r,sc(r)]).filter(([r,v])=>{if(v==null)return false;if(ev&&r.env&&r.env<ev){tooSmall++;return false}return true}).sort((a,b2)=>b2[1]-a[1]);
   const lab={2:["Conseillé","ok"],1:["Possible","mid"],"-1":["À éviter","no"],"-2":["Pas de nuit","no"]};
   return `<div class="card"><h2 style="margin-top:0">Quel poste AG ?</h2><div class="enow apu" style="margin:0 0 8px">
     <div class="apur">${b("k","avion","Avion")}${b("k","heli","Hélico")}</div>
     ${AGS.k==="avion"?`<div class="apur">${b("w","lt","Moins de 20 t")}${b("w","gt","20 t et plus")}</div>`:""}
     <div class="apur">${b("d","qt","Quick-turn")}${b("d","esc","Escale")}${b("d","ns","Night-stop")}${AGS.k==="avion"?b("d","lg","Longue durée"):""}</div>
+    <label class="apul">${AGS.k==="heli"?"Diamètre rotor":"Envergure de l'avion"} <input id="agEnv" inputmode="decimal" placeholder="ex. 19,4" value="${esc(AGS.env)}" style="width:90px"> m <span class="sub" style="font-size:12px">(facultatif, limites du MUA)</span></label>
     <div class="apur">${b("ev",AGS.ev?0:1,AGS.ev?"EVASAN ✓":"EVASAN")}${b("nuit",AGS.nuit?0:1,AGS.nuit?"Mouvement de nuit ✓":"Mouvement de nuit")}</div></div>
     <p class="sub" style="margin:0 0 6px">${AGS.d==="qt"?`Quick-turn : 2 h avion, 1 h hélico. `:""}${AGS.k==="heli"?"Toujours garder un poste hélico libre pour le SAMU.":AGS.w==="gt"?"Plus de 20 t : 4Z, 1Z et bloc 90 réservés à ces avions.":"Tractage sur demande obligatoire, même sans pilotes."}</p>
-    ${L.length?L.map(([r,v])=>`<div class="rlvr ${lab[v][1]}" style="cursor:default"><b>${esc(r.p)} <span style="font-weight:600;font-size:12.5px">· ${lab[v][0]}</span></b><span>${esc(r.info)}</span></div>`).join(""):`<p class="sub">Aucun poste du guide pour ce cas : voir la fiche complète.</p>`}
-    <p class="sub" style="margin:8px 0 0">D'après le guide AG (DOA). Vérifie l'occupation réelle et les contraintes du jour.</p>
+    ${L.length?L.map(([r,v])=>`<div class="rlvr ${lab[v][1]}" style="cursor:default"><b>${esc(r.p)} <span style="font-weight:600;font-size:12.5px">· ${lab[v][0]}</span></b><span>${esc(r.info)} <i class="agsrc">guide AG</i></span>${r.mua?`<span class="agmua">${esc(r.mua)} <i class="agsrc">MUA</i></span>`:""}${ev&&!r.env&&r.k==="avion"?`<span class="agmua">Envergure non précisée : vérifier</span>`:""}</div>`).join(""):`<p class="sub">Aucun poste du guide pour ce cas : voir la fiche complète.</p>`}${tooSmall?`<p class="sub" style="margin:6px 0 0">${tooSmall} poste${tooSmall>1?"s":""} écarté${tooSmall>1?"s":""} : envergure maximale du MUA inférieure à ${String(ev).replace(".",",")} m.</p>`:""}
+    <p class="sub" style="margin:8px 0 0">D'après le guide AG (DOA) et les fiches MUA, sans autre source. Vérifie l'occupation réelle et les contraintes du jour.</p>
     <button class="glink" data-openproc="Postes de stationnement AG" style="margin-top:6px">Guide AG complet (plans)</button></div>`}
+document.addEventListener("change",e=>{if(e.target.id==="agEnv"){AGS.env=e.target.value.trim();render()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ags]");if(!b)return;const [k,v]=b.dataset.ags.split(":");AGS[k]=["k","w","d"].includes(k)?v:+v;if(k==="k"&&v==="heli"&&AGS.d==="lg")AGS.d="qt";render()});
 const APUS={m:"dep",eq:1,hv:0,t:""};
 function apuCalc(){const min=APUS.m==="dep"?(APUS.eq?10:30):(APUS.eq?10:APUS.hv?30:15);let at="";

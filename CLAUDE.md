@@ -225,7 +225,10 @@ L'utilisateur échange en français.
   (AOG, Poste HS, Info ; localStorage `coa-releve`, 72 h). « Copier pour la relève » = feuille de partage sur téléphone, sinon copie.
 - **Quel poste AG ?** (30 nov. 2026, demandé ; rubrique `agposte`, thème Plateforme MRS + bouton dans la fiche AG) : `agFinder`, données
   dans le champ `finder` de la fiche AG chiffrée (poste, k avion/heli, w lt/gt/all, qt/esc/ns/lg/ev = 2 conseillé, 1 possible, -1 à
-  éviter, nuit 0 = non accessible de nuit, info). Critères `AGS`.
+  éviter, nuit 0 = non accessible de nuit, info, env = envergure max d'après le MUA, mua = texte MUA). Critères `AGS`, dont
+  l'envergure saisie (postes dont l'envergure MUA est plus petite écartés). Consigne de Raph (3 déc.) : UNIQUEMENT ses documents
+  (guide DOA) et le MUA, aucune hypothèse ; mes ajouts « grande envergure pour > 20 t » retirés (w = gt seulement pour 1Z, 4Z, 90).
+  Prochaine étape demandée : recherche par type d'avion (nécessite une envergure par type : à valider avec Raph).
 - **Notifications risque ≥ 90 %** (30 nov. 2026, demandé) : le relais calcule les mêmes risques (`riskCalc`, recopié depuis index.html
   par `python3 tools/sync_risk.py` : À RELANCER après toute modification de lvpRisk / givreRisk, puis redéployer), Open-Meteo en cache KV
   `om` 30 min, `riskEvents` (type meteo) : notification à 90 %, épisode clos sous 70 %, 2 h de pause ; pas de doublon LVP si l'alerte
