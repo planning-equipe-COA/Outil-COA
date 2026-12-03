@@ -637,4 +637,11 @@ L'utilisateur échange en français.
   dans `pushRun`, chaque vol suivi est comparé au relevé précédent (statut / heure annoncée, porte, tapis, embarquement) → une
   notification « Vol suivi » par changement, **même hors service** (choix explicite) ; suivi retiré 6 h après l'heure du vol.
   Testé en local (tp7, vrais tableaux de l'aéroport : 1er passage mémorise, puis « Embarquement · porte 40B → 41A »).
+- **Pas d'IA externe (3/12/2026, décision de Raph : « les documents doivent rester en interne »)** : aucune fiche, aucun extrait
+  envoyé à un service d'IA (Claude API, etc.). À la place, « L'essentiel » (`essentiel`, `qType`, `QTYPES`) en tête de la Réponse
+  rapide : assistant LOCAL sur le principe de l'« Assistant parking » du GANTT (score expliqué) : type de question reconnu (durée,
+  qui, où, quand, interdit / autorisé, seuil, combien), phrases des 4 meilleurs passages notées (mots de la question + motif de la
+  réponse attendue), 1 ou 2 phrases affichées avec leur source (cliquable), « Compris : … », « rien d'inventé : la fiche fait foi ».
+  Testé avec des fiches FICTIVES (6 questions de types différents : bonne phrase à chaque fois) ; les vraies fiches (chiffrées)
+  sont à vérifier sur le téléphone de Raph.
 

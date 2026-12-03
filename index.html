@@ -162,6 +162,9 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .fres{margin-bottom:8px}.ichips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px}.ichips span{font-size:13px;color:var(--mute)}
 .ichips button{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:99px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700}
 .secflash{animation:secfl 2.2s ease}@keyframes secfl{0%,40%{background:color-mix(in srgb,var(--acc) 25%,transparent);border-radius:6px}100%{background:transparent}}
+.anse{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:12px;padding:10px 12px;margin:6px 0 10px}.anse-t{font-size:12.5px;font-weight:800;color:var(--acc);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.anse-t span{font-weight:600;color:var(--mute);font-size:11.5px}.anse-s{font-size:15.5px;line-height:1.45;margin-top:6px;cursor:pointer}.anse-s+.anse-s{border-top:1px dashed var(--line);padding-top:6px}
+.anse-s small{display:block;font-size:11.5px;color:var(--acc);font-weight:700;margin-top:2px}.anse-n{font-size:11px;color:var(--mute);margin:6px 0 0}
 .answer{border:2px solid var(--acc);border-radius:16px;padding:12px;margin:0 0 14px;background:var(--card);box-shadow:0 3px 14px color-mix(in srgb,var(--acc) 18%,transparent)}
 .anst{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}.ansf{font-size:17px;font-weight:800;margin:2px 0 8px}
 .anss{background:var(--acc2);border-radius:12px;padding:10px 12px;margin:8px 0}.anss>b{display:block;font-size:15px;color:var(--acc);margin-bottom:2px}
@@ -1071,13 +1074,37 @@ function snippet(r){const lines=r.s.body.split("\n").map(l=>l.replace(/^\s*[-|#>
    le passage qui répond le mieux (affiché en entier), le bandeau en direct de la fiche et ses points clés (résumé « En un coup d'œil »,
    ceux qui contiennent les mots cherchés d'abord). Les autres passages restent en dessous. */
 function liveBanner(p){return /essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}
+/* « L'essentiel » (3 déc. 2026) : assistant LOCAL, sans IA externe (les fiches restent sur le téléphone, choix de Raph), sur le
+   principe de l'« Assistant parking » du GANTT (score expliqué). Le type de question est reconnu (durée, qui, où, quand, interdit,
+   seuil, combien), chaque phrase des meilleurs passages est notée (mots de la question + présence du type de réponse attendu), et
+   la ou les deux meilleures phrases sont affichées avec leur source. Rien n'est inventé : uniquement des phrases des fiches. */
+const QTYPES=[
+ ["duree","durée",/\b(combien de temps|duree|durée|delai|délai|combien de minutes|pendant combien|maximum de temps|temps max)/i,/\b\d+(?:[,.]\d+)?\s?(?:min|minutes?|h|heures?|s|sec|secondes?)\b/i],
+ ["qui","qui décide / qui prévenir",/\b(qui|autoris\w*|accord|prevenir|prévenir|contacter|appeler|informer|responsable)\b/i,/\b(PCE|COA|tour|TWR|vigie|CDB|commandant|assistant|SSLIA|pompiers|PC ?ops|contr[oô]le|exploitant|chef d'escale|superviseur|gestionnaire|AMP|DSNA|police|douane|PAF)\b/i],
+ ["ou","lieu / poste",/\b(ou |où|quel poste|quels postes|quelle aire|quel endroit|lieu|emplacement|sur quel)\b/i,/\b(postes?\s?\d|\d{1,2}[A-Z]\b|taxiway|TWY|voie|aire|parking|bretelle|seuil|QFU|piste)\b/i],
+ ["quand","horaire",/\b(quand|a quelle heure|à quelle heure|horaire|a partir de|à partir de|jusqu'a|jusqu'à|la nuit|le jour)\b/i,/\b(\d{1,2}\s?h\s?\d{0,2}|\d{2}:\d{2}|nuit|jour|UTC|lever|coucher)\b/i],
+ ["interdit","autorisé ou interdit",/\b(peut[- ]on|peut on|est[- ]il possible|interdit|autorise|autorisé|a-t-on le droit|droit de|obligatoire|faut[- ]il)\b/i,/\b(interdit\w*|autoris\w*|obligatoire|ne (?:doit|peut|pas)|doit|possible|uniquement|seulement|sauf)\b/i],
+ ["seuil","seuil / limite",/\b(seuil|minimum|maximum|limite|visibilit\w*|rvr|plafond|vent|masse|envergure|combien de metres|combien de mètres)\b/i,/\b\d+(?:[,.]\d+)?\s?(?:m|ft|kt|nœuds|noeuds|%|°C|t|tonnes|km)\b/i],
+ ["combien","nombre",/\b(combien)\b/i,/\b\d+\b/]];
+function qType(q){return QTYPES.find(t=>t[2].test(" "+q+" "))||null}
+function essentiel(q,R){const T=qType(q),G=qGroups(q);if(!R.length)return "";const forms=G.flatMap(g=>g.forms.filter(f=>!f.includes(" ")&&f.length>=3));const cands=[];
+  R.slice(0,4).forEach((r,ri)=>{const lines=r.s.body.split("\n").map(l=>l.replace(/^\s*[-*>#]+\s*/,"").replace(/\*\*/g,"").replace(/\s*\|\s*/g," · ").replace(/^·\s*|\s*·$/g,"").trim()).filter(l=>l.length>12&&!/^[-:·\s]+$/.test(l));
+    lines.forEach(l=>{l.split(/(?<=[.;!?])\s+(?=[A-ZÀ-Ý0-9])/).forEach(se=>{if(se.length<12)return;const n=" "+norm(se)+" ";let sc=0,hit=0;
+      forms.forEach(f=>{if(n.includes(" "+f)){sc+=3;hit++}});if(!hit)return;if(T&&T[3].test(se))sc+=5;sc+=Math.max(0,3-ri)-(se.length>260?3:0);
+      cands.push({se:se.length>280?se.slice(0,277)+"…":se,sc,hit,r})})})});
+  if(!cands.length)return "";cands.sort((a,b)=>b.sc-a.sc);const best=cands[0];if(best.sc<(T?9:7))return "";
+  const pick=[best,...cands.slice(1).filter(c=>c.se!==best.se&&c.sc>=best.sc-2&&(!T||T[3].test(c.se))).slice(0,1)];
+  const hl=t=>{let h=markWords(t,new Set(forms));if(T)h=h.replace(new RegExp("("+T[3].source.replace(/^\\b|\\b$/g,"")+")","gi"),"<b>$1</b>");return h};
+  const VERBS=new Set(["font","peut","peuvent","doit","doivent","faut","fait","faire","temps","quel","quelle","quels","quelles"]);
+  const subj=G.map(g=>g.w).filter(w=>w.length>2&&!VERBS.has(w)&&!(T&&T[2].test(" "+w+" "))).slice(0,3).join(" · ");
+  return `<div class="anse"><div class="anse-t">L'essentiel <span>Compris : ${esc((T?T[1]+" · ":"")+subj)}</span></div>${pick.map(c=>`<div class="anse-s" role="button" tabindex="0" data-psec="${c.r.s.p.id}|${c.r.s.sec}">${hl(c.se)}<small>${esc(c.r.s.p.title)} · ${esc(c.r.s.title)} ›</small></div>`).join("")}<p class="anse-n">Phrases tirées des fiches (rien d'inventé) : la fiche fait foi.</p></div>`}
 function answerBox(q){const R=ficheSearch(q,8);if(!R.length||R[0].sc<12)return {html:"",rest:R};const top=R[0],p=top.s.p,M=[...top.marks];
   const has=t=>{const n=" "+norm(t)+" ";return M.some(m=>n.includes(m))},b=t=>markWords(t,top.marks).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
   const G=qGroups(q),tw=new Set(words(p.title+" "+p.cat)),generic=G.length<=1&&G.some(g=>g.forms.some(f=>tw.has(f)));
   const gl=(p.glance||[]).map(g=>[g,has(g[1]+" "+g[2])]).sort((x,y)=>generic?0:y[1]-x[1]).slice(0,generic||top.s.sec===0?10:5);
   let body="";if(top.s.sec!==0&&top.s.sec!=="ag"){const L=top.s.body.split("\n").filter(l=>l.trim());body=`<div class="ansb">${mdLite(L.slice(0,14).join("\n"))}${L.length>14?`<p class="sub">… suite dans la fiche</p>`:""}</div>`}
   else if(top.s.sec==="ag")body=`<p class="sub" style="margin:4px 0">Pour choisir un poste selon l'avion, la durée et l'EVASAN : <button class="glink" data-gotab="agposte">Quel poste AG ?</button></p>`;
-  const html=`<div class="answer"><div class="anst">Réponse rapide</div><div class="ansf">${esc(p.title)}</div>${liveBanner(p)}
+  const html=`<div class="answer"><div class="anst">Réponse rapide</div>${essentiel(q,R)}<div class="ansf">${esc(p.title)}</div>${liveBanner(p)}
     ${body&&!generic?`<div class="anss"><b>${b(top.s.title)}</b>${body}</div>`:""}
     ${gl.length?`<div class="ansk"><div class="ansk-t">Points clés de la procédure</div>${gl.map(([[i,l,v],h])=>`<div class="anskr${h?" hit":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small>${b(v)}</div></div>`).join("")}</div>`:""}
     ${body&&generic?`<details class="anss"><summary><b style="display:inline">${b(top.s.title)}</b></summary>${body}</details>`:""}
