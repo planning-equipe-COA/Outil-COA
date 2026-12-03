@@ -10,6 +10,17 @@
 Appli en ligne et utilisée : https://planning-equipe-coa.github.io/Outil-COA/ — tout ce qui est décrit plus bas est en place,
 testé (Chrome sans affichage, 390 px de large) et publié (push sur `main` = en ligne en ~1 min).
 
+**NOTE POUR CLAUDE CODE (Mac), laissée le 3 déc. 2026 par la session cloud — à faire à la demande de Raph :**
+Objectif : la recherche par type d'avion de « Quel poste AG ? » a besoin de l'envergure de chaque type. Elle existe dans le GANTT
+(« Flight Planning », ~/Dev/flight-planning), recopiée dans `~/Dev/PlanParking/data/ops-data.js` (« dimensions avion »). La session
+cloud n'a pas pu lire ce fichier (Mac déconnecté).
+1. Ouvrir `~/Dev/PlanParking/data/ops-data.js` et repérer la table des dimensions avion.
+2. En extraire UNIQUEMENT : code type OACI, nom courant, envergure (m), longueur (m). **Pas** les gabarits de postes, pas les règles
+   type → postes, pas de numéros de postes (données MUA internes : le dépôt est public).
+3. Écrire `tools/ag-dimensions.json` : `[{"icao":"F900","nom":"Falcon 900","env":19.33,"lng":20.21}, …]`, trié par code.
+4. Commit « Dimensions avion (GANTT) pour Quel poste AG ? », `git pull --rebase` puis push. Ne rien changer d'autre.
+Ensuite la session cloud branchera ces envergures sur les limites MUA des postes AG (déjà chiffrées) et effacera cette note.
+
 **En attente de l'utilisateur (Raph) — rien à coder tant qu'il ne l'a pas fait :**
 1. **NOTAM** (21 nov. 2026 : worker `coa-notam` en ligne, https://coa-notam.k8ggjsddnp.workers.dev/, secrets posés, branché dans `NOTAM_URL` ; **compte autorouter en attente d'activation** puis accès API à confirmer ; faire un vrai appel dès que Raph confirme). **Prudence** : autorouter bloque après plusieurs échecs de connexion (« Too many failed login attempts », arrivé le 21 nov.
    à cause d'une boucle de l'appli, corrigée) : l'appli n'essaie plus qu'une fois / 10 min après une erreur, le relais garde un
