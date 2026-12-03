@@ -228,7 +228,8 @@ L'utilisateur échange en français.
   éviter, nuit 0 = non accessible de nuit, info, env = envergure max d'après le MUA, mua = texte MUA). Critères `AGS`, dont
   l'envergure saisie (postes dont l'envergure MUA est plus petite écartés). Consigne de Raph (3 déc.) : UNIQUEMENT ses documents
   (guide DOA) et le MUA, aucune hypothèse ; mes ajouts « grande envergure pour > 20 t » retirés (w = gt seulement pour 1Z, 4Z, 90).
-  Prochaine étape demandée : recherche par type d'avion (nécessite une envergure par type : à valider avec Raph).
+  Recherche par type (3 déc.) : champ `types` de la fiche AG chiffrée [nom, codes vus au MUA, postes du guide (condition), autres
+  postes MUA], relevé dans les fiches MUA 66, 63D/64B, 71 à 75 (types cités nommément). Type absent → saisir l'envergure.
 - **Notifications risque ≥ 90 %** (30 nov. 2026, demandé) : le relais calcule les mêmes risques (`riskCalc`, recopié depuis index.html
   par `python3 tools/sync_risk.py` : À RELANCER après toute modification de lvpRisk / givreRisk, puis redéployer), Open-Meteo en cache KV
   `om` 30 min, `riskEvents` (type meteo) : notification à 90 %, épisode clos sous 70 %, 2 h de pause ; pas de doublon LVP si l'alerte
