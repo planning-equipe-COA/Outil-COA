@@ -147,6 +147,10 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .apub.on{background:var(--acc);border-color:var(--acc);color:#fff}.apul{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .apul input{font:inherit;font-size:16px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit}
 .rlv{border-left:5px solid var(--acc)}.rlvh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:16px;margin-bottom:6px}.rlvh small{font-weight:500;color:var(--mute)}
+.chg{margin:6px 0 2px}.chg-b{display:flex;align-items:flex-end;gap:3px;height:64px;padding:0 2px}.chg-c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;min-width:0;position:relative}
+.chg-c i{display:block;border-radius:3px 3px 0 0}.chg-c i+i{border-radius:0}.chg-c em{font-style:normal;font-size:11px;font-weight:800;text-align:center;line-height:1.2}
+.chg-x{display:flex;gap:3px;padding:2px 2px 0}.chg-x span{flex:1;text-align:center;font-size:10.5px;color:var(--mute);min-width:0;overflow:hidden}.chg-x span.nt{color:#c62828;font-weight:800}
+.chg-l{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:3px}.chg-l b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 .rlvr{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;margin:5px 0;border-left:4px solid;cursor:pointer;font-size:14px;line-height:1.4}
 .rlvr.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,var(--card))}.rlvr.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 11%,var(--card))}.rlvr.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,var(--card))}
 .rlvn{margin-top:10px;padding:10px;border-radius:12px;background:var(--acc2)}.rlvi{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
@@ -1417,6 +1421,21 @@ function shiftInfo(){const m=parisMin(),B=[360,840,1320];let nb=B.find(b=>b>m);c
 function rlvNotes(){let a=[];try{a=JSON.parse(store("coa-releve")||"[]")}catch(e){}const lim=Date.now()-72*3600e3;return a.filter(x=>x&&x.at>lim)}
 const rlvSave=a=>store("coa-releve",JSON.stringify(a));
 const zHM=ms=>new Date(ms).toISOString().slice(11,16);
+/* charge heure par heure (3 déc. 2026, demandé : voir quand ça va chauffer) : mouvements prévus par heure Z (arrivées / départs,
+   annulés et vols terminés exclus, retard annoncé pris en compte), pics en couleur, NOTAM importants qui commencent (▲), risque LVP. */
+function chargeData(fromMs,toMs){const D=VL.data;if(!D||!volsFresh())return null;const h0=Math.floor(fromMs/3600e3)*3600e3,n=Math.max(1,Math.min(12,Math.ceil((toMs-h0)/3600e3)));
+  const B=[...Array(n)].map((_,i)=>({t:h0+i*3600e3,a:0,d:0,nt:0}));const tm=new Date(Date.parse(D.today+"T12:00:00Z")+864e5).toISOString().slice(0,10);
+  const L=[...volsOf(D.today).arr.map(v=>[v,1]),...volsOf(D.today).dep.map(v=>[v,0]),...volsOf(tm).arr.map(v=>[v,1]),...volsOf(tm).dep.map(v=>[v,0])];
+  for(const [v,a] of L){if(v.cls==="annulee"||volDone(v))continue;const ms=volMs(v.t)+(volDelay(v)||0)*60e3,i=Math.floor((ms-h0)/3600e3);if(i<0||i>=n)continue;B[i][a?"a":"d"]++}
+  for(const x of ntImportant()){const st=Date.parse(x.start)||0,i=Math.floor((st-h0)/3600e3);if(st>Date.now()&&i>=0&&i<n)B[i].nt++}
+  return B}
+function chargeHtml(fromMs,toMs){const B=chargeData(fromMs,toMs);if(!B)return "";const mx=Math.max(4,...B.map(b=>b.a+b.d)),tot=B.reduce((s,b)=>s+b.a+b.d,0);
+  const avg=tot/B.length,col=n=>n>=Math.max(10,avg*1.5)?"#c62828":n>=Math.max(6,avg*1.15)?"#e07a00":"var(--acc)";
+  const pic=B.reduce((m,b)=>b.a+b.d>m.a+m.d?b:m,B[0]),hz=t=>new Date(t).toISOString().slice(11,13);let lv="";try{const r=lvpRisk();if(r.pct>=40)lv=` · risque LVP ${r.pct} %${r.when?" ("+r.when+")":""}`}catch(e){}
+  return `<div class="chg" role="img" aria-label="Mouvements par heure : ${B.map(b=>hz(b.t)+"Z "+(b.a+b.d)).join(", ")}"><div class="chg-b">${B.map(b=>{const n=b.a+b.d,c=col(n);
+    return `<div class="chg-c" title="${hz(b.t)}Z : ${b.a} arrivée(s), ${b.d} départ(s)"><em style="color:${n?c:"var(--mute)"}">${n||""}</em><i style="height:${Math.round(b.a/mx*48)}px;background:${c};opacity:.55"></i><i style="height:${Math.round(b.d/mx*48)}px;background:${c}"></i></div>`}).join("")}</div>
+    <div class="chg-x">${B.map(b=>`<span class="${b.nt?"nt":""}">${b.nt?"▲":""}${hz(b.t)}</span>`).join("")}</div>
+    <div class="chg-l"><span>Heures Z · <b style="background:var(--acc);opacity:.55"></b>arrivées <b style="background:var(--acc)"></b>départs</span><span>pic ${hz(pic.t)}Z (${pic.a+pic.d})</span>${B.some(b=>b.nt)?`<span style="color:#c62828">▲ NOTAM qui commence</span>`:""}${lv?`<span>${esc(lv.slice(3))}</span>`:""}</div></div>`}
 function releveData(){const S=shiftInfo(),now=Date.now(),D=VL.data,o={S,canc:[],div:[],late:[],mv:[],first:[],ga:0};
   if(D&&volsFresh()){const tm=new Date(Date.parse(D.today+"T12:00:00Z")+864e5).toISOString().slice(0,10),A=volsOf(D.today),B=volsOf(tm),all=[...A.dep.map(v=>[v,0]),...A.arr.map(v=>[v,1]),...B.dep.map(v=>[v,0]),...B.arr.map(v=>[v,1])];
     o.canc=all.filter(([v])=>v.cls==="annulee"&&v.t.slice(0,10)===D.today);
@@ -1446,6 +1465,7 @@ function releveCard(full){const o=releveData(),S=o.S,row=(c,t,b,go)=>`<div class
   if(o.canc.length)rows.push(row("no",`${o.canc.length} annulé${o.canc.length>1?"s":""} aujourd'hui (${dayFr(VL.data.today)}) · ${sens(o.canc)}`,esc(o.canc.slice().sort((x,y)=>volMs(x[0].t)-volMs(y[0].t)).map(([v,a])=>`${a?"↓":"↑"} ${v.n} ${a?"de":"vers"} ${v.ville} (${volZ(v.t)}Z)`).join(", ")),"vols:annul"));
   if(o.late.length)rows.push(row("mid",`${o.late.length} retard${o.late.length>1?"s":""} ≥ 30 min · ${sens(o.late)}`,esc(o.late.slice(0,6).map(([v,a,d])=>`${a?"↓":"↑"} ${v.n} ${a?"de":"vers"} ${v.ville} +${d} min`).join(", "))+(o.late.length>6?"…":""),"vols:late"));
   if(o.ntNow.length||o.ntSoon.length)rows.push(row(o.ntNow.some(ntUrgent)?"no":"mid","NOTAM",`${o.ntNow.length} en vigueur${o.ntNow.length?" ("+esc(o.ntNow.slice(0,4).map(n=>n.id).join(", "))+(o.ntNow.length>4?"…":"")+")":""}${o.ntSoon.length?` · ${o.ntSoon.length} commence${o.ntSoon.length>1?"nt":""} pendant la vacation`:""}`,"notam"));
+  if(VL.data&&volsFresh()){const ch=chargeHtml(Date.now(),S.endMs);if(ch)rows.push(`<div class="rlvr ok" data-go="vols"><b>Charge jusqu'à ${S.range.split(" – ")[1]}</b>${ch}</div>`)}
   if(VL.data&&volsFresh())rows.push(row("ok",`${o.mv.length} mouvement${o.mv.length>1?"s":""} d'ici ${S.range.split(" – ")[1]}`,o.first.length?"Prochains : "+esc(o.first.map(([v,a])=>`${volZ(v.t)}Z ${v.n} ${a?"←":"→"} ${v.code||v.ville}`).join(" · ")):"aucun","vols"));
   else rows.push(row("mid","Vols","liste pas encore chargée : ouvre « Vols du jour »","vols"));
   const notes=`<div class="rlvn"><b>Mes notes</b>${o.notes.length?o.notes.map((n,i)=>`<div class="rlvi"><span>${zHM(n.at)}Z</span><div>${esc(n.txt)}</div><button data-rlv-del="${n.at}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="sub" style="margin:4px 0">Rien pour l'instant (AOG, poste inutilisable, info importante…).</p>`}
@@ -2325,7 +2345,8 @@ function volsView(q){
   const nRot=rot?volsRotations(day).filter(r=>r.a&&r.d).length:0;
   const qr=q&&!VL.reg?([...D.arr,...D.dep].find(v=>v.reg&&v.reg.toLowerCase()===q.replace(/[-\s]/g,""))||{}).reg:"";
   const trk=VL.reg||qr?regTrack(VL.reg||qr):"";
-  return `${volsHealth()}${trk}${q?"":volsFocus(q)}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" id="vlDir"><button data-v="arr" class="${arr?"on":""}">Arrivées</button><button data-v="rot" class="${rot?"on":""}">Arr. + Dép.</button><button data-v="dep" class="${!arr&&!rot?"on":""}">Départs</button></div>
+  const chg=!q&&!VL.focus&&VL.day===0&&!VL.reg?chargeHtml(Date.now(),Date.now()+8*3600e3):"";
+  return `${volsHealth()}${trk}${q?"":volsFocus(q)}${chg?`<div class="card" style="padding:8px 12px;margin:8px 0"><b>Charge des 8 prochaines heures</b>${chg}</div>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" id="vlDir"><button data-v="arr" class="${arr?"on":""}">Arrivées</button><button data-v="rot" class="${rot?"on":""}">Arr. + Dép.</button><button data-v="dep" class="${!arr&&!rot?"on":""}">Départs</button></div>
     <div class="seg" id="vlDay">${dl.map((l,i)=>`<button data-v="${i}" class="${VL.day===i?"on":""}">${l}</button>`).join("")}</div>
     <label class="sub" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="vlDone"${VL.done?" checked":""}> ${rot?"rotations terminées":arr?"vols arrivés":"vols décollés"}${rot?"":` (${fini})`}</label>${!rot&&Array.isArray(D.ga)?`<label class="sub" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="vlAg"${VL.ag!==false?" checked":""}> hors tableau (AG, cargo…)${VL.ag!==false?` (${agRows(day,arr).length})`:""}</label>`:""}</div>
   ${rot?`<div class="info">${nRot} rotations le ${day.split("-").reverse().join("/")} : arrivée ↓ et départ ↑ du même avion, reliés par l'immatriculation quand elle est connue${D.adb?` (${D.adb.hit??D.adb.n} vols avec immatriculation${D.adb.err?" · "+esc(D.adb.err):""})`:" (pas encore branchée)"}, sinon par compagnie, escale et numéros de vol (« probable »). Les vols sans rotation trouvée sont seuls. Site de l'aéroport mis à jour à ${/^\d{1,2}:\d{2}$/.test(D.maj||"")?esc(volZ(D.today+"T"+D.maj.padStart(5,"0")))+"Z":esc(D.maj||"?")}, relu <span data-ago="${VL.at}">il y a ${age} min</span> <button class="btn refresh" id="vlRefresh" style="font-size:12px;padding:3px 8px">Actualiser</button></div>

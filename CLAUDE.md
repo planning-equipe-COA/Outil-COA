@@ -623,4 +623,9 @@ L'utilisateur échange en français.
   thème à nombre impair de cases → dernière tuile en pleine largeur sur téléphone (`.tile.wide`, ≤ 520 px) au lieu d'une case
   vide ; synonyme sans effet « plafond → plafond » remplacé (nuages, ceiling) ; « dans 21 j » insécable. Tuiles hautes
   (essais, dégivrage) non vérifiables sans le code MUA (fiches chiffrées) ; règle `noTall` inchangée.
+- **Charge heure par heure (3/12/2026, idée 3 retenue)** : `chargeData` / `chargeHtml` : mouvements prévus par heure Z (arrivées en
+  clair, départs en plein, annulés et terminés exclus, retard annoncé pris en compte), couleur orange / rouge selon la moyenne
+  (≥ 1,15× et ≥ 6 ; ≥ 1,5× et ≥ 10), ▲ = NOTAM important qui commence, risque LVP ≥ 40 % rappelé. Dans le Point de situation
+  (jusqu'à la fin de vacation) et en tête de Vols (aujourd'hui, 8 h, sans recherche ni liste ciblée). Flightradar24 : NON
+  (l'appli sert aussi aux collègues ; l'abonnement perso de Raph n'inclut pas l'API).
 
