@@ -644,4 +644,10 @@ L'utilisateur échange en français.
   réponse attendue), 1 ou 2 phrases affichées avec leur source (cliquable), « Compris : … », « rien d'inventé : la fiche fait foi ».
   Testé avec des fiches FICTIVES (6 questions de types différents : bonne phrase à chaque fois) ; les vraies fiches (chiffrées)
   sont à vérifier sur le téléphone de Raph.
+- **Carte-réponse (3/12/2026, retour de Raph : « une réponse rapide et claire sur une carte, avec les points principaux, pas des
+  liens qui mènent aux documents », recherche fluide)** : `answerBox` refait : type de question, fiche · section d'où vient la
+  réponse, **la réponse** (phrase des fiches, `essData`), bandeau en direct, « Points principaux » (3 à 5 : autres phrases utiles
+  + résumé « En un coup d'œil »), fiche source en petit (« voir la fiche », discret). Plus de gros bouton ni de section entière.
+  Autres passages / autres résultats repliés (`details.more`) sous la carte quand elle répond à une question (`looksLikeQuestion`).
+  Saisie : un rendu par pause de frappe (140 ms). Testé avec des fiches fictives ; vraies fiches à vérifier par Raph.
 

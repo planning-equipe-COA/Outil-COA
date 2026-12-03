@@ -162,6 +162,10 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .fres{margin-bottom:8px}.ichips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px}.ichips span{font-size:13px;color:var(--mute)}
 .ichips button{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:99px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700}
 .secflash{animation:secfl 2.2s ease}@keyframes secfl{0%,40%{background:color-mix(in srgb,var(--acc) 25%,transparent);border-radius:6px}100%{background:transparent}}
+.ans-ty{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:0;text-transform:none;margin-left:6px}.ans-sec{font-weight:600;color:var(--mute);font-size:14px}
+.ans-lead{font-size:17px;line-height:1.45;font-weight:600;background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.ans-src{font-size:11.5px;color:var(--mute);margin:10px 0 0}.ans-open{border:0;background:none;color:var(--acc);font:inherit;font-weight:700;padding:0;text-decoration:underline;cursor:pointer}
+details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:14px;padding:6px 2px}
 .anse{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:12px;padding:10px 12px;margin:6px 0 10px}.anse-t{font-size:12.5px;font-weight:800;color:var(--acc);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .anse-t span{font-weight:600;color:var(--mute);font-size:11.5px}.anse-s{font-size:15.5px;line-height:1.45;margin-top:6px;cursor:pointer}.anse-s+.anse-s{border-top:1px dashed var(--line);padding-top:6px}
 .anse-s small{display:block;font-size:11.5px;color:var(--acc);font-weight:700;margin-top:2px}.anse-n{font-size:11px;color:var(--mute);margin:6px 0 0}
@@ -1087,28 +1091,40 @@ const QTYPES=[
  ["seuil","seuil / limite",/\b(seuil|minimum|maximum|limite|visibilit\w*|rvr|plafond|vent|masse|envergure|combien de metres|combien de mètres)\b/i,/\b\d+(?:[,.]\d+)?\s?(?:m|ft|kt|nœuds|noeuds|%|°C|t|tonnes|km)\b/i],
  ["combien","nombre",/\b(combien)\b/i,/\b\d+\b/]];
 function qType(q){return QTYPES.find(t=>t[2].test(" "+q+" "))||null}
-function essentiel(q,R){const T=qType(q),G=qGroups(q);if(!R.length)return "";const forms=G.flatMap(g=>g.forms.filter(f=>!f.includes(" ")&&f.length>=3));const cands=[];
+function essData(q,R){const T=qType(q),G=qGroups(q);if(!R.length)return null;const forms=G.flatMap(g=>g.forms.filter(f=>!f.includes(" ")&&f.length>=3));const cands=[];
   R.slice(0,4).forEach((r,ri)=>{const lines=r.s.body.split("\n").map(l=>l.replace(/^\s*[-*>#]+\s*/,"").replace(/\*\*/g,"").replace(/\s*\|\s*/g," · ").replace(/^·\s*|\s*·$/g,"").trim()).filter(l=>l.length>12&&!/^[-:·\s]+$/.test(l));
     lines.forEach(l=>{l.split(/(?<=[.;!?])\s+(?=[A-ZÀ-Ý0-9])/).forEach(se=>{if(se.length<12)return;const n=" "+norm(se)+" ";let sc=0,hit=0;
       forms.forEach(f=>{if(n.includes(" "+f)){sc+=3;hit++}});if(!hit)return;if(T&&T[3].test(se))sc+=5;sc+=Math.max(0,3-ri)-(se.length>260?3:0);
-      cands.push({se:se.length>280?se.slice(0,277)+"…":se,sc,hit,r})})})});
-  if(!cands.length)return "";cands.sort((a,b)=>b.sc-a.sc);const best=cands[0];if(best.sc<(T?9:7))return "";
-  const pick=[best,...cands.slice(1).filter(c=>c.se!==best.se&&c.sc>=best.sc-2&&(!T||T[3].test(c.se))).slice(0,1)];
-  const hl=t=>{let h=markWords(t,new Set(forms));if(T)h=h.replace(new RegExp("("+T[3].source.replace(/^\\b|\\b$/g,"")+")","gi"),"<b>$1</b>");return h};
+      if(!cands.some(c=>c.se===se))cands.push({se:se.length>280?se.slice(0,277)+"…":se,sc,hit,r})})})});
+  cands.sort((a,b)=>b.sc-a.sc);const hl=t=>{let h=markWords(t,new Set(forms));if(T)h=h.replace(new RegExp("("+T[3].source.replace(/^\\b|\\b$/g,"")+")","gi"),"<b>$1</b>");return h};
+  cands.forEach(c=>c.hl=hl(c.se));
   const VERBS=new Set(["font","peut","peuvent","doit","doivent","faut","fait","faire","temps","quel","quelle","quels","quelles"]);
   const subj=G.map(g=>g.w).filter(w=>w.length>2&&!VERBS.has(w)&&!(T&&T[2].test(" "+w+" "))).slice(0,3).join(" · ");
-  return `<div class="anse"><div class="anse-t">L'essentiel <span>Compris : ${esc((T?T[1]+" · ":"")+subj)}</span></div>${pick.map(c=>`<div class="anse-s" role="button" tabindex="0" data-psec="${c.r.s.p.id}|${c.r.s.sec}">${hl(c.se)}<small>${esc(c.r.s.p.title)} · ${esc(c.r.s.title)} ›</small></div>`).join("")}<p class="anse-n">Phrases tirées des fiches (rien d'inventé) : la fiche fait foi.</p></div>`}
+  const best=cands[0],lead=best&&best.sc>=(T?9:7)?best:null;
+  const more=lead?cands.slice(1).filter(c=>c.sc>=Math.max(6,lead.sc-4)&&(!T||T[3].test(c.se))).slice(0,2):[];
+  return {T,subj,lead,more,cands}}
+const looksLikeQuestion=q=>!!qType(q)||words(q).filter(w=>!STOP.has(w)).length>=3||/\?\s*$/.test(q);
+/* carte-réponse (3 déc. 2026, demandé : « une réponse rapide et claire sur une carte, avec les points principaux, pas des liens
+   vers les documents ») : la réponse (phrase des fiches), la situation en direct, 3 à 5 points principaux ; la fiche source en
+   petit en bas. Tout est calculé sur le téléphone, rien n'est envoyé. */
 function answerBox(q){const R=ficheSearch(q,8);if(!R.length||R[0].sc<12)return {html:"",rest:R};const top=R[0],p=top.s.p,M=[...top.marks];
   const has=t=>{const n=" "+norm(t)+" ";return M.some(m=>n.includes(m))},b=t=>markWords(t,top.marks).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-  const G=qGroups(q),tw=new Set(words(p.title+" "+p.cat)),generic=G.length<=1&&G.some(g=>g.forms.some(f=>tw.has(f)));
-  const gl=(p.glance||[]).map(g=>[g,has(g[1]+" "+g[2])]).sort((x,y)=>generic?0:y[1]-x[1]).slice(0,generic||top.s.sec===0?10:5);
-  let body="";if(top.s.sec!==0&&top.s.sec!=="ag"){const L=top.s.body.split("\n").filter(l=>l.trim());body=`<div class="ansb">${mdLite(L.slice(0,14).join("\n"))}${L.length>14?`<p class="sub">… suite dans la fiche</p>`:""}</div>`}
-  else if(top.s.sec==="ag")body=`<p class="sub" style="margin:4px 0">Pour choisir un poste selon l'avion, la durée et l'EVASAN : <button class="glink" data-gotab="agposte">Quel poste AG ?</button></p>`;
-  const html=`<div class="answer"><div class="anst">Réponse rapide</div>${essentiel(q,R)}<div class="ansf">${esc(p.title)}</div>${liveBanner(p)}
-    ${body&&!generic?`<div class="anss"><b>${b(top.s.title)}</b>${body}</div>`:""}
-    ${gl.length?`<div class="ansk"><div class="ansk-t">Points clés de la procédure</div>${gl.map(([[i,l,v],h])=>`<div class="anskr${h?" hit":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small>${b(v)}</div></div>`).join("")}</div>`:""}
-    ${body&&generic?`<details class="anss"><summary><b style="display:inline">${b(top.s.title)}</b></summary>${body}</details>`:""}
-    <div class="vbtns" style="margin-top:8px"><button class="btn p" data-psec="${p.id}|${top.s.sec}">Ouvrir la fiche à ce passage</button></div></div>`;
+  const E=essData(q,R),G=qGroups(q),tw=new Set(words(p.title+" "+p.cat)),generic=G.length<=1&&G.some(g=>g.forms.some(f=>tw.has(f)));
+  const pts=[],seen=new Set();const add=(o,key)=>{if(seen.has(key))return;seen.add(key);pts.push(o)};
+  if(E&&E.lead)seen.add(E.lead.se);
+  if(E)E.more.forEach(c=>add({t:c.hl,ico:"flag"},c.se));
+  const gl=(p.glance||[]).map(g=>[g,has(g[1]+" "+g[2])]).sort((x,y)=>generic?0:y[1]-x[1]);
+  gl.slice(0,generic||!E||!E.lead?6:4).forEach(([[i,l,v],h])=>add({ico:i,lab:l,t:b(v),hit:h},l+v));
+  if(pts.length<3&&E)E.cands.slice(1).filter(c=>c.sc>=6).forEach(c=>{if(pts.length<4)add({t:c.hl,ico:"flag"},c.se)});
+  if(!pts.length&&!(E&&E.lead)){top.s.body.split("\n").map(l=>l.replace(/^\s*[-*>#|]+\s*/,"").replace(/\*\*/g,"").replace(/\s*\|\s*/g," · ").trim()).filter(l=>l.length>8).slice(0,4).forEach(l=>add({t:b(l),ico:"flag"},l))}
+  const T=E&&E.T,src=E&&E.lead?E.lead.r:top;
+  const html=`<div class="answer"><div class="anst">Réponse rapide${T?` <span class="ans-ty">${esc(T[1])}</span>`:""}</div>
+    <div class="ansf">${esc(src.s.p.title)}${src.s.sec!==0&&src.s.sec!=="i"&&src.s.sec!=="ag"?` <span class="ans-sec">· ${esc(src.s.title)}</span>`:""}</div>
+    ${E&&E.lead?`<div class="ans-lead">${E.lead.hl}</div>`:""}
+    ${liveBanner(p)}
+    ${top.s.sec==="ag"?`<div class="ans-lead" style="font-size:15px">Pour choisir un poste selon l'avion, la durée et l'EVASAN : <button class="glink" data-gotab="agposte">Quel poste AG ?</button></div>`:""}
+    ${pts.length?`<div class="ansk"><div class="ansk-t">Points principaux</div>${pts.slice(0,5).map(o=>`<div class="anskr${o.hit?" hit":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[o.ico]||GLI.flag}</svg><div>${o.lab?`<small>${esc(o.lab)}</small>`:""}${o.t}</div></div>`).join("")}</div>`:""}
+    <p class="ans-src">D'après la fiche « ${esc(src.s.p.title)} », qui fait foi · <button class="ans-open" data-psec="${src.s.p.id}|${src.s.sec}">voir la fiche</button></p></div>`;
   return {html,rest:R.slice(1)}}
 function ficheResults(q,max){const R=ficheSearch(q,max);if(!R.length)return "";
   return R.map(r=>`<div class="mcard fres" role="button" tabindex="0" data-psec="${r.s.p.id}|${r.s.sec}"><small>${esc(r.s.p.title)}</small><b>${markWords(r.s.title,r.marks)}</b><div class="sub">${snippet(r)}</div></div>`).join("")}
@@ -1180,7 +1196,8 @@ function procView(q){
     ${(p.etapes||[]).length?((p.glance||[]).length?`<details style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><summary style="cursor:pointer;color:var(--acc);font-weight:700">À retenir pour le PCE (déroulé)</summary><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></details>`:`<div style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><b style="color:var(--acc)">À retenir pour le PCE</b><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></div>`):""}
     ${p.pages.length?`<div class="sub" style="margin-top:10px">${p.pages.some(g=>g.label)?"Plans et fiches en grand :":""}</div><div class="finder" style="margin-top:4px;flex-wrap:wrap">${p.pages.map((g,j)=>`<button class="btn p" data-ppage="${j}">${g.label?esc(g.label):p.pages.length>1?"Page "+(j+1):"Ouvrir le document"}</button>`).join("")}</div>`:""}
     ${p.text?(p.pages.length&&!p.pages.some(g=>g.label)?`<details><summary class="sub" style="cursor:pointer">Texte extrait du document</summary><div style="white-space:pre-wrap;font-size:14px;line-height:1.45;margin-top:6px">${esc(p.text)}</div></details>`:`<div style="font-size:14.5px">${mdLite(p.text)}</div>`):""}</div>`}
-  if(q&&items.length){const ab=answerBox(q),f=ficheResults(q,10);if(f)return intentChips(q)+ab.html+`<h2>${ab.html?"Autres passages":"Dans les fiches"}</h2>`+(ab.html?f.replace(/^<div class="mcard fres"[\s\S]*?<\/div><\/div>/,""):f)}
+  if(q&&items.length){const ab=answerBox(q),f=ficheResults(q,10);if(f){const rest=ab.html?f.replace(/^<div class="mcard fres"[\s\S]*?<\/div><\/div>/,""):f,n=(rest.match(/class="mcard fres"/g)||[]).length;
+    return intentChips(q)+ab.html+(ab.html?(n?`<details class="more"><summary>Autres passages (${n})</summary>${rest}</details>`:""):`<h2>Dans les fiches</h2>${rest}`)}}
   const list=q?items.filter(p=>p._n.includes(q)):items;
   if(!items.length)return `<div class="info">Aucune procédure pour l'instant. Elles seront ajoutées au fur et à mesure.</div>`;
   if(!list.length)return `<div class="info">Aucune procédure pour « ${esc(q)} ».</div>`;
@@ -1743,7 +1760,7 @@ $("#themeSeg").onclick=e=>{const b=e.target.closest("button");if(b)applyTheme(b.
 $("#navSeg").onclick=e=>{const b=e.target.closest("button");if(b)applyNav(b.dataset.v)};
 setSeg("themeSeg",store("coa-theme")||"auto");setSeg("navSeg",store("coa-nav")||"tabs");
 $("#tabs").onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;location.hash=k;render()}};
-$("#q").oninput=()=>{render();rememberSearch()};
+let qT=0;$("#q").oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>{render();rememberSearch()},$("#q").value.length>2?140:0)}; /* frappe fluide : un rendu par pause */
 /* ---------- Recherche vocale (demandée le 3 déc. 2026) : reconnaissance vocale du navigateur (Safari : service d'Apple), en français.
    Le texte dicté remplit la barre de recherche (résultats en direct) ; « l v p » → LVP, « a 320 » → A320. Bouton caché si le
    navigateur ne la propose pas (le micro du clavier de l'iPhone reste possible). */
@@ -3000,7 +3017,7 @@ function render(){
       if(!q){h=`<div class="card"><b>Recherche globale</b><p class="sub">Une seule barre pour tout : poste MUA, code aéroport, compagnie, type d'avion, code retard, abréviation ou contact. Les onglets filtrent par rubrique.</p></div>`;break}
       const parts=globalParts(q);
       parts.sort((x,y)=>y[3]-x[3]);
-      const ab=answerBox(q);h=intentChips(q)+ab.html+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`);
+      const ab=answerBox(q),fold=ab.html&&looksLikeQuestion(q);h=intentChips(q)+ab.html+(fold&&parts.length?`<details class="more"><summary>Autres résultats (${parts.length} rubrique${parts.length>1?"s":""})</summary>`:"")+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`)+(fold&&parts.length?"</details>":"");
     }
   }
   /* recherche tapée dans une rubrique (demandé le 26 nov. 2026 : immat. introuvable depuis Temps de vol) : si la rubrique ne trouve
