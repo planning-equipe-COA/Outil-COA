@@ -612,4 +612,9 @@ L'utilisateur échange en français.
   Ouverte par `data-go="vols:annul|div|late"` (Point de situation, bandeau d'accueil) ou `data-vfocus` ; ✕ ferme. Ligne d'info
   de la liste : « N annulés aujourd'hui au total (arrivées + départs) : voir » quand le total diffère du sens affiché. Lignes du
   Point de situation : date + « x arrivées, y départs » + sens par vol.
+- **Relecture du 3/12/2026 (session Mac, après la session iPhone : recherche intelligente, micro, réponse rapide, essais moteurs
+  dynamiques, tuiles hautes)** : 26 rubriques sans erreur ni débordement à 390 et 320 px ; raccourcis de recherche OK. Ajouts :
+  thème à nombre impair de cases → dernière tuile en pleine largeur sur téléphone (`.tile.wide`, ≤ 520 px) au lieu d'une case
+  vide ; synonyme sans effet « plafond → plafond » remplacé (nuages, ceiling) ; « dans 21 j » insécable. Tuiles hautes
+  (essais, dégivrage) non vérifiables sans le code MUA (fiches chiffrées) ; règle `noTall` inchangée.
 

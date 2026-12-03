@@ -167,6 +167,7 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .ewhere{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ewhere>div{background:var(--card);border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:1px}
 .ewhere small{font-size:11.5px;color:var(--mute);font-weight:700;margin:0}.ewhere b{font-size:15px!important;color:var(--ink)!important}.ewhere span{font-size:12.5px!important;color:var(--mute)}
 .tiles{grid-auto-flow:row dense}.tile.tall{grid-row:span 2}
+@media (max-width:520px){.tile.wide{grid-column:1/-1}}
 .tt{width:100%;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.25}
 .ttr{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:2px 0}.ttr:last-of-type{border:0}
 .ttr span{color:var(--mute);white-space:nowrap}.ttr b{text-align:right;font-weight:700}.ttr.hit{background:color-mix(in srgb,#2e7d32 13%,transparent);border-radius:6px;padding:2px 4px;border:0}.ttr.hit b,.ttr.hit span{color:#2e7d32}.ttr.dim{opacity:.55}
@@ -1017,7 +1018,7 @@ const SYN=[["brouillard","lvp","lvo","visibilite","rvr","brume","fg"],["visibili
  ["apu","groupe auxiliaire"],["moteur","moteurs","essai","essais"],["essai","essais","moteurs"],["push","repoussage","pushback"],["repoussage","push"],
  ["tractage","remorquage","tracter","tracte"],["remorquage","tractage"],["follow","follow-me","flyco","convoyage"],["followme","follow-me","flyco"],["flyco","follow-me","convoyage"],
  ["taxiway","twy","voie","voies"],["twy","taxiway","voie"],["ferme","fermeture","fermes","fermee","fermees"],["fermeture","ferme","fermes"],["message","messages","sita","alert"],
- ["plafond","plafond"],["lourd","20 t","gros"],["gros","gros-porteur","20 t","grande envergure"],["quickturn","quick-turn"],["rotation","quick-turn"],
+ ["plafond","nuages","ceiling"],["lourd","20 t","gros"],["gros","gros-porteur","20 t","grande envergure"],["quickturn","quick-turn"],["rotation","quick-turn"],
  ["parking","poste","postes","stationnement"],["stand","poste","postes"],["poste","postes","stationnement"],["balisage","feux","barre"],["feux","balisage"],
  ["panne","defaillant","defaillantes","hs"],["duree","durees","minutes","min"],["temps","duree","min"],["interdit","interdits","interdite","interdiction"],
  ["autorise","autorisation","accord","autoriser"],["qui","autorise","accord"],["horaire","horaires","heures"],["heure","horaires","heures"],["contact","passerelle"],
@@ -1597,11 +1598,13 @@ function homeView(){
   const extra=Object.assign({mua:MUA.sheets?`${MUA.sheets.length} fiches de postes`:"Fiches de postes (code)",ct:MUA.annu?"Annuaire COA et mes numéros":"Assistants, services, portes"},liveTiles());
   const ico=k=>`<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]||""}</svg></span>`;
   const hid=myHidden(),th=myThemes();
-  const noTall=new Set(),isTall=k=>!EDIT&&extra["_t_"+k]&&!noTall.has(k);
-  const tile=([k,l,d])=>`<button class="tile${isTall(k)?" tall":""}${EDIT?"":bdotOn(k)?(alertUrgent(k)?" alert urg":" alert"):alertUrgent(k)?" urg-seen":""}" data-go="${k}" data-k="${k}">${ico(k)}<b>${l}</b>${isTall(k)?extra["_t_"+k]:`<small>${extra[k]||d}</small>`}${EDIT?`<i class="tdel" data-hide="${k}" role="button" aria-label="Masquer ${esc(l)}">−</i>`:""}</button>`;
+  const noTall=new Set(),wide=new Set(),isTall=k=>!EDIT&&extra["_t_"+k]&&!noTall.has(k);
+  const tile=([k,l,d])=>`<button class="tile${isTall(k)?" tall":""}${wide.has(k)?" wide":""}${EDIT?"":bdotOn(k)?(alertUrgent(k)?" alert urg":" alert"):alertUrgent(k)?" urg-seen":""}" data-go="${k}" data-k="${k}">${ico(k)}<b>${l}</b>${isTall(k)?extra["_t_"+k]:`<small>${extra[k]||d}</small>`}${EDIT?`<i class="tdel" data-hide="${k}" role="button" aria-label="Masquer ${esc(l)}">−</i>`:""}</button>`;
   const themes=th.map(([t,it],ti)=>{const items=it.filter(([k])=>k!=="home"&&k!=="all"&&!hid.has(k));if(!items.length&&!EDIT)return "";
     const mv=EDIT?`<span class="thmv"><button data-tmv="${ti}" data-d="-1"${ti?"":" disabled"} aria-label="Monter le thème">↑</button><button data-tmv="${ti}" data-d="1"${ti<th.length-1?"":" disabled"} aria-label="Descendre le thème">↓</button></span>`:"";
     {const tl=items.filter(([k])=>isTall(k));if((items.length+tl.length)%2&&tl.length)noTall.add(tl[tl.length-1][0])}
+    /* nombre impair de cases : la dernière tuile prend toute la largeur (sur téléphone) au lieu de laisser une case vide (3 déc. 2026) */
+    if(!EDIT){const n=items.length+items.filter(([k])=>isTall(k)).length,last=[...items].reverse().find(([k])=>!isTall(k));if(n%2&&last)wide.add(last[0])}
     return `<h2>${t}${t==="En direct"?'<i class="live" title="Mis à jour en continu"></i>':""}${mv}</h2><div class="tiles" data-th="${esc(t)}">${items.map(tile).join("")}${EDIT&&!items.length?'<div class="tempty">Glisse une rubrique ici</div>':""}</div>`}).join("");
   const masked=EDIT&&hid.size?`<h2>Rubriques masquées</h2><div class="tiles hidden-tiles">${[...hid].filter(k=>RUB[k]).map(k=>{const [kk,l,d]=RUB[k].r;return `<button class="tile off" data-k="${kk}">${ico(kk)}<b>${l}</b><small>${d}</small><i class="tadd" data-unhide="${kk}" role="button" aria-label="Remettre ${esc(l)}">+</i></button>`}).join("")}</div>`:"";
   const bar=EDIT?`<div class="editbar"><span>Glisse les tuiles pour les ranger · <b>−</b> pour masquer</span><button class="btn p" id="editDone">Terminé</button></div>`:"";
@@ -2357,7 +2360,7 @@ function liveTiles(){const o={};
   {const lh=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);
     const L=essaisLive(),Q=qfuProb(),pw=L?(Q&&!Q.calm?`puissance ${(Q.q==="31"?L.q31:L.q13).replace(/^taxiway /,"").replace(/ ou piste.*/,"")} (QFU ${Q.q})`:"puissance : selon QFU"):"";
     o.essais=lh>=22||lh<6?`<b style="color:#c62828">Interdits maintenant</b> (jusqu'à 6 h, sauf départ du poste avant 7 h)`:`<b style="color:#2e7d32">Possibles</b>${L?` · ralenti ${esc(L.ralenti.replace("postes ",""))} · ${esc(pw)}`:" (accord du PCE) · interdits 22 h–6 h"}`}
-  const c=airacCycles(2);if(c.length>1){const n=Math.ceil((c[1].date-Date.now())/864e5);o.lfml=`AIRAC ${c[0].id} · ${c[1].id} dans ${n} j`}
+  const c=airacCycles(2);if(c.length>1){const n=Math.ceil((c[1].date-Date.now())/864e5);o.lfml=`AIRAC ${c[0].id} · ${c[1].id} dans ${n}\u00a0j`}
   if(NT.list){const now=Date.now(),n=NT.list.filter(x=>!x.end||/PERM/i.test(x.end)||new Date(x.end).getTime()>now).length;o.notam=`${n} NOTAM en vigueur ou à venir`}
   const off=parisOffset(new Date());o.calc=`Calculatrice · Marseille = Z + ${off/60} h`;
   /* tuiles allongées (3 déc. 2026, demandé : plus d'info, sur la hauteur de deux tuiles) */
