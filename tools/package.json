@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Outils de la Boîte à outils COA (contrôle avant publication : node tools/check.mjs)",
+  "devDependencies": { "puppeteer-core": "23.11.1" }
+}

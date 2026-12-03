@@ -1,5 +1,11 @@
 # Boîte à outils COA
 
+> **RÈGLE AVANT CHAQUE PUBLICATION (3 déc. 2026, demandée par Raph) : lancer `node tools/check.mjs` et ne publier (git push)
+> que s'il affiche « Tout est bon ».** Il vérifie la syntaxe (index.html, sw.js, relais), que `CACHE` (sw.js) a changé si
+> l'appli a changé, puis, si Chrome est disponible (`cd tools && npm install` une fois ; `CHROME_PATH` sinon), chaque rubrique
+> + réglages à 390 et 320 px : aucune erreur JavaScript, aucun débordement. Sans Chrome (ex. session iPhone), la partie
+> navigateur est sautée : le dire à Raph et faire relancer le contrôle complet depuis le Mac.
+
 ## OÙ ON EN EST (point du 20 nov. 2026, à lire en premier)
 Appli en ligne et utilisée : https://planning-equipe-coa.github.io/Outil-COA/ — tout ce qui est décrit plus bas est en place,
 testé (Chrome sans affichage, 390 px de large) et publié (push sur `main` = en ligne en ~1 min).
