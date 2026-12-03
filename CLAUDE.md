@@ -195,6 +195,8 @@ L'utilisateur échange en français.
   pluriels / début de mot, une faute tolérée (`lev1`, ≥ 5 lettres). Résultats dans « Tout » (partie « Procédures et fiches ») et dans
   la recherche de l'onglet Procédures ; toucher = fiche ouverte à la section (`data-psec`, surbrillance `.secflash`). Raccourcis
   « Aller à : » (`INTENTS` → `intentChips`). Fiches chiffrées : rien sans le code du MUA.
+- **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
+  `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
   bouton « Copier pour la relève » retiré ; « À transmettre » → « Mes notes » ; « Ouvrir » en `data-gotab`) (30 nov. 2026, sans notification) : `releveCard` / `releveData` / `releveText`, rubrique `releve` (thème En
   direct) et carte en tête de l'accueil de 1 h 30 avant à 45 min après 6 h, 14 h, 22 h locale (`shiftInfo`, alors `homeAlerts` est

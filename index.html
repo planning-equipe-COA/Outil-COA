@@ -39,6 +39,10 @@ header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px 
 h1{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 h1 span{font-weight:400;color:var(--mute);font-size:13px}
 #q{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.qwrap{position:relative}.qwrap #q{padding-right:44px}#micBtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--acc);display:grid;place-items:center;padding:0}
+#micBtn.on{background:#c62828;color:#fff;animation:micp 1.2s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 7px color-mix(in srgb,#c62828 25%,transparent)}}
+#micTip{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:60;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-size:14px;max-width:88vw;text-align:center;box-shadow:0 4px 18px #0004}
+@media (prefers-reduced-motion:reduce){#micBtn.on{animation:none}}
 #q{text-transform:uppercase}#q::placeholder{text-transform:none}
 #q:focus{outline:2px solid var(--acc);border-color:transparent}
 nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
@@ -492,7 +496,7 @@ html[data-theme=dark] .wxa.danger{background:#3d1a1d;color:#ffb3b3}
 <body>
 <header>
   <h1><span class="ttl">Boîte à outils COA</span> <span id="clk">MRS · LFML</span><button id="homeBtn" class="btn" title="Accueil" aria-label="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button><button id="gear" class="btn" style="margin-left:6px;padding:4px 8px;display:flex" title="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></h1>
-  <input id="q" type="search" placeholder="Rechercher : 5B, A321, MRS, LFML, AFR, 93, WCHR…" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+  <div class="qwrap"><input id="q" type="search" placeholder="Rechercher : 5B, A321, MRS, LFML, AFR, 93, WCHR…" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button id="micBtn" type="button" class="hide" aria-label="Recherche vocale" title="Recherche vocale"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div>
   <button id="menuBtn" type="button" aria-haspopup="true"><span aria-hidden="true">☰</span><b id="menuCur"></b><span aria-hidden="true">▾</span></button>
   <nav id="tabs"></nav>
 </header>
@@ -1002,7 +1006,7 @@ const SYN=[["brouillard","lvp","lvo","visibilite","rvr","brume","fg"],["visibili
  ["parking","poste","postes","stationnement"],["stand","poste","postes"],["poste","postes","stationnement"],["balisage","feux","barre"],["feux","balisage"],
  ["panne","defaillant","defaillantes","hs"],["duree","durees","minutes","min"],["temps","duree","min"],["interdit","interdits","interdite","interdiction"],
  ["autorise","autorisation","accord","autoriser"],["qui","autorise","accord"],["horaire","horaires","heures"],["heure","horaires","heures"],["contact","passerelle"],
- ["avitaillement","fuel","carburant"],["carburant","fuel","avitaillement"],["fuel","avitaillement","carburant"],["souffle","push","jet blast"],["mistral","vent"]];
+ ["avitaillement","fuel","carburant"],["carburant","fuel","avitaillement"],["fuel","avitaillement","carburant"],["souffle","push","jet blast"],["mistral","vent"],["fixe","essai","essais","moteurs"]];
 const SYNM=new Map();SYN.forEach(g=>{SYNM.set(g[0],g)});
 const INTENTS=[[["metar","taf","meteo","vent","qnh","orage"],"wx","Météo"],[["frequence","frequences","atis"],"wx","Fréquences"],[["notam","notams"],"notam","NOTAM"],
  [["lvp","lvo","brouillard","visibilite","rvr"],"lvp","LVP"],[["degivrage","givre","antigivrage","verglas","neige"],"givre","Dégivrage"],
@@ -1632,6 +1636,21 @@ $("#navSeg").onclick=e=>{const b=e.target.closest("button");if(b)applyNav(b.data
 setSeg("themeSeg",store("coa-theme")||"auto");setSeg("navSeg",store("coa-nav")||"tabs");
 $("#tabs").onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;location.hash=k;render()}};
 $("#q").oninput=()=>{render();rememberSearch()};
+/* ---------- Recherche vocale (demandée le 3 déc. 2026) : reconnaissance vocale du navigateur (Safari : service d'Apple), en français.
+   Le texte dicté remplit la barre de recherche (résultats en direct) ; « l v p » → LVP, « a 320 » → A320. Bouton caché si le
+   navigateur ne la propose pas (le micro du clavier de l'iPhone reste possible). */
+(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=document.getElementById("micBtn");if(!SR||!b)return;b.classList.remove("hide");
+  let rec=null,got=false;const tip=t=>{let e=document.getElementById("micTip");if(!t){e&&e.remove();return}if(!e){e=document.createElement("div");e.id="micTip";document.body.appendChild(e)}e.textContent=t};
+  const fix=t=>t.replace(/[.,;!?]+$/g,"").replace(/\b([a-zA-Z])\s+(?=[a-zA-Z]\b)/g,"$1").replace(/\b([a-zA-Z]{1,2})\s+(\d{2,4})\b/g,"$1$2").replace(/\s+/g," ").trim();
+  const stop=()=>{try{rec&&rec.stop()}catch(e){}};
+  b.onclick=()=>{if(rec){stop();return}got=false;rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+    b.classList.add("on");tip("Je t'écoute… pose ta question");
+    rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;t=fix(t);if(!t)return;got=true;const q=$("#q");q.value=t;tip("« "+t+" »");q.oninput()};
+    rec.onerror=e=>{tip(e.error==="not-allowed"||e.error==="service-not-allowed"?"Micro refusé : autorise le micro et la dictée pour l'appli (Réglages de l'iPhone).":e.error==="no-speech"?"Je n'ai rien entendu.":"Reconnaissance vocale indisponible ("+e.error+").");setTimeout(()=>tip(""),3500)};
+    rec.onend=()=>{b.classList.remove("on");rec=null;if(got){tip("");try{rememberSearch()}catch(e){}}else if(document.getElementById("micTip")?.textContent.startsWith("Je t'écoute"))tip("")};
+    try{rec.start()}catch(e){b.classList.remove("on");rec=null;tip("Reconnaissance vocale indisponible.");setTimeout(()=>tip(""),3000)}};
+})();
+
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render()}});
 {const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;}
 
