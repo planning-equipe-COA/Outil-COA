@@ -632,4 +632,9 @@ L'utilisateur échange en français.
   Point de situation (toujours), voyant de panne, alertes, favoris MUA, « Mes rubriques » (`layGet().pins`, 6 au plus, défaut
   vols, wx, notam, lvp, mua, essais ; cases à cocher dans Personnaliser), bouton « Toutes les rubriques » (HOME_ALL, le temps de
   la session). Par téléphone, réversible ; tuiles impaires / hautes équilibrées comme les thèmes.
+- **Suivre un vol (3/12/2026, idée 2 retenue)** : fiche d'un vol → « Suivre ce vol » (`followToggle`, `coa-follow`, 10 au plus,
+  pastille « Suivi »). Relais : `?push=follow` {sub, follow:[{n,t,d}]} (abonnement requis ; conservé si l'abonnement est renvoyé) ;
+  dans `pushRun`, chaque vol suivi est comparé au relevé précédent (statut / heure annoncée, porte, tapis, embarquement) → une
+  notification « Vol suivi » par changement, **même hors service** (choix explicite) ; suivi retiré 6 h après l'heure du vol.
+  Testé en local (tp7, vrais tableaux de l'aéroport : 1er passage mémorise, puis « Embarquement · porte 40B → 41A »).
 

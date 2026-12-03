@@ -560,9 +560,17 @@ async function pushApi(request, origin, env, action) {
   if (action === 'sub') {
     if (!subs[id] && Object.keys(subs).length >= PUSH_MAX_SUBS) return json({ error: `liste pleine (${PUSH_MAX_SUBS} téléphones)` }, 409, origin);
     const link = linkOk(b.link) ? normLink(b.link) : '', mode = b.mode === 'shift' && link ? 'shift' : 'all';
-    subs[id] = { sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, prefs, mode, link, at: Date.now() };
+    subs[id] = { sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, prefs, mode, link, at: Date.now(), follow: (subs[id] && subs[id].follow) || [] };
     await env.PUSH.put('subs', JSON.stringify(subs));
     return json({ ok: true, n: Object.keys(subs).length, prefs, mode: subs[id].mode }, 200, origin);
+  }
+  if (action === 'follow') { // vols suivis par ce téléphone : [{ n: 'AF 7337', t: '2026-12-03T14:45', d: 'A'|'D' }], 10 au plus
+    if (!subs[id]) return json({ error: "active d'abord les notifications sur ce téléphone" }, 404, origin);
+    const old = subs[id].follow || [], list = (Array.isArray(b.follow) ? b.follow : []).slice(0, 10)
+      .filter(f => f && /^[A-Z0-9]{2}\s?\d{1,5}[A-Z]?$/.test(f.n) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(f.t) && (f.d === 'A' || f.d === 'D'))
+      .map(f => { const t = f.t.slice(0, 16), o = old.find(x => x.n === f.n && x.t === t && x.d === f.d); return { n: f.n, t, d: f.d, last: o ? o.last : null }; });
+    subs[id].follow = list; await env.PUSH.put('subs', JSON.stringify(subs));
+    return json({ ok: true, n: list.length }, 200, origin);
   }
   if (action === 'status') {
     const r = subs[id]; if (!r) return json({ error: "ce téléphone n'est pas inscrit" }, 404, origin);
@@ -635,6 +643,30 @@ async function pushRun(env) {
   for (const k of Object.keys(sent)) if (k[0] !== '_' && !/\|o(n|ff)$/.test(k) && now - sent[k] > (/^n[na]\|/.test(k) ? 90 * 86400e3 : 36 * 3600e3)) delete sent[k];
   fresh.forEach(e => { sent[e.k] = now; }); sent._init = 1;
   let changed = false;
+  // vols suivis : comparaison au relevé précédent, une notification par changement (statut / heure, porte, tapis, embarquement)
+  const follow = {};
+  if (body && !first) for (const [id, s] of Object.entries(subs)) {
+    if (!s.follow || !s.follow.length) continue;
+    const keep = [];
+    for (const f of s.follow) {
+      if (parisMs(f.t) < now - 6 * 3600e3) { changed = true; continue; } // vol passé depuis 6 h : suivi terminé
+      keep.push(f);
+      const v = (f.d === 'A' ? body.arr : body.dep).find(x => x.n === f.n && x.t.slice(0, 16) === f.t); if (!v) continue;
+      const snap = { st: v.st || '', porte: v.porte || '', tapis: v.tapis || '', emb: v.emb || '' };
+      if (!f.last) { f.last = snap; changed = true; continue; }
+      const diff = [];
+      if (snap.st !== f.last.st) diff.push(snap.st || 'statut effacé');
+      if (snap.porte !== f.last.porte && snap.porte) diff.push(`porte ${f.last.porte ? f.last.porte + ' → ' : ''}${snap.porte}`);
+      if (snap.tapis !== f.last.tapis && snap.tapis) diff.push(`tapis ${snap.tapis}`);
+      if (snap.emb !== f.last.emb && snap.emb) diff.push(snap.emb);
+      if (diff.length) { (follow[id] ||= []).push(`${v.n} ${f.d === 'A' ? 'de' : 'vers'} ${v.ville} (${v.t.slice(11, 16)}) : ${diff.join(' · ')}`); f.last = snap; changed = true; }
+    }
+    if (keep.length !== s.follow.length) s.follow = keep;
+  }
+  for (const [id, lines] of Object.entries(follow)) {
+    const s = subs[id], msg = { title: lines.length > 1 ? `Vols suivis · ${lines.length} changements` : 'Vol suivi', body: lines.slice(0, 5).join('\n'), tag: 'coa-suivi-' + now, url: './#vols' };
+    try { const st = await pushSend(env, s.sub, msg); if (st === 404 || st === 410) { delete subs[id]; } } catch (e) {}
+  }
   const shiftCache = {};
   const shiftsOf = async l => l in shiftCache ? shiftCache[l] : (shiftCache[l] = JSON.parse(await env.PUSH.get('shifts:' + l) || 'null'));
   if (!first) for (const [id, s] of Object.entries(subs)) {

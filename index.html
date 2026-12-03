@@ -122,6 +122,7 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .vc-city{font-size:15.5px;font-weight:600;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
 .vc-city .u-ext{margin:0 0 0 4px}
 .vc-chev{flex:none;color:var(--mute);font-size:13px;margin-top:4px}
+.vc-follow{background:var(--acc);color:#fff}.glink.on{background:var(--acc);color:#fff}
 .vc-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0 78px;font-size:12.5px}
 .vc-chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;color:var(--ink)}
 .vlive{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--acc2);font-size:13.5px;line-height:1.5}
@@ -2200,7 +2201,7 @@ function volDetail(v,arr){
     ${line("Assistant",esc(hd||""))}
     ${wxpLine(v)}
     ${vchkHtml(v,arr)}
-    <div class="vbtns">${v.ag?"":`<button class="glink" data-vchk="${esc(volKey(v))}">Vérifier en direct</button>`}${v.reg&&VL.reg!==v.reg?`<button class="glink" data-volreg="${esc(v.reg)}">Parcours de ${esc(fmtReg(v.reg))}</button>`:""}${handlerNames(hd).map(n=>`<button class="glink" data-ctq="${esc(n)}">Contacts ${esc(n)}</button>`).join("")}${st.map(p=>`<button class="glink" data-openposte="${esc(p)}">Fiche MUA ${esc(p)}</button>`).join("")}<button class="glink" data-alq="${esc(v.al)}">Fiche compagnie</button></div></div>`}
+    <div class="vbtns">${v.ag||volDone(v)||v.cls==="annulee"?"":`<button class="glink${isFollowed(v)?" on":""}" data-follow="${esc(volKey(v))}" data-farr="${arr?1:0}">${isFollowed(v)?"Suivi : arrêter":"Suivre ce vol"}</button>`}${v.ag?"":`<button class="glink" data-vchk="${esc(volKey(v))}">Vérifier en direct</button>`}${v.reg&&VL.reg!==v.reg?`<button class="glink" data-volreg="${esc(v.reg)}">Parcours de ${esc(fmtReg(v.reg))}</button>`:""}${handlerNames(hd).map(n=>`<button class="glink" data-ctq="${esc(n)}">Contacts ${esc(n)}</button>`).join("")}${st.map(p=>`<button class="glink" data-openposte="${esc(p)}">Fiche MUA ${esc(p)}</button>`).join("")}<button class="glink" data-alq="${esc(v.al)}">Fiche compagnie</button></div></div>`}
 /* compte à rebours « dans 12 min » (3 h à l'avance au plus), « maintenant » jusqu'à 10 min après ; rafraîchi par liveTick */
 function cdText(ms){const m=Math.round((ms-Date.now())/60e3);if(m<-10||m>180)return "";if(m<=0)return "maintenant";
   return "dans "+(m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):""))}
@@ -2217,7 +2218,7 @@ function volRow(v,arr,q,ico){const h=v.t.slice(11,16),z=volZ(v.t),hd=MRS_HANDLER
       <div class="vc-main"><div class="vc-l1"><b class="vc-n">${hl(v.n,q)}</b>${v.st?`<span class="vc-st">${esc(stZ(v))}${dl&&dl>=15?` (+${dl} min)`:""}</span>`:""}</div>
         <div class="vc-city">${hl(v.ville,q)} <span class="u-ext">${esc(v.code)}</span></div></div>
       <span class="vc-chev">${open?"▴":"▾"}</span></div>
-    <div class="vc-meta">${v.cargo?`<span class="vc-chip vc-cargo" title="Vol cargo (absent du tableau passagers)">Cargo</span>`:v.hors?`<span class="vc-chip vc-hors" title="Vol commercial absent du tableau de l'aéroport (AeroDataBox) : positionnement, vol de remplacement… ou éventuel déroutement, à vérifier">Hors tableau</span>`:""}${v.ag&&!v.cargo&&!v.hors?`<span class="vc-chip vc-ag" title="Aviation générale ou vol hors tableau de l'aéroport (AeroDataBox)">AG</span>`:""}${where?`<span class="vc-chip vc-where">${hl(where,q)}</span>`:""}${volDone(v)||v.cls==="annulee"?"":`<span class="vc-chip vcd" data-cd="${volMs(v.t)+(dl||0)*60e3}">${cdText(volMs(v.t)+(dl||0)*60e3)}</span>`}${volLink(v,arr)}<span class="vc-cie">${hl(v.cie,q)}${hd?" · "+hl(hd,q):""}</span>${v.reg?`<span class="vc-chip">${hl(fmtReg(v.reg),q)}${v.type?" · "+esc(v.type):""}</span>`:""}</div>
+    <div class="vc-meta">${isFollowed(v)?`<span class="vc-chip vc-follow" title="Vol suivi : notification à chaque changement">Suivi</span>`:""}${v.cargo?`<span class="vc-chip vc-cargo" title="Vol cargo (absent du tableau passagers)">Cargo</span>`:v.hors?`<span class="vc-chip vc-hors" title="Vol commercial absent du tableau de l'aéroport (AeroDataBox) : positionnement, vol de remplacement… ou éventuel déroutement, à vérifier">Hors tableau</span>`:""}${v.ag&&!v.cargo&&!v.hors?`<span class="vc-chip vc-ag" title="Aviation générale ou vol hors tableau de l'aéroport (AeroDataBox)">AG</span>`:""}${where?`<span class="vc-chip vc-where">${hl(where,q)}</span>`:""}${volDone(v)||v.cls==="annulee"?"":`<span class="vc-chip vcd" data-cd="${volMs(v.t)+(dl||0)*60e3}">${cdText(volMs(v.t)+(dl||0)*60e3)}</span>`}${volLink(v,arr)}<span class="vc-cie">${hl(v.cie,q)}${hd?" · "+hl(hd,q):""}</span>${v.reg?`<span class="vc-chip">${hl(fmtReg(v.reg),q)}${v.type?" · "+esc(v.type):""}</span>`:""}</div>
     ${arr?"":riskHtml(v)}${open?volDetail(v,arr):""}</div>`}
 /* vue rotations : arrivée + départ du même avion, rapprochés par compagnie, escale et numéros de vol voisins
    (AF 7342 → AF 7343), départ 20 min à 14 h après l'arrivée. Rapprochement probable, pas une donnée de l'aéroport. */
@@ -2349,6 +2350,20 @@ function volsFocus(q){const k=VL.focus;if(!k||!VL.data)return "";const L=volsFoc
   return `<div class="card" style="padding:8px 12px;margin:8px 0;border-color:#c62828"><div style="display:flex;align-items:center;gap:8px"><b>${esc(title)}</b><button class="btn" data-vfocus="" style="margin-left:auto" aria-label="Fermer">✕</button></div>
     ${split?`<p class="sub" style="margin:2px 0 0">${split} · ↓ arrivée · ↑ départ · touche un vol pour sa fiche</p>`:""}
     ${L.map(([v,a])=>volRow(v,!!a,q,a?"↓":"↑")).join("")||'<div class="info">Aucun pour l’instant.</div>'}<p class="sub" style="margin:6px 0 0">${note}</p></div>`}
+/* suivre un vol (3 déc. 2026, idée 2 retenue) : liste gardée sur le téléphone (coa-follow) et envoyée au relais (?push=follow),
+   qui notifie chaque changement (statut / heure, porte, tapis, embarquement). Il faut les notifications activées. 10 vols au plus. */
+function followList(){try{const a=JSON.parse(store("coa-follow")||"[]"),lim=Date.now()-6*3600e3;return a.filter(f=>f&&volMs(f.t)>lim)}catch(e){return []}}
+const isFollowed=v=>followList().some(f=>f.n===v.n&&f.t===v.t.slice(0,16));
+async function followToggle(key,arr){const v=[...VL.data.arr,...VL.data.dep].find(x=>volKey(x)===key);if(!v)return;
+  let L=followList();const on=L.some(f=>f.n===v.n&&f.t===v.t.slice(0,16));
+  L=on?L.filter(f=>!(f.n===v.n&&f.t===v.t.slice(0,16))):[...L,{n:v.n,t:v.t.slice(0,16),d:arr?"A":"D"}].slice(-10);
+  const say=m=>{VL.fmsg=m;render();setTimeout(()=>{if(VL.fmsg===m){VL.fmsg="";render()}},6000)};
+  try{if(!NOTAM_URL||!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("notifications non disponibles sur ce navigateur");
+    const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();if(!sub)throw new Error("active d'abord les notifications : Réglages ⚙ → Notifications");
+    const r=await fetch(NOTAM_URL+"?push=follow",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),follow:L})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||r.status);
+    store("coa-follow",JSON.stringify(L));say(on?`${v.n} : suivi arrêté.`:`${v.n} suivi : une notification à chaque changement (statut, heure, porte, tapis, embarquement).`)}
+  catch(e){say("Suivi impossible : "+(/Failed to fetch|Load failed|NetworkError/i.test(String(e.message))?"pas de réseau":e.message))}}
 function volsView(q){
   if(!VL.data)return VL.err?`<div class="info">${esc(VL.err)}</div>`:`<div class="card">${SKEL(5)}</div>`;
   const D=VL.data,base=new Date(D.today+"T12:00:00Z");const day=new Date(base.getTime()+VL.day*864e5).toISOString().slice(0,10);VL.dayShown=day;
@@ -2364,7 +2379,7 @@ function volsView(q){
   const qr=q&&!VL.reg?([...D.arr,...D.dep].find(v=>v.reg&&v.reg.toLowerCase()===q.replace(/[-\s]/g,""))||{}).reg:"";
   const trk=VL.reg||qr?regTrack(VL.reg||qr):"";
   const chg=!q&&!VL.focus&&VL.day===0&&!VL.reg?chargeHtml(Date.now(),Date.now()+8*3600e3):"";
-  return `${volsHealth()}${trk}${q?"":volsFocus(q)}${chg?`<div class="card" style="padding:8px 12px;margin:8px 0"><b>Charge des 8 prochaines heures</b>${chg}</div>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" id="vlDir"><button data-v="arr" class="${arr?"on":""}">Arrivées</button><button data-v="rot" class="${rot?"on":""}">Arr. + Dép.</button><button data-v="dep" class="${!arr&&!rot?"on":""}">Départs</button></div>
+  return `${VL.fmsg?`<div class="info" style="border-color:var(--acc)">${esc(VL.fmsg)}</div>`:""}${volsHealth()}${trk}${q?"":volsFocus(q)}${chg?`<div class="card" style="padding:8px 12px;margin:8px 0"><b>Charge des 8 prochaines heures</b>${chg}</div>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" id="vlDir"><button data-v="arr" class="${arr?"on":""}">Arrivées</button><button data-v="rot" class="${rot?"on":""}">Arr. + Dép.</button><button data-v="dep" class="${!arr&&!rot?"on":""}">Départs</button></div>
     <div class="seg" id="vlDay">${dl.map((l,i)=>`<button data-v="${i}" class="${VL.day===i?"on":""}">${l}</button>`).join("")}</div>
     <label class="sub" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="vlDone"${VL.done?" checked":""}> ${rot?"rotations terminées":arr?"vols arrivés":"vols décollés"}${rot?"":` (${fini})`}</label>${!rot&&Array.isArray(D.ga)?`<label class="sub" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="vlAg"${VL.ag!==false?" checked":""}> hors tableau (AG, cargo…)${VL.ag!==false?` (${agRows(day,arr).length})`:""}</label>`:""}</div>
   ${rot?`<div class="info">${nRot} rotations le ${day.split("-").reverse().join("/")} : arrivée ↓ et départ ↑ du même avion, reliés par l'immatriculation quand elle est connue${D.adb?` (${D.adb.hit??D.adb.n} vols avec immatriculation${D.adb.err?" · "+esc(D.adb.err):""})`:" (pas encore branchée)"}, sinon par compagnie, escale et numéros de vol (« probable »). Les vols sans rotation trouvée sont seuls. Site de l'aéroport mis à jour à ${/^\d{1,2}:\d{2}$/.test(D.maj||"")?esc(volZ(D.today+"T"+D.maj.padStart(5,"0")))+"Z":esc(D.maj||"?")}, relu <span data-ago="${VL.at}">il y a ${age} min</span> <button class="btn refresh" id="vlRefresh" style="font-size:12px;padding:3px 8px">Actualiser</button></div>
@@ -2985,6 +3000,7 @@ function render(){
     scrollTo({top:Math.max(0,y),behavior:"instant"});t.classList.remove("back");void t.offsetWidth;t.classList.add("back")}))}
   PREV_TAB=tab;
   {const ha=$("#homeAll");if(ha)ha.onclick=()=>{HOME_ALL=!HOME_ALL;render()}}
+  document.querySelectorAll("[data-follow]").forEach(b=>b.onclick=e=>{e.stopPropagation();b.textContent="…";followToggle(b.dataset.follow,b.dataset.farr==="1")});
   document.querySelectorAll("[data-vfocus]").forEach(b=>b.onclick=()=>{VL.focus=b.dataset.vfocus||null;if(VL.focus)VL.day=0;if(tab!=="vols"){tab="vols";location.hash="vols"}render();scrollTo(0,0)});
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{if(EDIT||e.target.closest("a,button:not(.tile)"))return;const ig=e.target.closest("[data-go]");if(ig&&ig!==b&&b.contains(ig))return;const g=b.dataset.go.split(":");tab=g[0];if(g[1]){VL.focus=g[1];VL.day=0}location.hash=tab;render();scrollTo(0,0)});
   const wr=$("#wxRefresh");if(wr)wr.onclick=()=>{wr.textContent="…";wxLoad(true)};
