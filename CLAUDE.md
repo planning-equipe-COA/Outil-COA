@@ -203,6 +203,10 @@ L'utilisateur échange en français.
   QFU probable d'après le vent du METAR (`qfuProb`, axe 310°, calme ≤ 3 kt = selon la tour). Tuile : « Possibles · ralenti 50 à 53 ·
   puissance C1 (QFU 31) » ; bandeau de la fiche : deux cases « Au ralenti » / « En puissance » (l'autre QFU en petit).
   Sans code MUA : seulement possibles / interdits. Fiche Plans : résumé « En un coup d'œil » ajouté (toutes les fiches en ont un).
+- **Tuiles allongées** (3 déc. 2026, demandé : « quitte à allonger la tuile », équilibré) : `.tile.tall` = 2 rangées (`grid-auto-flow:
+  dense`), contenu `extra._t_<rubrique>` calculé dans `liveTiles`. Essais moteurs (état, ralenti, QFU 31 et QFU 13, le QFU probable en
+  vert ✓, l'autre estompé), Vols du jour (4 prochains mouvements en Z + résumé), Météo (vent, visibilité, QNH, T/Td, LVP, givre)
+  seulement si la carte météo de l'accueil est masquée. Normales en mode édition ou sans données.
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;

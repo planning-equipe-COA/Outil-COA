@@ -166,6 +166,11 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .anskr svg{width:19px;height:19px;flex:none;color:var(--acc);margin-top:2px}.anskr small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}.anskr.hit{background:color-mix(in srgb,#ffd54f 22%,transparent);border-radius:8px}
 .ewhere{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ewhere>div{background:var(--card);border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:1px}
 .ewhere small{font-size:11.5px;color:var(--mute);font-weight:700;margin:0}.ewhere b{font-size:15px!important;color:var(--ink)!important}.ewhere span{font-size:12.5px!important;color:var(--mute)}
+.tiles{grid-auto-flow:row dense}.tile.tall{grid-row:span 2}
+.tt{width:100%;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.25}
+.ttr{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:2px 0}.ttr:last-of-type{border:0}
+.ttr span{color:var(--mute);white-space:nowrap}.ttr b{text-align:right;font-weight:700}.ttr.hit{background:color-mix(in srgb,#2e7d32 13%,transparent);border-radius:6px;padding:2px 4px;border:0}.ttr.hit b,.ttr.hit span{color:#2e7d32}.ttr.dim{opacity:.55}
+.tts{font-weight:800;font-size:13px}.tts.ok{color:#2e7d32}.tts.no{color:#c62828}.ttc{font-weight:500;color:var(--mute);margin-left:4px;font-size:11px}.ttn{font-size:11.5px;color:var(--mute);margin-top:2px}
 .glance{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .glt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
 .glg{display:grid;grid-template-columns:1fr;gap:6px}.gli{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--acc2)}
@@ -1591,7 +1596,7 @@ function homeView(){
   const extra=Object.assign({mua:MUA.sheets?`${MUA.sheets.length} fiches de postes`:"Fiches de postes (code)",ct:MUA.annu?"Annuaire COA et mes numéros":"Assistants, services, portes"},liveTiles());
   const ico=k=>`<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]||""}</svg></span>`;
   const hid=myHidden(),th=myThemes();
-  const tile=([k,l,d])=>`<button class="tile${EDIT?"":bdotOn(k)?(alertUrgent(k)?" alert urg":" alert"):alertUrgent(k)?" urg-seen":""}" data-go="${k}" data-k="${k}">${ico(k)}<b>${l}</b><small>${extra[k]||d}</small>${EDIT?`<i class="tdel" data-hide="${k}" role="button" aria-label="Masquer ${esc(l)}">−</i>`:""}</button>`;
+  const tile=([k,l,d])=>`<button class="tile${!EDIT&&extra["_t_"+k]?" tall":""}${EDIT?"":bdotOn(k)?(alertUrgent(k)?" alert urg":" alert"):alertUrgent(k)?" urg-seen":""}" data-go="${k}" data-k="${k}">${ico(k)}<b>${l}</b>${!EDIT&&extra["_t_"+k]?extra["_t_"+k]:`<small>${extra[k]||d}</small>`}${EDIT?`<i class="tdel" data-hide="${k}" role="button" aria-label="Masquer ${esc(l)}">−</i>`:""}</button>`;
   const themes=th.map(([t,it],ti)=>{const items=it.filter(([k])=>k!=="home"&&k!=="all"&&!hid.has(k));if(!items.length&&!EDIT)return "";
     const mv=EDIT?`<span class="thmv"><button data-tmv="${ti}" data-d="-1"${ti?"":" disabled"} aria-label="Monter le thème">↑</button><button data-tmv="${ti}" data-d="1"${ti<th.length-1?"":" disabled"} aria-label="Descendre le thème">↓</button></span>`:"";
     return `<h2>${t}${t==="En direct"?'<i class="live" title="Mis à jour en continu"></i>':""}${mv}</h2><div class="tiles" data-th="${esc(t)}">${items.map(tile).join("")}${EDIT&&!items.length?'<div class="tempty">Glisse une rubrique ici</div>':""}</div>`}).join("");
@@ -2352,6 +2357,14 @@ function liveTiles(){const o={};
   const c=airacCycles(2);if(c.length>1){const n=Math.ceil((c[1].date-Date.now())/864e5);o.lfml=`AIRAC ${c[0].id} · ${c[1].id} dans ${n} j`}
   if(NT.list){const now=Date.now(),n=NT.list.filter(x=>!x.end||/PERM/i.test(x.end)||new Date(x.end).getTime()>now).length;o.notam=`${n} NOTAM en vigueur ou à venir`}
   const off=parisOffset(new Date());o.calc=`Calculatrice · Marseille = Z + ${off/60} h`;
+  /* tuiles allongées (3 déc. 2026, demandé : plus d'info, sur la hauteur de deux tuiles) */
+  const tr=(a,b,c)=>`<div class="ttr${c?" "+c:""}"><span>${a}</span><b>${b}</b></div>`;
+  try{const L=essaisLive(),Q=qfuProb(),lh=parisMin()/60;if(L){const ok=lh>=6&&lh<22,p=Q&&!Q.calm?Q.q:"";
+    o._t_essais=`<div class="tt"><div class="tts ${ok?"ok":"no"}">${ok?"Possibles maintenant":"Interdits jusqu'à 6 h"}</div>${tr("Ralenti &gt; 5 min",esc(L.ralenti.replace("postes ","")))}${tr(`QFU 31${p==="31"?" ✓":""}`,esc(L.q31.replace("taxiway ","")),p==="31"?"hit":p?"dim":"")}${tr(`QFU 13${p==="13"?" ✓":""}`,esc(L.q13.replace("taxiway ","").replace(" ou piste 13R/31L entre E2 et E3"," ou piste E2–E3")),p==="13"?"hit":p?"dim":"")}<div class="ttn">${p?`QFU ${p} probable (vent)`:"QFU : selon la tour"}${ok?"":" · sauf départ &lt; 7 h"}</div></div>`}}catch(e){}
+  try{if(WX.metar&&layGet().wx===false){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));const r1=lvpRisk(),r2=givreRisk();
+    o._t_wx=`<div class="tt">${tr("Vent",esc((w.wind||"—").replace(/ \(de .*\)/,"")))}${tr("Visibilité",esc(w.cavok?"CAVOK":(w.vis||"—")))}${tr("QNH",esc((w.qnh||"—").replace(" hPa","")))}${w.temp?tr("T / Td",esc(w.temp+(w.dew?" / "+w.dew:""))):""}${tr("LVP 12 h",`<i style="color:${riskCol(r1.pct)};font-style:normal">${r1.pct} %</i>`)}${tr("Givre "+(r2.label==="ce matin"?"matin":"demain"),`<i style="color:${riskCol(r2.pct)};font-style:normal">${r2.pct} %</i>`)}</div>`}}catch(e){}
+  try{if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const nx=[...dep.map(v=>[v,0]),...arr.map(v=>[v,1])].filter(([v])=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-10*60e3).sort((a,b)=>volMs(a[0].t)-volMs(b[0].t)).slice(0,4);
+    if(nx.length)o._t_vols=`<div class="tt">${nx.map(([v,a])=>tr(`${volZ(v.t)}Z`,`${a?"←":"→"} ${esc(v.n)}${v.cargo?" ⓒ":""}<span class="ttc">${esc(v.code||"")}</span>`)).join("")}<div class="ttn">${esc(o.vols||"")}</div></div>`}}catch(e){}
   return o}
 const NQG=[["Postes et aires de trafic",/^M[NKP]/],["Voies de circulation",/^MX/],["Pistes",/^M[RSTDUA]/],["Balisage",/^L/],["Radionavigation et ILS",/^[ING]/],
   ["Aérodrome et services",/^[FSC]/],["Procédures",/^P/],["Obstacles",/^O/],["Espace aérien",/^[ARW]/],["Autres",/./]];
