@@ -195,6 +195,10 @@ L'utilisateur échange en français.
   pluriels / début de mot, une faute tolérée (`lev1`, ≥ 5 lettres). Résultats dans « Tout » (partie « Procédures et fiches ») et dans
   la recherche de l'onglet Procédures ; toucher = fiche ouverte à la section (`data-psec`, surbrillance `.secflash`). Raccourcis
   « Aller à : » (`INTENTS` → `intentChips`). Fiches chiffrées : rien sans le code du MUA.
+- **Réponse rapide** (3 déc. 2026, demandée : réactivité) : `answerBox(q)` en tête de « Tout » et de la recherche Procédures si le
+  meilleur passage a un score ≥ 12 : fiche, bandeau en direct (`liveBanner`), passage complet (14 lignes max) et « Points clés » (glance,
+  ceux qui contiennent les mots cherchés surlignés et en premier). Question large (un seul mot présent dans le titre, ex. « lvp ») :
+  points clés d'abord (10), passage replié. Les autres passages restent dessous (« Autres passages des fiches »).
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;

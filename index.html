@@ -157,6 +157,13 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .fres{margin-bottom:8px}.ichips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px}.ichips span{font-size:13px;color:var(--mute)}
 .ichips button{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:99px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:700}
 .secflash{animation:secfl 2.2s ease}@keyframes secfl{0%,40%{background:color-mix(in srgb,var(--acc) 25%,transparent);border-radius:6px}100%{background:transparent}}
+.answer{border:2px solid var(--acc);border-radius:16px;padding:12px;margin:0 0 14px;background:var(--card);box-shadow:0 3px 14px color-mix(in srgb,var(--acc) 18%,transparent)}
+.anst{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}.ansf{font-size:17px;font-weight:800;margin:2px 0 8px}
+.anss{background:var(--acc2);border-radius:12px;padding:10px 12px;margin:8px 0}.anss>b{display:block;font-size:15px;color:var(--acc);margin-bottom:2px}
+.ansb{font-size:14.5px}.ansb h3{font-size:14px!important;margin:8px 0 4px!important}.ansb .msgbox pre{padding-bottom:10px!important}.ansb .msgbox button{display:none}
+.ansk{margin-top:8px}.ansk-t{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 4px 2px}
+.anskr{display:flex;gap:9px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.35}.anskr:last-child{border:0}
+.anskr svg{width:19px;height:19px;flex:none;color:var(--acc);margin-top:2px}.anskr small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}.anskr.hit{background:color-mix(in srgb,#ffd54f 22%,transparent);border-radius:8px}
 .glance{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .glt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
 .glg{display:grid;grid-template-columns:1fr;gap:6px}.gli{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--acc2)}
@@ -1043,6 +1050,23 @@ function ficheSearch(q,max){const G=qGroups(q);if(!G.length||!MUA.sheets)return 
 function markWords(t,marks){const M=[...marks];return esc(t).replace(/[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9'-]*/g,w=>{const n=norm(w);return M.some(m=>!m.includes(" ")&&(n===m||(m.length>=4&&n.startsWith(m))))?`<mark>${w}</mark>`:w})}
 function snippet(r){const lines=r.s.body.split("\n").map(l=>l.replace(/^\s*[-|#>]+\s*/,"").replace(/\*\*/g,"").replace(/\s*\|\s*/g," · ").trim()).filter(Boolean);
   const M=[...r.marks],i=lines.findIndex(l=>{const n=" "+norm(l)+" ";return M.some(m=>n.includes(m))});let t=lines[Math.max(0,i)]||"";if(t.length>200)t=t.slice(0,197)+"…";return markWords(t,r.marks)}
+
+/* « Réponse rapide » (demandée le 3 déc. 2026 : réactivité, ne pas relire trois documents) : en tête des résultats, un encadré avec
+   le passage qui répond le mieux (affiché en entier), le bandeau en direct de la fiche et ses points clés (résumé « En un coup d'œil »,
+   ceux qui contiennent les mots cherchés d'abord). Les autres passages restent en dessous. */
+function liveBanner(p){return /essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}
+function answerBox(q){const R=ficheSearch(q,8);if(!R.length||R[0].sc<12)return {html:"",rest:R};const top=R[0],p=top.s.p,M=[...top.marks];
+  const has=t=>{const n=" "+norm(t)+" ";return M.some(m=>n.includes(m))},b=t=>markWords(t,top.marks).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  const G=qGroups(q),tw=new Set(words(p.title+" "+p.cat)),generic=G.length<=1&&G.some(g=>g.forms.some(f=>tw.has(f)));
+  const gl=(p.glance||[]).map(g=>[g,has(g[1]+" "+g[2])]).sort((x,y)=>generic?0:y[1]-x[1]).slice(0,generic||top.s.sec===0?10:5);
+  let body="";if(top.s.sec!==0&&top.s.sec!=="ag"){const L=top.s.body.split("\n").filter(l=>l.trim());body=`<div class="ansb">${mdLite(L.slice(0,14).join("\n"))}${L.length>14?`<p class="sub">… suite dans la fiche</p>`:""}</div>`}
+  else if(top.s.sec==="ag")body=`<p class="sub" style="margin:4px 0">Pour choisir un poste selon l'avion, la durée et l'EVASAN : <button class="glink" data-gotab="agposte">Quel poste AG ?</button></p>`;
+  const html=`<div class="answer"><div class="anst">Réponse rapide</div><div class="ansf">${esc(p.title)}</div>${liveBanner(p)}
+    ${body&&!generic?`<div class="anss"><b>${b(top.s.title)}</b>${body}</div>`:""}
+    ${gl.length?`<div class="ansk"><div class="ansk-t">Points clés de la procédure</div>${gl.map(([[i,l,v],h])=>`<div class="anskr${h?" hit":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small>${b(v)}</div></div>`).join("")}</div>`:""}
+    ${body&&generic?`<details class="anss"><summary><b style="display:inline">${b(top.s.title)}</b></summary>${body}</details>`:""}
+    <div class="vbtns" style="margin-top:8px"><button class="btn p" data-psec="${p.id}|${top.s.sec}">Ouvrir la fiche à ce passage</button></div></div>`;
+  return {html,rest:R.slice(1)}}
 function ficheResults(q,max){const R=ficheSearch(q,max);if(!R.length)return "";
   return R.map(r=>`<div class="mcard fres" role="button" tabindex="0" data-psec="${r.s.p.id}|${r.s.sec}"><small>${esc(r.s.p.title)}</small><b>${markWords(r.s.title,r.marks)}</b><div class="sub">${snippet(r)}</div></div>`).join("")}
 function intentChips(q){const W=new Set(words(q));const hits=INTENTS.filter(([ws])=>ws.some(w=>W.has(w)));if(!hits.length)return "";const seen=new Set();
@@ -1108,7 +1132,7 @@ function procView(q){
     ${(p.etapes||[]).length?((p.glance||[]).length?`<details style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><summary style="cursor:pointer;color:var(--acc);font-weight:700">À retenir pour le PCE (déroulé)</summary><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></details>`:`<div style="background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0"><b style="color:var(--acc)">À retenir pour le PCE</b><ul style="padding-left:20px;margin:6px 0 0;line-height:1.45">${p.etapes.map(e=>`<li style="margin-bottom:5px">${esc(e)}</li>`).join("")}</ul></div>`):""}
     ${p.pages.length?`<div class="sub" style="margin-top:10px">${p.pages.some(g=>g.label)?"Plans et fiches en grand :":""}</div><div class="finder" style="margin-top:4px;flex-wrap:wrap">${p.pages.map((g,j)=>`<button class="btn p" data-ppage="${j}">${g.label?esc(g.label):p.pages.length>1?"Page "+(j+1):"Ouvrir le document"}</button>`).join("")}</div>`:""}
     ${p.text?(p.pages.length&&!p.pages.some(g=>g.label)?`<details><summary class="sub" style="cursor:pointer">Texte extrait du document</summary><div style="white-space:pre-wrap;font-size:14px;line-height:1.45;margin-top:6px">${esc(p.text)}</div></details>`:`<div style="font-size:14.5px">${mdLite(p.text)}</div>`):""}</div>`}
-  if(q&&items.length){const f=ficheResults(q,10);if(f)return intentChips(q)+`<h2>Dans les fiches</h2>`+f}
+  if(q&&items.length){const ab=answerBox(q),f=ficheResults(q,10);if(f)return intentChips(q)+ab.html+`<h2>${ab.html?"Autres passages":"Dans les fiches"}</h2>`+(ab.html?f.replace(/^<div class="mcard fres"[\s\S]*?<\/div><\/div>/,""):f)}
   const list=q?items.filter(p=>p._n.includes(q)):items;
   if(!items.length)return `<div class="info">Aucune procédure pour l'instant. Elles seront ajoutées au fur et à mesure.</div>`;
   if(!list.length)return `<div class="info">Aucune procédure pour « ${esc(q)} ».</div>`;
@@ -1729,7 +1753,7 @@ function globalParts(q){
   if(getContacts().some(u=>ctMatch(u,q)))parts.push(["Mes numéros","ct",ctMine(q).split("<p><button class=\"btn p\" id=\"ctEdit\"")[0],1]);
   if(!IM.rows&&MUA.key)immatLoad();
   if(IM.rows){const r=immatFind(q);if(r.length)parts.push(["Immatriculations","immat",immatView(q,5),r[0][0]===q.toUpperCase().replace(/[\s-]/g,"")?5:1])}
-  {const f=ficheResults(q,5);if(f)parts.push(["Procédures et fiches","proc",f,ficheSearch(q,1)[0]?.sc>=14?4:2])}
+  {const f=ficheResults(q,6);if(f)parts.push([answerBox(q).html?"Autres passages des fiches":"Procédures et fiches","proc",answerBox(q).html?f.replace(/^<div class="mcard fres"[\s\S]*?<\/div><\/div>/,""):f,ficheSearch(q,1)[0]?.sc>=14?4:2])}
   if(MUA.sheets){const m=muaMatch(q);if(m.length)parts.push(["MUA · fiches de postes","mua",muaView(q,4),m.some(x=>muaPostes(x).includes(q.toUpperCase().replace(/\s+/g,"")))?4:2])}
   STRICT=false;return parts}
 function flView(q){
@@ -2866,7 +2890,7 @@ function render(){
       if(!q){h=`<div class="card"><b>Recherche globale</b><p class="sub">Une seule barre pour tout : poste MUA, code aéroport, compagnie, type d'avion, code retard, abréviation ou contact. Les onglets filtrent par rubrique.</p></div>`;break}
       const parts=globalParts(q);
       parts.sort((x,y)=>y[3]-x[3]);
-      h=intentChips(q)+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`);
+      const ab=answerBox(q);h=intentChips(q)+ab.html+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`);
     }
   }
   /* recherche tapée dans une rubrique (demandé le 26 nov. 2026 : immat. introuvable depuis Temps de vol) : si la rubrique ne trouve
