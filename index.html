@@ -164,6 +164,8 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .ansk{margin-top:8px}.ansk-t{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 4px 2px}
 .anskr{display:flex;gap:9px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.35}.anskr:last-child{border:0}
 .anskr svg{width:19px;height:19px;flex:none;color:var(--acc);margin-top:2px}.anskr small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}.anskr.hit{background:color-mix(in srgb,#ffd54f 22%,transparent);border-radius:8px}
+.ewhere{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ewhere>div{background:var(--card);border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:1px}
+.ewhere small{font-size:11.5px;color:var(--mute);font-weight:700;margin:0}.ewhere b{font-size:15px!important;color:var(--ink)!important}.ewhere span{font-size:12.5px!important;color:var(--mute)}
 .glance{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .glt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
 .glg{display:grid;grid-template-columns:1fr;gap:6px}.gli{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--acc2)}
@@ -1119,8 +1121,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-apu]");if(
 document.addEventListener("change",e=>{if(e.target.id==="apuT"){APUS.t=e.target.value;render()}});
 function essaisNow(){const f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).formatToParts(new Date()),hh=+f.find(x=>x.type==="hour").value,mm=+f.find(x=>x.type==="minute").value,t=hh*60+mm;
   const ok=t>=360&&t<1320,left=ok?1320-t:(t>=1320?1800-t:360-t),d=`${Math.floor(left/60)} h ${String(left%60).padStart(2,"0")}`;
-  let q="";if(WX.metar){const w=/(\d{3})(\d{2,3})(G\d+)?KT/.exec(WX.metar);if(w){const dir=+w[1],kt=+w[2],c=kt*Math.cos((dir-310)*Math.PI/180);q=kt<=3?`vent calme : QFU décidé par la tour`:`QFU probable d'après le vent (${w[1]}° ${kt} kt) : <b>${c>=0?"31":"13"}</b> · à confirmer avec la tour`}}
-  return `<div class="enow ${ok?"ok":"no"}"><b>${ok?"Essais possibles maintenant":"Essais interdits maintenant"}</b><span>${ok?`avec l'accord du PCE · encore ${d} (jusqu'à 22 h)`:`jusqu'à 6 h (dans ${d}) · sauf départ du poste avant 7 h`}</span>${q?`<small>${q}</small>`:""}</div>`}
+  const Q=qfuProb(),L=essaisLive(),q=Q?Q.calm?`vent calme : QFU décidé par la tour`:`QFU probable d'après le vent (${Q.dir}° ${Q.kt} kt) : <b>${Q.q}</b> · à confirmer avec la tour`:"";
+  const where=L?`<div class="ewhere"><div><small>Au ralenti plus de 5 min</small><b>${esc(L.ralenti)}</b><span>poste attribué par le CdQ</span></div><div><small>En puissance${Q&&!Q.calm?` · QFU ${Q.q} probable`:""}</small><b>${esc(Q&&!Q.calm?(Q.q==="31"?L.q31:L.q13):"QFU 31 : "+L.q31)}</b><span>${Q&&!Q.calm?`si QFU ${Q.q==="31"?"13":"31"} : ${esc(Q.q==="31"?L.q13:L.q31)}`:`QFU 13 : ${esc(L.q13)}`} · tour + FLYCO</span></div></div>`:"";
+  return `<div class="enow ${ok?"ok":"no"}"><b>${ok?"Essais possibles maintenant":"Essais interdits maintenant"}</b><span>${ok?`avec l'accord du PCE · encore ${d} (jusqu'à 22 h)`:`jusqu'à 6 h (dans ${d}) · sauf départ du poste avant 7 h`}</span>${q?`<small>${q}</small>`:""}${where}</div>`}
+/* lieux d'essai (champ live de la fiche chiffrée) et QFU probable d'après le vent du METAR (piste 13/31, axe 310°) */
+function essaisLive(){const p=(PROC.items||[]).find(x=>x.live&&x.live.ralenti);return p?p.live:null}
+function qfuProb(){if(!WX.metar)return null;const w=/(\d{3}|VRB)(\d{2,3})(G\d+)?KT/.exec(WX.metar);if(!w)return null;const kt=+w[2];if(w[1]==="VRB"||kt<=3)return {calm:true,kt};
+  const dir=+w[1],c=kt*Math.cos((dir-310)*Math.PI/180);return {q:c>=0?"31":"13",dir:w[1],kt}}
 function glanceHTML(p){if(!(p.glance||[]).length)return "";const b=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
   return `<div class="glance"><div class="glt">En un coup d'œil</div>${/essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}<div class="glg">${p.glance.map(([i,l,v])=>`<div class="gli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small><div>${b(v)}</div></div></div>`).join("")}</div></div>`}
 function procView(q){
@@ -2340,7 +2347,8 @@ function liveTiles(){const o={};
   if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(r.when):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
   try{const r=releveData(),n=r.canc.length+r.div.length+r.traffic.length;o.releve=`${esc(r.S.label.replace("Point de situation · ",""))}${n?` · <b style="color:#c62828">${n} annulé${n>1?"s":""}/dérouté${n>1?"s":""}</b>`:""}${r.notes.length?` · ${r.notes.length} note${r.notes.length>1?"s":""}`:""}`}catch(e){}
   {const lh=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);
-    o.essais=lh>=22||lh<6?`<b style="color:#c62828">Interdits maintenant</b> (22 h–6 h locale, sauf départ avant 7 h)`:`<b style="color:#2e7d32">Possibles maintenant</b> (accord du PCE) · interdits 22 h–6 h`}
+    const L=essaisLive(),Q=qfuProb(),pw=L?(Q&&!Q.calm?`puissance ${(Q.q==="31"?L.q31:L.q13).replace(/^taxiway /,"").replace(/ ou piste.*/,"")} (QFU ${Q.q})`:"puissance : selon QFU"):"";
+    o.essais=lh>=22||lh<6?`<b style="color:#c62828">Interdits maintenant</b> (jusqu'à 6 h, sauf départ du poste avant 7 h)`:`<b style="color:#2e7d32">Possibles</b>${L?` · ralenti ${esc(L.ralenti.replace("postes ",""))} · ${esc(pw)}`:" (accord du PCE) · interdits 22 h–6 h"}`}
   const c=airacCycles(2);if(c.length>1){const n=Math.ceil((c[1].date-Date.now())/864e5);o.lfml=`AIRAC ${c[0].id} · ${c[1].id} dans ${n} j`}
   if(NT.list){const now=Date.now(),n=NT.list.filter(x=>!x.end||/PERM/i.test(x.end)||new Date(x.end).getTime()>now).length;o.notam=`${n} NOTAM en vigueur ou à venir`}
   const off=parisOffset(new Date());o.calc=`Calculatrice · Marseille = Z + ${off/60} h`;

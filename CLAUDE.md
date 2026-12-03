@@ -199,6 +199,10 @@ L'utilisateur échange en français.
   meilleur passage a un score ≥ 12 : fiche, bandeau en direct (`liveBanner`), passage complet (14 lignes max) et « Points clés » (glance,
   ceux qui contiennent les mots cherchés surlignés et en premier). Question large (un seul mot présent dans le titre, ex. « lvp ») :
   points clés d'abord (10), passage replié. Les autres passages restent dessous (« Autres passages des fiches »).
+- **Essais moteurs dynamiques** (3 déc. 2026, demandé) : champ `live` de la fiche chiffrée {ralenti, q31, q13} (`essaisLive`) +
+  QFU probable d'après le vent du METAR (`qfuProb`, axe 310°, calme ≤ 3 kt = selon la tour). Tuile : « Possibles · ralenti 50 à 53 ·
+  puissance C1 (QFU 31) » ; bandeau de la fiche : deux cases « Au ralenti » / « En puissance » (l'autre QFU en petit).
+  Sans code MUA : seulement possibles / interdits. Fiche Plans : résumé « En un coup d'œil » ajouté (toutes les fiches en ont un).
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
