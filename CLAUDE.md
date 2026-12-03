@@ -650,4 +650,9 @@ L'utilisateur échange en français.
   + résumé « En un coup d'œil »), fiche source en petit (« voir la fiche », discret). Plus de gros bouton ni de section entière.
   Autres passages / autres résultats repliés (`details.more`) sous la carte quand elle répond à une question (`looksLikeQuestion`).
   Saisie : un rendu par pause de frappe (140 ms). Testé avec des fiches fictives ; vraies fiches à vérifier par Raph.
+- **Heures des risques lisibles (3/12/2026, retour de Raph : « 09Z » ressemblait à un numéro de poste ; titre « 12 prochaines /
+  heures » coupé)** : `zfmt` (affichage seulement, `riskCalc` partagé avec le relais inchangé) : « 09Z » → « 09:00 Z », plages
+  « 07:00–10:00 Z », heure locale ajoutée au « moment le plus à risque » ; espaces insécables chiffre / unité. Cartes LVP et
+  Dégivrage : titre sur une ligne, période en dessous (« sur les 12 prochaines heures », « demain matin · 02:00–09:00 Z »).
+  Partout : bandeaux en direct, tuiles, charge (« pic à 16:00 Z »). Relais : même écriture dans les notifications de risque.
 

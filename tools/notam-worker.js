@@ -476,7 +476,8 @@ function riskEvents(R, sent, now) {
     if (r.pct < 90 || sent[key + '|on'] || now - (sent[key + '|off'] || 0) < 2 * 3600e3) continue;
     sent[key + '|on'] = 1;
     if (k === 'lvp' && sent['w|lvp|on']) continue; // déjà signalé par l'alerte « conditions LVP » (pas de doublon)
-    ev.push({ k: key + '|' + now, type: 'meteo', txt: `LFML : ${lab} ${r.pct} %${r.reasons && r.reasons[0] ? ' (' + r.reasons[0][1] + ')' : ''}` });
+    const zf = t => String(t).replace(/\b(\d{2})Z\s?[–-]\s?(\d{2})Z\b/g, '$1:00–$2:00 Z').replace(/\b(\d{2})Z\b/g, '$1:00 Z'); // « 09Z » → « 09:00 Z »
+    ev.push({ k: key + '|' + now, type: 'meteo', txt: `LFML : ${lab} ${r.pct} %${r.reasons && r.reasons[0] ? ' (' + zf(r.reasons[0][1]) + ')' : ''}` });
   }
   return ev;
 }

@@ -194,7 +194,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 .enow.ok{background:color-mix(in srgb,#2e7d32 13%,var(--card));border-color:#2e7d32}.enow.no{background:color-mix(in srgb,#c62828 12%,var(--card));border-color:#c62828}
 .enow b{font-size:16px}.enow.ok b{color:#2e7d32}.enow.no b{color:#c62828}.enow span{font-size:14px}.enow small{font-size:13px;margin-top:3px}
 .lvpcard{border-left:5px solid var(--lc)}
-.lvph{display:flex;align-items:baseline;justify-content:space-between;font-weight:800;font-size:16px}.lvph>b{font-size:26px;white-space:nowrap;color:var(--lc)}
+.lvph{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:16px}.lvph>span{display:flex;flex-direction:column;min-width:0}.lvph small{font-size:12.5px;font-weight:600;color:var(--mute);margin-top:1px}.lvph>b{font-size:26px;white-space:nowrap;color:var(--lc)}
 .lvpbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px}.lvpbar i{display:block;height:100%;background:var(--lc);border-radius:99px;transition:width .6s}
 .lvpl{font-size:14px}.lvpr{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}
 .lvpchip{margin:-4px 0 10px;padding:7px 12px;border-radius:12px;background:color-mix(in srgb,var(--lc) 14%,var(--card));border-left:4px solid var(--lc);font-size:13.5px}
@@ -1146,8 +1146,8 @@ function lvpNow(){const r=lvpRisk();let ph="Conditions normales",cls="ok";
   if(WX.metar){const o=wxTok(WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/)[0].split(/\s+/));
     if(o.vis!=null&&o.vis<350){ph="Sous 350 m (METAR)";cls="no"}else if((o.vis!=null&&o.vis<800)||(o.ceil!=null&&o.ceil<300)){ph="Critères LVO atteints (METAR)";cls="no"}
     else if((o.vis!=null&&o.vis<=1500)||(o.ceil!=null&&o.ceil<=1000)){ph="Phase de préparation des LVO (METAR)";cls="mid"}}
-  return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""}</span><small>Le METAR donne la visibilité, pas le RVR : la tour décide.</small></div>`}
-function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""} · fenêtre ${r.win}</span>${r.reasons[0]?`<small>${esc(r.reasons[0][1])}</small>`:""}</div>`}
+  return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""}</span><small>Le METAR donne la visibilité, pas le RVR : la tour décide.</small></div>`}
+function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""} · fenêtre ${esc(zfmt(r.win))}</span>${r.reasons[0]?`<small>${esc(zfmt(r.reasons[0][1]))}</small>`:""}</div>`}
 
 /* « Quel poste AG ? » (demandé le 30 nov. 2026) : postes du guide AG (champ finder de la fiche chiffrée), 2 conseillé, 1 possible, -1 à éviter */
 const AGS={k:"avion",w:"lt",d:"qt",ev:0,nuit:0};
@@ -1400,14 +1400,20 @@ function lvpRisk(){const now=Date.now(),H12=now+12*3600e3,reasons=[];let pct=0,w
   if(pct<95&&direct>=1&&reasons.filter(r=>r[0]>=30).length>=2)pct=Math.min(95,pct+10);
   const lvl=pct>=70?"élevé":pct>=40?"probable":pct>=15?"possible":"faible";
   return {pct,lvl,when,reasons:reasons.sort((a,b)=>b[0]-a[0]),ok:!!(WX.metar||WX.taf||OM.h)}}
+/* heures des risques : « 09Z » prêtait à confusion avec un numéro de poste (retour de Raph, 3 déc. 2026) → « 09:00 Z » ;
+   heure locale ajoutée pour le moment le plus à risque. Le calcul (riskCalc, partagé avec le relais) n'est pas modifié. */
+function zfmt(t,local){const off=parisOffset(new Date())/60,loc=h=>String(((+h+off)%24+24)%24).padStart(2,"0")+":00";
+  return String(t||"").replace(/\b(\d{2})Z\s?[–-]\s?(\d{2})Z\b/g,(m,a,b)=>`${a}:00–${b}:00 Z${local?` (${loc(a)}–${loc(b)} locale)`:""}`)
+    .replace(/\b(\d{2})Z\b/g,(m,a)=>`${a}:00 Z${local?` (${loc(a)} locale)`:""}`)
+    .replace(/(\d) (\d{3})\b/g,"$1\u00a0$2").replace(/(\d) (?=(?:m|ft|kt|km|°C|%|min|h|Z)\b)/g,"$1\u00a0")}
 function lvpCard(full){omLoad();const r=lvpRisk();if(!r.ok)return "";
   const col=r.pct>=70?"#c62828":r.pct>=40?"#e07a00":r.pct>=15?"#e5a000":"#2e7d32";
-  if(!full)return `<div class="lvpchip" data-go="lvp" style="--lc:${col}">Risque LVP 12 h <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""}</div>`;
-  return `<div class="card lvpcard" style="--lc:${col}"><div class="lvph"><span>Risque LVP <span class="sub">· 12 prochaines heures</span></span><b>${r.pct} %</b></div>
+  if(!full)return `<div class="lvpchip" data-go="lvp" style="--lc:${col}">Risque LVP 12 h <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when)):""}</div>`;
+  return `<div class="card lvpcard" style="--lc:${col}"><div class="lvph"><span><span>Risque LVP</span><small>sur les 12 prochaines heures</small></span><b>${r.pct} %</b></div>
     <div class="lvpbar"><i style="width:${Math.max(3,r.pct)}%"></i></div>
-    <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(r.when)}</b>`:""}</div>
-    ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="sub">Aucun signe de brouillard ou de plafond bas dans le METAR, le TAF ni la prévision des modèles.</p>`}
-    <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli (METAR, TAF, prévision Open-Meteo) avec les seuils AMP : préparation ≤ 1 500 m / 1 000 ft, LVO &lt; 800 m / 300 ft. Le METAR donne la visibilité, pas le RVR. L'activation est décidée par la tour.</p>
+    <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(zfmt(r.when,true))}</b>`:""}</div>
+    ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(zfmt(t))}</li>`).join("")}</ul>`:`<p class="sub">Aucun signe de brouillard ou de plafond bas dans le METAR, le TAF ni la prévision des modèles.</p>`}
+    <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli (METAR, TAF, prévision Open-Meteo) avec les seuils AMP : préparation ≤&nbsp;1&nbsp;500&nbsp;m / 1&nbsp;000&nbsp;ft, LVO &lt;&nbsp;800&nbsp;m / 300&nbsp;ft. Le METAR donne la visibilité, pas le RVR. L'activation est décidée par la tour.</p>
     <button class="glink" data-openproc="LVP" style="margin-top:6px">Procédure LVP</button></div>`}
 
 /* ---------- Risque dégivrage / antigivrage (demandé le 30 nov. 2026) : indice en %, prochaines 12 h ----------
@@ -1453,11 +1459,11 @@ function givreRisk(){const now=Date.now(),W=morningWin(),A=W.A,B=W.B,reasons=[];
 function wxRaw(){return WX.metar||WX.taf?`<div class="card"><h2>METAR / TAF bruts <span class="sub" style="font-weight:400">· font foi</span></h2>${WX.metar?`<pre class="raw" style="white-space:pre-wrap;margin:0 0 6px">${esc(WX.metar)}</pre>`:""}${WX.taf?`<pre class="raw" style="white-space:pre-wrap;margin:0">${esc(WX.taf)}</pre>`:""}<button class="glink" data-go="wx" style="margin-top:8px">Météo décodée</button></div>`:""}
 function riskCol(p){return p>=70?"#c62828":p>=40?"#e07a00":p>=15?"#e5a000":"#2e7d32"}
 function givreCard(full){omLoad();const r=givreRisk();if(!r.ok)return "";const col=riskCol(r.pct);
-  if(!full)return `<div class="lvpchip" data-go="givre" style="--lc:${col}">Dégivrage ${r.label} <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(r.when):""}</div>`;
-  return `<div class="card lvpcard" style="--lc:${col}"><div class="lvph"><span>Risque dégivrage <span class="sub">· ${r.label} (${r.win})</span></span><b>${r.pct} %</b></div>
+  if(!full)return `<div class="lvpchip" data-go="givre" style="--lc:${col}">Dégivrage ${r.label} <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when)):""}</div>`;
+  return `<div class="card lvpcard" style="--lc:${col}"><div class="lvph"><span><span>Risque dégivrage</span><small>${esc(r.label)} · ${esc(zfmt(r.win))}</small></span><b>${r.pct} %</b></div>
     <div class="lvpbar"><i style="width:${Math.max(3,r.pct)}%"></i></div>
-    <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(r.when)}</b>`:""}</div>
-    ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="sub">Ni gel, ni givre, ni précipitation froide dans le METAR, le TAF ou la prévision des modèles.</p>`}
+    <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(zfmt(r.when,true))}</b>`:""}</div>
+    ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(zfmt(t))}</li>`).join("")}</ul>`:`<p class="sub">Ni gel, ni givre, ni précipitation froide dans le METAR, le TAF ou la prévision des modèles.</p>`}
     ${r.pct>=40?`<p class="sub" style="margin:6px 0 0">Early de-icing, zones de dégivrage : voir la fiche.</p>`:""}
     <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli, pas une décision : le commandant de bord et l'assistant décident du dégivrage.</p>
     <button class="glink" data-openproc="Dégivrage" style="margin-top:6px">Dégivrage hiver</button></div>`}
@@ -1483,11 +1489,11 @@ function chargeData(fromMs,toMs){const D=VL.data;if(!D||!volsFresh())return null
   return B}
 function chargeHtml(fromMs,toMs){const B=chargeData(fromMs,toMs);if(!B)return "";const mx=Math.max(4,...B.map(b=>b.a+b.d)),tot=B.reduce((s,b)=>s+b.a+b.d,0);
   const avg=tot/B.length,col=n=>n>=Math.max(10,avg*1.5)?"#c62828":n>=Math.max(6,avg*1.15)?"#e07a00":"var(--acc)";
-  const pic=B.reduce((m,b)=>b.a+b.d>m.a+m.d?b:m,B[0]),hz=t=>new Date(t).toISOString().slice(11,13);let lv="";try{const r=lvpRisk();if(r.pct>=40)lv=` · risque LVP ${r.pct} %${r.when?" ("+r.when+")":""}`}catch(e){}
+  const pic=B.reduce((m,b)=>b.a+b.d>m.a+m.d?b:m,B[0]),hz=t=>new Date(t).toISOString().slice(11,13);let lv="";try{const r=lvpRisk();if(r.pct>=40)lv=` · risque LVP ${r.pct} %${r.when?" ("+zfmt(r.when)+")":""}`}catch(e){}
   return `<div class="chg" role="img" aria-label="Mouvements par heure : ${B.map(b=>hz(b.t)+"Z "+(b.a+b.d)).join(", ")}"><div class="chg-b">${B.map(b=>{const n=b.a+b.d,c=col(n);
     return `<div class="chg-c" title="${hz(b.t)}Z : ${b.a} arrivée(s), ${b.d} départ(s)"><em style="color:${n?c:"var(--mute)"}">${n||""}</em><i style="height:${Math.round(b.a/mx*48)}px;background:${c};opacity:.55"></i><i style="height:${Math.round(b.d/mx*48)}px;background:${c}"></i></div>`}).join("")}</div>
     <div class="chg-x">${B.map(b=>`<span class="${b.nt?"nt":""}">${b.nt?"▲":""}${hz(b.t)}</span>`).join("")}</div>
-    <div class="chg-l"><span>Heures Z · <b style="background:var(--acc);opacity:.55"></b>arrivées <b style="background:var(--acc)"></b>départs</span><span>pic ${hz(pic.t)}Z (${pic.a+pic.d})</span>${B.some(b=>b.nt)?`<span style="color:#c62828">▲ NOTAM qui commence</span>`:""}${lv?`<span>${esc(lv.slice(3))}</span>`:""}</div></div>`}
+    <div class="chg-l"><span>Heures Z · <b style="background:var(--acc);opacity:.55"></b>arrivées <b style="background:var(--acc)"></b>départs</span><span>pic à ${hz(pic.t)}:00 Z (${pic.a+pic.d} mouvements)</span>${B.some(b=>b.nt)?`<span style="color:#c62828">▲ NOTAM qui commence</span>`:""}${lv?`<span>${esc(lv.slice(3))}</span>`:""}</div></div>`}
 function releveData(){const S=shiftInfo(),now=Date.now(),D=VL.data,o={S,canc:[],div:[],late:[],mv:[],first:[],ga:0};
   if(D&&volsFresh()){const tm=new Date(Date.parse(D.today+"T12:00:00Z")+864e5).toISOString().slice(0,10),A=volsOf(D.today),B=volsOf(tm),all=[...A.dep.map(v=>[v,0]),...A.arr.map(v=>[v,1]),...B.dep.map(v=>[v,0]),...B.arr.map(v=>[v,1])];
     o.canc=all.filter(([v])=>v.cls==="annulee"&&v.t.slice(0,10)===D.today);
@@ -2453,7 +2459,7 @@ function liveTiles(){const o={};
   if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const soon=[...dep,...arr].filter(v=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=now+2*3600e3).length;
     const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
   if(WX.metar){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));o.wx=esc([w.wind&&"Vent "+w.wind.replace(/ \(de .*\)/,""),w.qnh&&"QNH "+w.qnh.replace(" hPa","")].filter(Boolean).join(" · "))}
-  if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(r.when):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
+  if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(zfmt(r.when)):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
   try{const r=releveData(),n=r.canc.length+r.div.length+r.traffic.length;o.releve=`${esc(r.S.label.replace("Point de situation · ",""))}${n?` · <b style="color:#c62828">${n} annulé${n>1?"s":""}/dérouté${n>1?"s":""}</b>`:""}${r.notes.length?` · ${r.notes.length} note${r.notes.length>1?"s":""}`:""}`}catch(e){}
   {const lh=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);
     const L=essaisLive(),Q=qfuProb(),pw=L?(Q&&!Q.calm?`puissance ${(Q.q==="31"?L.q31:L.q13).replace(/^taxiway /,"").replace(/ ou piste.*/,"")} (QFU ${Q.q})`:"puissance : selon QFU"):"";
