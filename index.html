@@ -230,6 +230,8 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .pacc button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 1px var(--line) inset}
 .pacc button.on{border-color:var(--ink)}
 .pbn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ppins{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ppins label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:7px 8px;font-size:13.5px}
+.ppins label.on{border-color:var(--acc);background:var(--acc2)}.ppins input:disabled+*{opacity:.5}
 .pbn label{font-size:12px;color:var(--mute)}.pbn select{width:100%;margin-top:3px}
 .pth{border:1.5px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
 .pth>.ph{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--acc2);font-weight:800;color:var(--acc);font-size:14px}
@@ -1218,7 +1220,10 @@ function persoRender(){const hid=myHidden(),bn=myBnav().slice(1,4).map(x=>x[0]),
   <h2>Barre du bas</h2><p class="sub">Accueil et Rubriques restent aux deux bouts ; choisis les 3 du milieu.</p>
   <div class="pbn">${[0,1,2].map(i=>`<label>Bouton ${i+2}<select data-bn="${i}">${all.map(([k,l])=>`<option value="${k}"${bn[i]===k?" selected":""}>${esc(BSHORT[k]||l)}</option>`).join("")}</select></label>`).join("")}</div>
   <h2>Accueil</h2>
-  <div class="prow" style="border:1.5px solid var(--line);border-radius:12px"><label><input type="checkbox" id="pWx"${L.wx===false?"":" checked"}>Carte météo en haut de l'accueil</label></div>
+  <div class="seg" id="pMode" style="display:grid;width:100%;margin-bottom:6px"><button data-pmode="0" class="${L.compact?"":"on"}">Complet</button><button data-pmode="1" class="${L.compact?"on":""}">Compact (en service)</button></div>
+  <p class="sub" style="margin-top:0">Compact : le point de situation, les alertes et seulement tes rubriques favorites ; le reste reste dans « Rubriques » en bas.</p>
+  ${L.compact?`<p class="sub" style="margin:6px 0 4px"><b>Mes rubriques sur l'accueil</b> (${pinList().length} / 6)</p><div class="ppins">${all.filter(([k])=>k!=="all").map(([k,l])=>{const on=pinList().includes(k);return `<label class="${on?"on":""}"><input type="checkbox" data-pin="${k}"${on?" checked":""}${!on&&pinList().length>=6?" disabled":""}>${esc(BSHORT[k]||l)}</label>`}).join("")}</div>`:""}
+  <div class="prow" style="border:1.5px solid var(--line);border-radius:12px;margin-top:8px"><label><input type="checkbox" id="pWx"${L.wx===false?"":" checked"}>Carte météo en haut de l'accueil</label></div>
   <button class="btn p" id="pEdit" style="width:100%;margin-top:12px">Ranger les tuiles de l'accueil</button>
   <p class="sub">Comme les icônes du téléphone : glisser pour ranger, − pour masquer. Aussi par un appui long sur une tuile.</p>
   <button class="btn" id="pReset" style="width:100%;margin-top:6px">Rétablir l'agencement d'origine</button>`;
@@ -1235,11 +1240,13 @@ document.getElementById("perso").addEventListener("click",e=>{const P=$("#perso"
     const nr=ri+d;if(nr>=0&&nr<it.length){[it[ri],it[nr]]=[it[nr],it[ri]]}
     else{const nt=ti+d;if(nt<0||nt>=th.length)return;const [r]=it.splice(ri,1);d<0?th[nt][1].push(r):th[nt][1].unshift(r)}
     persoSave(th);persoApply();return}
+  const pm=t.closest("[data-pmode]");if(pm){const L=layGet();L.compact=pm.dataset.pmode==="1";laySet(L);persoApply();return}
   if(t.id==="pEdit"){P.classList.add("hide");document.body.classList.remove("noscroll");tab="home";$("#q").value="";location.hash="home";scrollTo(0,0);editSet(true);return}
   if(t.id==="pReset"){try{localStorage.removeItem(LAY_KEY);localStorage.removeItem("coa-bnav")}catch(_){}persoApply();return}});
 document.getElementById("perso").addEventListener("change",e=>{const t=e.target,L=layGet();
   if(t.dataset.show){const h=new Set(L.hide||[]);t.checked?h.delete(t.dataset.show):h.add(t.dataset.show);L.hide=[...h];laySet(L);persoApply();return}
   if(t.id==="pWx"){L.wx=t.checked;laySet(L);if(tab==="home")render();return}
+  if(t.dataset.pin){const p=pinList().filter(k=>k!==t.dataset.pin);if(t.checked&&p.length<6)p.push(t.dataset.pin);L.pins=p;laySet(L);persoApply();return}
   if(t.dataset.bn){const b=myBnav().slice(1,4).map(x=>x[0]);const i=+t.dataset.bn,v=t.value,o=b.indexOf(v);if(o>=0&&o!==i)b[o]=b[i];b[i]=v;store("coa-bnav",JSON.stringify(b));persoApply()}});
 
 /* ---------- Tirer vers le bas pour actualiser (demandé le 27 nov. 2026) ----------
@@ -1528,6 +1535,10 @@ const HELP={
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
 const BSHORT={agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+/* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
+const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
+function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
+let HOME_ALL=false;
 function layGet(){try{return JSON.parse(store(LAY_KEY)||"null")||{}}catch(e){return {}}}
 function laySet(o){store(LAY_KEY,JSON.stringify(o))}
 const RUB=Object.fromEntries(THEMES.flatMap(([t,it])=>it.map(r=>[r[0],{r,t}])));
@@ -1628,6 +1639,13 @@ function homeView(){
     return `<h2>${t}${t==="En direct"?'<i class="live" title="Mis à jour en continu"></i>':""}${mv}</h2><div class="tiles" data-th="${esc(t)}">${items.map(tile).join("")}${EDIT&&!items.length?'<div class="tempty">Glisse une rubrique ici</div>':""}</div>`}).join("");
   const masked=EDIT&&hid.size?`<h2>Rubriques masquées</h2><div class="tiles hidden-tiles">${[...hid].filter(k=>RUB[k]).map(k=>{const [kk,l,d]=RUB[k].r;return `<button class="tile off" data-k="${kk}">${ico(kk)}<b>${l}</b><small>${d}</small><i class="tadd" data-unhide="${kk}" role="button" aria-label="Remettre ${esc(l)}">+</i></button>`}).join("")}</div>`:"";
   const bar=EDIT?`<div class="editbar"><span>Glisse les tuiles pour les ranger · <b>−</b> pour masquer</span><button class="btn p" id="editDone">Terminé</button></div>`:"";
+  if(!EDIT&&layGet().compact){const pins=pinList().map(k=>RUB[k].r);
+    {const tl=pins.filter(([k])=>isTall(k));if((pins.length+tl.length)%2&&tl.length)noTall.add(tl[tl.length-1][0]);
+     const n=pins.length+pins.filter(([k])=>isTall(k)).length,last=[...pins].reverse().find(([k])=>!isTall(k));if(n%2&&last)wide.add(last[0])}
+    return `<div class="home compact">${releveCard(false)}${(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')}${shiftInfo().auto?"":homeAlerts()}${favsView()}
+      <h2>Mes rubriques</h2><div class="tiles">${pins.map(tile).join("")}</div>
+      <button class="btn" id="homeAll" style="width:100%;margin-top:12px">${HOME_ALL?"Masquer les autres rubriques":"Toutes les rubriques"}</button>${HOME_ALL?themes:""}
+      <button class="btn perso-open" data-perso style="margin-top:14px">Accueil compact · changer</button></div>`}
   return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"'):homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}${givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
     (EDIT?"":`<button class="btn perso-open" id="editStart">Ranger l'accueil</button><p class="sub" style="text-align:center;margin-top:0">ou appui long sur une tuile</p>`)+"</div>";
 }
@@ -2966,6 +2984,7 @@ function render(){
     const hd=document.querySelector("header"),y=h.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-8;
     scrollTo({top:Math.max(0,y),behavior:"instant"});t.classList.remove("back");void t.offsetWidth;t.classList.add("back")}))}
   PREV_TAB=tab;
+  {const ha=$("#homeAll");if(ha)ha.onclick=()=>{HOME_ALL=!HOME_ALL;render()}}
   document.querySelectorAll("[data-vfocus]").forEach(b=>b.onclick=()=>{VL.focus=b.dataset.vfocus||null;if(VL.focus)VL.day=0;if(tab!=="vols"){tab="vols";location.hash="vols"}render();scrollTo(0,0)});
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{if(EDIT||e.target.closest("a,button:not(.tile)"))return;const ig=e.target.closest("[data-go]");if(ig&&ig!==b&&b.contains(ig))return;const g=b.dataset.go.split(":");tab=g[0];if(g[1]){VL.focus=g[1];VL.day=0}location.hash=tab;render();scrollTo(0,0)});
   const wr=$("#wxRefresh");if(wr)wr.onclick=()=>{wr.textContent="…";wxLoad(true)};

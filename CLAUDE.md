@@ -628,4 +628,8 @@ L'utilisateur échange en français.
   (≥ 1,15× et ≥ 6 ; ≥ 1,5× et ≥ 10), ▲ = NOTAM important qui commence, risque LVP ≥ 40 % rappelé. Dans le Point de situation
   (jusqu'à la fin de vacation) et en tête de Vols (aujourd'hui, 8 h, sans recherche ni liste ciblée). Flightradar24 : NON
   (l'appli sert aussi aux collègues ; l'abonnement perso de Raph n'inclut pas l'API).
+- **Accueil compact (3/12/2026, idée 5 retenue)** : Personnaliser → Accueil → Complet / Compact (`layGet().compact`). Compact :
+  Point de situation (toujours), voyant de panne, alertes, favoris MUA, « Mes rubriques » (`layGet().pins`, 6 au plus, défaut
+  vols, wx, notam, lvp, mua, essais ; cases à cocher dans Personnaliser), bouton « Toutes les rubriques » (HOME_ALL, le temps de
+  la session). Par téléphone, réversible ; tuiles impaires / hautes équilibrées comme les thèmes.
 
