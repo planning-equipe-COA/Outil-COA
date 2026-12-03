@@ -41,7 +41,7 @@ def main(src):
         if os.path.exists(mp): meta = json.load(open(mp, encoding='utf-8'))
         pid = hashlib.sha256(f.encode()).hexdigest()[:10]
         it = {'id': pid, 'cat': cat.strip(), 'title': title.strip(), 'date': meta.get('date', ''), 'ref': meta.get('ref', ''),
-              'resume': meta.get('resume', ''), 'etapes': meta.get('etapes', []), 'glance': meta.get('glance', []), 'finder': meta.get('finder', []), 'cargo': meta.get('cargo', []), 'live': meta.get('live', {}), 'types': meta.get('types', []), 'text': '', 'pages': []}
+              'resume': meta.get('resume', ''), 'etapes': meta.get('etapes', []), 'glance': meta.get('glance', []), 'finder': meta.get('finder', []), 'cargo': meta.get('cargo', []), 'live': meta.get('live', {}), 'types': meta.get('types', []), 'dims': meta.get('dims', {}), 'text': '', 'pages': []}
         if ext in ('.md', '.txt'):
             it['text'] = open(path, encoding='utf-8').read()
             for n, (img, label) in enumerate(meta.get('images', [])):  # pages en images jointes au texte (plans)
