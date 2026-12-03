@@ -189,6 +189,12 @@ L'utilisateur échange en français.
   vert/rouge `essaisNow` (temps restant, QFU probable d'après le vent du METAR, à confirmer avec la tour). Avec un résumé, « À retenir » est replié.
   Résumés aussi pour LVP (`lvpNow` : phase d'après le METAR + risque), Dégivrage (`givreNow`), APU (`apuCalc` : Départ/Arrivée,
   équipé ou non, masse, heure SOBT/arrivée → heure limite ; règles de l'arrêté public du 28/07/2023), Aviation générale (sans bandeau).
+- **Recherche intelligente dans les fiches** (3 déc. 2026, demandée ; alternative sans IA à un agent) : `ficheSearch` / `ficheResults`,
+  index par section (`ficheIndex` : « En un coup d'œil » + À retenir = sec 0, postes AG = sec "ag", intro = "i", puis chaque titre
+  `##` numéroté comme les `h3[data-sec]` de `mdLite`). Mots vides retirés (`STOP`), synonymes (`SYN`, aussi pour un mot mal tapé),
+  pluriels / début de mot, une faute tolérée (`lev1`, ≥ 5 lettres). Résultats dans « Tout » (partie « Procédures et fiches ») et dans
+  la recherche de l'onglet Procédures ; toucher = fiche ouverte à la section (`data-psec`, surbrillance `.secflash`). Raccourcis
+  « Aller à : » (`INTENTS` → `intentChips`). Fiches chiffrées : rien sans le code du MUA.
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
   bouton « Copier pour la relève » retiré ; « À transmettre » → « Mes notes » ; « Ouvrir » en `data-gotab`) (30 nov. 2026, sans notification) : `releveCard` / `releveData` / `releveText`, rubrique `releve` (thème En
   direct) et carte en tête de l'accueil de 1 h 30 avant à 45 min après 6 h, 14 h, 22 h locale (`shiftInfo`, alors `homeAlerts` est
