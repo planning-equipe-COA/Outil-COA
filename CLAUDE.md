@@ -206,7 +206,9 @@ L'utilisateur échange en français.
 - **Tuiles allongées** (3 déc. 2026, demandé : « quitte à allonger la tuile », équilibré) : `.tile.tall` = 2 rangées (`grid-auto-flow:
   dense`), contenu `extra._t_<rubrique>` calculé dans `liveTiles`. Essais moteurs (état, ralenti, QFU 31 et QFU 13, le QFU probable en
   vert ✓, l'autre estompé), Vols du jour (4 prochains mouvements en Z + résumé), Météo (vent, visibilité, QNH, T/Td, LVP, givre)
-  seulement si la carte météo de l'accueil est masquée. Normales en mode édition ou sans données.
+  seulement si la carte météo de l'accueil est masquée. Dégivrage (risque du matin + zones par assistant +
+  early de-icing, champ `live` {zones, early} de la fiche Dégivrage chiffrée). Normales en mode édition ou sans données. Équilibre : si un thème a un nombre impair de cases
+  (tuile haute = 2), sa dernière tuile haute redevient normale (`noTall`).
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
