@@ -2463,12 +2463,18 @@ setInterval(liveTick,20e3);document.addEventListener("visibilitychange",liveTick
    vers MRS (heure estimée), ou en vol qui s'éloigne de MRS (demi-tour / déroutement ?). Indication, pas une info officielle. */
 const POS={};
 function posKey(v){return v.reg||""}
-async function posLoad(v,force){const k=posKey(v);if(!k||!NOTAM_URL)return;const o=POS[k];if(o&&(o.loading||(!force&&Date.now()-o.at<120e3)))return;
-  POS[k]={...(o||{}),loading:true,at:o?o.at:0};
-  try{const r=await fetch(`${NOTAM_URL}?pos=${encodeURIComponent(k)}`,{cache:"no-store"}),j=await r.json();POS[k]={d:j.error||typeof j.found!=="boolean"?null:j,err:j.error||(typeof j.found!=="boolean"?"relais pas à jour":""),at:Date.now()}}catch(e){POS[k]={d:null,err:String(e.message||e),at:Date.now()}}
+/* demandes regroupées (4 déc. 2026, session Mac) : un seul appel au relais pour toutes les immatriculations à l'écran, toutes les
+   3 min au plus ; le relais cherche dans une lecture large d'adsb.lol (quota limité et partagé : pas un appel par avion). */
+const POSQ=new Set();let posT=0;
+function posLoad(v,force){const k=posKey(v);if(!k||!NOTAM_URL)return;const o=POS[k];if(o&&(o.loading||(!force&&Date.now()-o.at<180e3)))return;
+  POS[k]={...(o||{}),loading:true,at:o?o.at:0};POSQ.add(k);clearTimeout(posT);posT=setTimeout(posFlush,80)}
+async function posFlush(){const ks=[...POSQ].slice(0,30);POSQ.clear();if(!ks.length)return;
+  try{const r=await fetch(`${NOTAM_URL}?pos=${encodeURIComponent(ks.map(k=>fmtReg(k)).join(","))}`,{cache:"no-store"}),j=await r.json(),L=j&&j.list;
+    ks.forEach(k=>{const d=L&&L[k.replace(/-/g,"")];POS[k]={d:d&&typeof d.found==="boolean"?d:null,err:j.error||(!L?"relais pas à jour":""),at:Date.now()}})}
+  catch(e){ks.forEach(k=>{POS[k]={d:null,err:String(e.message||e),at:Date.now()}})}
   if(tab==="vols"||tab==="home")render()}
 function nearAp(lat,lon){if(!Array.isArray(AP))return null;let b=null,bd=1e9;for(const a of AP){if(a[7]==null||a[5]==="S"||!a[0])continue;const d=(a[7]-lat)**2+((a[8]-lon)*Math.cos(lat*Math.PI/180))**2;if(d<bd){bd=d;b=a}}return b&&bd<0.6**2?b:null}
-function posVerdict(v){const o=POS[posKey(v)];if(!o||!o.d)return null;const p=o.d;if(!p.found)return {cls:"mid",short:"pas de signal",txt:"Pas de signal ADS-B de "+v.reg+" (au sol transpondeur coupé, ou hors couverture)."};
+function posVerdict(v){const o=POS[posKey(v)];if(!o||!o.d)return null;const p=o.d;if(!p.found&&p.far)return {cls:"mid",short:"loin de MRS",txt:`${v.reg} n'est pas dans un rayon de 250 NM autour de MRS (encore à sa provenance, ou loin).`};if(!p.found)return {cls:"mid",short:"pas de signal",txt:"Pas de signal ADS-B de "+v.reg+" (au sol transpondeur coupé, ou hors couverture)."};
   const ap=nearAp(p.lat,p.lon),where=ap?`près de ${ap[3]||ap[2]} (${ap[0]})`:`à ${p.km} km de MRS`,due=volMs(v.t)+(volDelay(v)||0)*60e3,soon=due-Date.now()<75*60e3;
   if(p.km<15)return {cls:"ok",short:p.sol?"au sol à MRS":"en finale",txt:`${v.reg} ${p.sol?"au sol à Marseille":"en approche finale de Marseille"}.`};
   if(p.sol)return {cls:soon?"no":"mid",short:`au sol ${ap?ap[0]:p.km+" km"}`,txt:`${v.reg} est au sol ${where}${soon?" : il ne peut pas arriver à l'heure affichée (retard, changement d'avion ou demi-tour ?)":""}.`,stop:soon};

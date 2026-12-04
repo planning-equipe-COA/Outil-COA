@@ -686,4 +686,12 @@ L'utilisateur échange en français.
   « 07:00–10:00 Z », heure locale ajoutée au « moment le plus à risque » ; espaces insécables chiffre / unité. Cartes LVP et
   Dégivrage : titre sur une ligne, période en dessous (« sur les 12 prochaines heures », « demain matin · 02:00–09:00 Z »).
   Partout : bandeaux en direct, tuiles, charge (« pic à 16:00 Z »). Relais : même écriture dans les notifications de risque.
+- **Où est l'avion ? : appels regroupés (4/12/2026, session Mac, relecture de la session iPhone)** : la 1re version faisait un
+  appel adsb.lol PAR immatriculation (arrivées −30 / +120 min, relues toutes les 2 min) : ~10 appels / min pour un quota de
+  500 / jour partagé entre sites Cloudflare (trafic compris) → épuisé en moins d'une heure. Désormais : `adsbWide` (UNE lecture
+  /v2/point LFML 250 NM, ~380 avions, cache 150 s) partagée par `?traffic` (filtrée à 40 NM, `trafficAdsbLol`) et `?pos` ;
+  `?pos=REG1,REG2…` (30 max, réponse `{list:{REGSANSTIRET:{…}}}`, ancien format à une immatriculation conservé) : trouvé dans la
+  lecture large, sinon /v2/reg (immatriculation avec tiret) 3 par appel et 30 par heure au plus, cache 10 min ; au-delà
+  `far:true` (« pas dans un rayon de 250 NM »). Appli : `posLoad` met en file, `posFlush` envoie un seul appel (`fmtReg`), relecture
+  3 min. Testé en local (tp8 : lecture large réelle de 379 avions).
 
