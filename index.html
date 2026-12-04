@@ -1314,8 +1314,20 @@ function bruitBanner(){const B=bruitNow();
     <div><small>Essais moteurs</small><b>${B.nuit?"interdits":"possibles"}</b><span>${B.nuit?"sauf départ prévu avant 7 h":"accord du PCE, interdits 22 h – 6 h"}</span></div>
     <div><small>Piste préférentielle (23 h – 6 h)</small><b>${B.pref?(B.calm===false?"non (vent > 5 kt)":"arrivées 13 · départs 31"):"pas maintenant"}</b><span>${B.pref?(B.vent?`vent ${B.vent.dir}° ${B.vent.kt} kt · `:"")+"si trafic faible et vent ≤ 5 kt":"de 23 h à 6 h, si trafic faible et vent ≤ 5 kt"}</span></div></div></div>`}
 const GROUPES_AC=[["1","Tous les autres (dont chapitre 2, et chapitre 3 à marge < 10)","no"],["2","Chapitres 3, 4, 5 : marge cumulée de 10 à moins de 13 EPNdB","no"],["3","Chapitres 3, 4, 5 : de 13 à moins de 17 EPNdB","mid"],["4","Chapitres 3, 4, 5 ou 14 : de 17 à moins de 20 EPNdB","ok"],["5","Chapitres 3, 4, 5 ou 14 : 20 EPNdB ou plus","ok"],["6","Avions légers (chapitres 6, 8, 10, 11), sans marge exigée","ok"]];
+const BCHK={m:"",t:"jet",h:""};
+function bruitCheck(){const m=parseFloat(String(BCHK.m).replace(",",".")),lim=BCHK.t==="jet"?10:8;let hh=null;if(/^\d{1,2}:\d{2}$/.test(BCHK.h)){const [a,b]=BCHK.h.split(":").map(Number);hh=a*60+b}
+  const nuit=hh==null?null:(hh>=1320||hh<360),b=(k,v,l)=>`<button class="apub${BCHK[k]===v?" on":""}" data-bchk="${k}:${v}">${l}</button>`;let r="";
+  if(!isNaN(m)){const ok=m>=lim,proj=BCHK.t==="jet"?(hh==null?13:(hh<120?17:13)):null;
+    r=`<div style="margin-top:6px;font-size:15px">${nuit===false?`<b style="color:#2e7d32">De jour : pas de restriction de marge.</b>`:ok?`<b style="color:#2e7d32">Autorisé la nuit</b> : marge ${String(m).replace(".",",")} ≥ ${lim} EPNdB.`:`<b style="color:#c62828">Interdit de 22 h à 6 h</b> : marge ${String(m).replace(".",",")} &lt; ${lim} EPNdB (atterrissage et départ du poste), sauf exemption.`}</div>
+    ${proj&&nuit!==false?`<div class="sub" style="margin-top:3px">Avec le projet de juillet 2026 (pas en vigueur) : ${m>=proj?"toujours autorisé":`il faudrait ${proj} EPNdB${hh==null?" (17 entre 0 h et 2 h)":""}`}.</div>`:""}`}
+  return `<div class="enow apu"><b>Vérifier un vol de nuit</b><div class="apur">${b("t","jet","Réacteurs")}${b("t","tp","Turbopropulseurs")}</div>
+    <label class="apul">Marge cumulée <input id="bchkM" inputmode="decimal" value="${esc(BCHK.m)}" placeholder="10,4" style="width:80px"> EPNdB</label>
+    <label class="apul">Heure locale (arrivée ou départ du poste) <input id="bchkH" type="time" value="${esc(BCHK.h)}"></label>${r}
+    <span class="sub" style="font-size:12.5px">La marge est celle de l'avion précis (AMS, manuel de la compagnie). Le groupe acoustique ne suffit pas : c'est la marge qui compte.</span></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bchk]");if(!b)return;const [k,v]=b.dataset.bchk.split(":");BCHK[k]=v;render()});
+document.addEventListener("change",e=>{if(e.target.id==="bchkM"){BCHK.m=e.target.value.trim();render()}if(e.target.id==="bchkH"){BCHK.h=e.target.value;render()}});
 function bruitView(q){const c={ok:"ok",mid:"mid",no:"no"};
-  return bruitBanner()+`
+  return bruitBanner()+bruitCheck()+`
   <h2>Restrictions de nuit (22 h – 6 h locales)</h2>
   <div class="rlvr no" style="cursor:default"><b>Turboréacteurs certifiés chapitre 3, marge cumulée &lt; 10 EPNdB</b><span>Ne peuvent ni atterrir, ni quitter le poste de stationnement pour décoller.</span></div>
   <div class="rlvr no" style="cursor:default"><b>Turbopropulseurs (chapitres 2, 3 ou 5), marge cumulée &lt; 8 EPNdB</b><span>Même interdiction de 22 h à 6 h.</span></div>

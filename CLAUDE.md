@@ -236,6 +236,9 @@ L'utilisateur échange en français.
   préférentielle 23 h – 6 h arr 13 / dép 31 si vent ≤ 5 kt, C1 en 13L, NADP 1 à 3 000 ft, ILS 31R pas à l'est du radial 177° MRM,
   inverseurs, APU, entraînement 7 h – 22 h), arrêté du 21 mars 2022 (groupes acoustiques 1 à 6 de la TNSA). Encadré « projet, pas en
   vigueur » : proposition préfectorale de juillet 2026 (13 EPNdB 22–0 h et 2–6 h, 17 EPNdB 0–2 h) : à mettre à jour si un arrêté paraît.
+  « Vérifier un vol de nuit » (`bruitCheck`, `BCHK`) : marge cumulée (lue dans AMS par le PCE / cellule programme) + réacteur ou
+  turbopropulseur + heure → autorisé / interdit, et comparaison au projet. Constaté : AMS affichait « groupe 3, marge 10,4 », or le
+  barème TNSA 2022 met 10,4 en groupe 2 → l'appli raisonne sur la marge, pas sur le groupe.
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
