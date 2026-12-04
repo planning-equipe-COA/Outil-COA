@@ -215,6 +215,8 @@ L'utilisateur échange en français.
   seulement si la carte météo de l'accueil est masquée. Dégivrage (risque du matin + zones par assistant +
   early de-icing, champ `live` {zones, early} de la fiche Dégivrage chiffrée). Normales en mode édition ou sans données. Équilibre : si un thème a un nombre impair de cases
   (tuile haute = 2), sa dernière tuile haute redevient normale (`noTall`).
+- **Codes transpondeur** (4 déc. 2026, demandé ; rubrique `squawk`, thème Codes et langage) : `SQK` (7700, 7600, 7500 en rouge ; 7400,
+  0000 ; 2000, 7000, 1000, 1200), `squawkView`, aussi dans « Tout » pour un code à 4 chiffres connu ou les mots squawk / transpondeur.
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;

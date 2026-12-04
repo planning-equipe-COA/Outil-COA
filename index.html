@@ -155,6 +155,7 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .rlvr{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;margin:5px 0;border-left:4px solid;cursor:pointer;font-size:14px;line-height:1.4}
 .rlvr.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,var(--card))}.rlvr.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 11%,var(--card))}.rlvr.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,var(--card))}
 .aginfo{background:var(--acc2);border-radius:10px;padding:8px 10px;font-size:13.5px;margin:4px 0 8px}.agcond{font-size:12.5px;font-weight:700;color:#b26a00}
+.sqk{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-weight:800;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 6px;margin-right:4px;letter-spacing:.05em}
 .agmua{font-size:12.5px;color:var(--mute);margin-top:2px}.agsrc{font-style:normal;font-size:10.5px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 4px;margin-left:2px;white-space:nowrap}
 .rlvn{margin-top:10px;padding:10px;border-radius:12px;background:var(--acc2)}.rlvi{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .rlvi span{font-weight:700;color:var(--acc);white-space:nowrap}.rlvi div{flex:1}.rlvi button{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px}
@@ -1551,7 +1552,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1564,7 +1565,7 @@ const THEMES=[["Référentiels",[["mua","MUA · fiches de postes","Postes, avion
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
   ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
-  ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","ASM / SSM","Décoder les messages de programme"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"]]],
+  ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","ASM / SSM","Décoder les messages de programme"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
 /* explicatif affiché en haut de chaque rubrique (masqué pendant une recherche) */
 const HELP={
@@ -1591,12 +1592,13 @@ const HELP={
  asm:"<b>Messages ASM / SSM.</b> Colle un télex de changement de programme (ASM, SSM) pour le lire en clair, ligne par ligne. En dessous : codes d'action (CON, EQT, TIM…), motifs (WEAT, TECH…), DEI et types de service. Tape un code (EQT, WEAT) pour le retrouver.",
  dl:"<b>Codes retard IATA</b> (00 à 99) avec leur signification. Tape un numéro (93) ou un mot (météo).",
  ab:"<b>Abréviations</b> de l'exploitation : A-CDM, messages, PMR, météo, masses, urgences… Tape le sigle ou un mot.",
+ squawk:"<b>Codes transpondeur (squawk).</b> Les codes d'urgence et les codes particuliers. Tape un code (ex. 7700) pour le retrouver.",
  nato:"<b>Alphabet OTAN.</b> Tape un mot ou une immatriculation pour l'avoir épelée (FHBXA → Foxtrot Hotel Bravo X-ray Alfa).",
  all:"<b>Recherche dans toute la boîte à outils</b> : poste, code, compagnie, avion, immatriculation, contact… Les meilleurs résultats de chaque rubrique s'affichent ensemble."};
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={squawk:"Squawk",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 /* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
 const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
 function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
@@ -1662,6 +1664,7 @@ const TI={
  pl:'<path d="M21 12.5 13.5 9V4.5a1.5 1.5 0 0 0-3 0V9L3 12.5V15l7.5-2.2V18L8 19.8V21l4-1 4 1v-1.2L13.5 18v-5.2L21 15z"/>',
  dl:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
  ab:'<path d="M4 6h16M4 12h10M4 18h13"/>',
+ squawk:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10.5 10v4M14 10v4M17.5 10v4"/>',
  nato:'<path d="M5 19 9.5 5h1L15 19M6.5 14.5h7M17 9h4M19 7v4"/>',
  wx:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/>',
  fl:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5"/><path d="M18.5 4.5l1.5 1.5"/>',
@@ -1871,6 +1874,7 @@ function globalParts(q){
   if(getContacts().some(u=>ctMatch(u,q)))parts.push(["Mes numéros","ct",ctMine(q).split("<p><button class=\"btn p\" id=\"ctEdit\"")[0],1]);
   if(!IM.rows&&MUA.key)immatLoad();
   if(IM.rows){const r=immatFind(q);if(r.length)parts.push(["Immatriculations","immat",immatView(q,5),r[0][0]===q.toUpperCase().replace(/[\s-]/g,"")?5:1])}
+  {const Q=String(q).replace(/\s/g,"");if(/^\d{4}$/.test(Q)&&SQK.some(r=>r[0]===Q)||/squawk|transpondeur/.test(norm(q)))parts.push(["Codes transpondeur","squawk",squawkView(/^\d{4}$/.test(Q)?Q:""),5])}
   {const f=ficheResults(q,6);if(f)parts.push([answerBox(q).html?"Autres passages des fiches":"Procédures et fiches","proc",answerBox(q).html?f.replace(/^<div class="mcard fres"[\s\S]*?<\/div><\/div>/,""):f,ficheSearch(q,1)[0]?.sc>=14?4:2])}
   if(MUA.sheets){const m=muaMatch(q);if(m.length)parts.push(["MUA · fiches de postes","mua",muaView(q,4),m.some(x=>muaPostes(x).includes(q.toUpperCase().replace(/\s+/g,"")))?4:2])}
   STRICT=false;return parts}
@@ -2010,6 +2014,22 @@ function grouped(list,q,codeIdx,label){
   }
   return h+"</table>";
 }
+
+/* ---------- Codes transpondeur (demandé le 4 déc. 2026, après un demi-tour en squawk 1000) : codes OACI / Europe usuels ---------- */
+const SQK=[["7700","Situation d'urgence (détresse)","Mayday : panne grave, problème médical, carburant… Le vol peut se dérouter ou faire demi-tour.","u"],
+ ["7600","Panne de radiocommunication","L'équipage n'entend plus ou ne peut plus parler au contrôle ; il suit la procédure de panne radio.","u"],
+ ["7500","Intervention illicite","Détournement ou menace à bord. Information sensible : ne pas la diffuser.","u"],
+ ["7400","Drone : perte de la liaison de commande","Aéronef télépiloté (RPAS) qui ne répond plus à son pilote (OACI / Europe).","s"],
+ ["2000","IFR sans code attribué","Vol IFR qui entre dans un espace où on ne lui a pas encore donné de code (OACI).","n"],
+ ["7000","VFR sans code attribué","Vol à vue qui n'a pas reçu de code du contrôle (Europe / OACI).","n"],
+ ["1000","Mode S : identification par l'adresse","Code d'usage courant en Europe : le contrôle reconnaît l'avion par son adresse Mode S (ex. 3C654D). Pas une alerte.","n"],
+ ["1200","VFR aux États-Unis et au Canada","Équivalent nord-américain du 7000.","n"],
+ ["0000","Code anormal","Transpondeur mal réglé ou défaillant : à signaler, ce n'est pas un code d'urgence.","s"]];
+function squawkView(q){const Q=String(q||"").replace(/\s/g,""),L=Q?SQK.filter(r=>r[0].includes(Q)||norm(r[1]+" "+r[2]).includes(norm(q))):SQK;
+  const cls={u:"no",s:"mid",n:"ok"};
+  return `${Q&&!L.length?`<div class="info">Code ${esc(q)} : pas un code particulier. C'est sans doute un code individuel donné par le contrôle (normal).</div>`:""}
+  ${L.map(r=>`<div class="rlvr ${cls[r[3]]}" style="cursor:default"><b><span class="sqk">${r[0]}</span> ${esc(r[1])}</b><span>${esc(r[2])}</span></div>`).join("")}
+  <p class="sub" style="margin-top:10px">Tous les autres codes (ex. 4521) sont des codes individuels attribués par le contrôle : rien d'anormal. Un demi-tour peut aussi se faire sans code d'urgence : seul l'équipage ou la compagnie peut en donner la raison. L'appli signale déjà dans « Vols du jour » un avion en 7500, 7600 ou 7700 près de MRS (trafic ADS-B).</p>`}
 function natoTable(q){
   const rows=q?NATO.filter(r=>norm(r.join(" ")).includes(q)):NATO;
   if(q&&!rows.length){/* épeler le texte */}
@@ -3015,6 +3035,7 @@ function render(){
     case "dl":h=`<div class="info">Codes retard IATA standard (AHM 730), traduction résumée. Ta compagnie peut utiliser des sous-codes propres.</div>`+grouped(DELAY,q,1,"60px");break;
     case "ab":h=grouped(ABBR,q,1,"150px");break;
     case "nato":h=natoTable(q);break;
+    case "squawk":h=squawkView(q);break;
     case "ct":h=ctView(q);break;
     case "home":if(q){tab="all";return render()}h=homeView();break;
     case "agposte":h=agFinder();break;
