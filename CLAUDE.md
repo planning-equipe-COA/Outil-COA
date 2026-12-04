@@ -704,4 +704,9 @@ L'utilisateur échange en français.
     (`details.chgs`, mini-barres) ; météo des escales repliée avec compteur coloré (`details.wxpd`).
   - C. Barre d'onglets flottante (`#bnavIn`, capsule `.bind` qui glisse, `--bi`), fondu entre rubriques (`main.tab-in`), menu
     « Rubriques » en panneau du bas. Styles de panneau communs `.sheet`, `.sheet-panel`, `.sheet-grab`.
+  - D. Point de situation compact sur l'accueil (`releveCard(false)` : `.rlv.compact`, une ligne par sujet, titres courts, charge en
+    mini-barres, en-tête touchable → rubrique ; le bouton « Ouvrir le point de situation » est retiré). Vue complète inchangée.
+  - E. Tableaux de 3 colonnes ou plus et 30 lignes au plus → cartes sous 520 px (`cardTables`, `.ctab`, intitulé de colonne en
+    `data-l`) ; longues listes (Avions, Compagnies) et temps de vol (`.fld`) restent en tableau compact.
+  - F. Horloge : verte (choix du 27/11 conservé) mais sans fond plein, fin contour.
 

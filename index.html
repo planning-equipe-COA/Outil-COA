@@ -62,6 +62,12 @@ details.wxpd>summary{cursor:pointer}
 .sheet-opts{display:flex;flex-direction:column}.sheet-opt{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}.sheet-opt input{width:20px;height:20px}
 @keyframes shup{from{transform:translateY(100%)}to{transform:none}}@keyframes shfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.sheet.open,.sheet-panel{animation:none}}
+@media (max-width:520px){.ctab,.ctab tbody{display:block;border:0!important;background:none!important}.ctab tr:first-child{display:none}
+  .ctab tr{display:block;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 8px;background:var(--card)}
+  .ctab td{display:flex;gap:10px;align-items:baseline;border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important;width:auto!important}
+  .ctab td::before{content:attr(data-l);flex:0 0 36%;color:var(--mute);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+  .ctab td:first-child{font-size:16px;font-weight:800;padding-bottom:5px!important}.ctab td:first-child::before{content:none}
+  .ctab tr.ctab-h{background:none;border:0;padding:6px 2px 2px}.ctab tr.ctab-h td::before{content:none}}
 .tabhelp{font-size:13px;line-height:1.45;color:var(--mute);border-left:3px solid var(--acc);padding:4px 30px 4px 10px;margin:2px 0 12px;position:relative}
 .helpx{position:absolute;top:0;right:0;border:0;background:none;color:var(--mute);font-size:15px;padding:4px 6px;cursor:pointer}
 .helpq{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);font-weight:800;font-size:12.5px;margin:0 6px;cursor:pointer;padding:0}.helpq[hidden]{display:none}
@@ -168,6 +174,8 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .chg-c i{display:block;border-radius:3px 3px 0 0}.chg-c i+i{border-radius:0}.chg-c em{font-style:normal;font-size:11px;font-weight:800;text-align:center;line-height:1.2}
 .chg-x{display:flex;gap:3px;padding:2px 2px 0}.chg-x span{flex:1;text-align:center;font-size:10.5px;color:var(--mute);min-width:0;overflow:hidden}.chg-x span.nt{color:#c62828;font-weight:800}
 .chg-l{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:3px}.chg-l b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.rlv.compact .rlvr{padding:6px 10px;margin:4px 0}.rlv.compact .rlvr>span:not(.chgs-mini){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--mute)}
+.rlv.compact .rlvr>span br{display:none}.rlv.compact .rlvh{cursor:pointer}.rlvchg{flex-direction:row!important;align-items:center;gap:8px}.rlvchg .chgs-mini{margin-left:auto;display:flex}
 .rlvr{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;margin:5px 0;border-left:4px solid;cursor:pointer;font-size:14px;line-height:1.4}
 .rlvr.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,var(--card))}.rlvr.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 11%,var(--card))}.rlvr.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,var(--card))}
 .aginfo{background:var(--acc2);border-radius:10px;padding:8px 10px;font-size:13.5px;margin:4px 0 8px}.agcond{font-size:12.5px;font-weight:700;color:#b26a00}
@@ -477,6 +485,8 @@ h1 .ttl.where:active{opacity:.6}
 #clk .l{color:var(--clk);opacity:.85}#clk .ssn{color:var(--clk);opacity:.9}
 #clk>span:first-child,h1 #clk>span:first-child{color:var(--clk)!important;opacity:1}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) #clk{--clk:#6fd39b;--clk2:#1b3328}}
+/* en-tête plus calme (refonte 5 déc. 2026) : l'horloge reste verte, sans fond plein */
+#clk{background:transparent!important;border:1px solid color-mix(in srgb,var(--clk) 45%,transparent)}
 html[data-theme=dark] #clk{--clk:#6fd39b;--clk2:#1b3328}
 #homeBtn,nav#tabs,#menuBtn,html[data-nav=menu] #menuBtn{display:none!important}
 #gear{margin-left:0!important;border-radius:999px!important}
@@ -1444,6 +1454,11 @@ function helpHead(q){let b=$("#helpHd");if(!b){b=document.createElement("button"
 document.addEventListener("click",e=>{const b=e.target.closest("[data-helpq]");if(!b)return;HELPOPEN=b.dataset.helpq||null;render()});
 /* petits « i » (même refonte) : pas pour les sigles du quotidien COA, et un seul « i » par sigle et par écran */
 const ABCOMMON=new Set(["LVP","LVO","METAR","TAF","NOTAM","ATIS","QNH","QFE","AIRAC","MUA","COA","PCE","ILS","RVR","UTC","CTOT","TWR","AG","ETA","ETD","EOBT","TOBT","TSAT","SOBT","SIBT","AIBT","AOBT","APU","GPU","PMR","CDB","MRS","LFML","FL","QFU","NOSIG","CAVOK","SAMU","EVASAN","AOG","VIP","PAX","ULD","DGR","SSLIA","AMP","GRF","RWYCC","IATA","OACI","ICAO","NM","KT","FT","Z","LT","TWY","RWY"]);
+/* tableaux de 3 colonnes ou plus : en cartes sur téléphone (refonte 5 déc. 2026 ; colonnes étroites et mots coupés avant).
+   Chaque cellule reçoit l'intitulé de sa colonne (data-l), affiché à gauche par le CSS sous 520 px. */
+function cardTables(root){root.querySelectorAll("table").forEach(t=>{if(t.classList.contains("fld")||t.classList.contains("ctab"))return;const hr=t.rows[0];if(!hr)return;
+  const th=[...hr.cells].filter(c=>c.tagName==="TH");if(th.length<3||th.length!==hr.cells.length||t.rows.length>31)return; /* longues listes (Avions, Compagnies) : tableau compact */const labs=th.map(x=>x.textContent.trim());
+  t.classList.add("ctab");[...t.rows].slice(1).forEach(r=>{if(r.cells.length===1)r.classList.add("ctab-h");[...r.cells].forEach((c,i)=>{if(labs[i]&&r.cells.length>1)c.dataset.l=labs[i]})})})}
 function abbrTips(root){
   if(!ABTABS.has(tab)||!root)return;if(!ABMAP)abInit();
   const seen=new Set(ABCOMMON);[...root.children].forEach(card=>{const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
@@ -1730,18 +1745,20 @@ function releveCard(full){const o=releveData(),S=o.S,row=(c,t,b,go)=>`<div class
   if(o.traffic.length)rows.push(row("no","Trafic inattendu",esc(o.traffic.map(x=>x.txt).join(" · ")),"vols"));
   const sens=l=>{const a=l.filter(x=>x[1]).length,d=l.length-a;return [a?`${a} arrivée${a>1?"s":""}`:"",d?`${d} départ${d>1?"s":""}`:""].filter(Boolean).join(", ")};
   if(o.div.length)rows.push(row("no",`${o.div.length} dérouté${o.div.length>1?"s":""}`,esc(o.div.map(([v])=>`↓ ${v.n} de ${v.ville} (${volZ(v.t)}Z)`).join(", ")),"vols:div"));
-  if(o.canc.length)rows.push(row("no",`${o.canc.length} annulé${o.canc.length>1?"s":""} aujourd'hui (${dayFr(VL.data.today)}) · ${sens(o.canc)}`,esc(o.canc.slice().sort((x,y)=>volMs(x[0].t)-volMs(y[0].t)).map(([v,a])=>`${a?"↓":"↑"} ${v.n} ${a?"de":"vers"} ${v.ville} (${volZ(v.t)}Z)`).join(", ")),"vols:annul"));
-  if(o.late.length)rows.push(row("mid",`${o.late.length} retard${o.late.length>1?"s":""} ≥ 30 min · ${sens(o.late)}`,esc(o.late.slice(0,6).map(([v,a,d])=>`${a?"↓":"↑"} ${v.n} ${a?"de":"vers"} ${v.ville} +${d} min`).join(", "))+(o.late.length>6?"…":""),"vols:late"));
+  if(o.canc.length)rows.push(row("no",full?`${o.canc.length} annulé${o.canc.length>1?"s":""} aujourd'hui (${dayFr(VL.data.today)}) · ${sens(o.canc)}`:`${o.canc.length} annulé${o.canc.length>1?"s":""} · ${sens(o.canc).replace(/arrivées?/,"arr.").replace(/départs?/,"dép.")}`,esc(o.canc.slice().sort((x,y)=>volMs(x[0].t)-volMs(y[0].t)).map(([v,a])=>`${a?"↓":"↑"} ${v.n} ${a?"de":"vers"} ${v.ville} (${volZ(v.t)}Z)`).join(", ")),"vols:annul"));
+  if(o.late.length)rows.push(row("mid",full?`${o.late.length} retard${o.late.length>1?"s":""} ≥ 30 min · ${sens(o.late)}`:`${o.late.length} retard${o.late.length>1?"s":""} ≥ 30 min`,esc(o.late.slice(0,6).map(([v,a,d])=>`${a?"↓":"↑"} ${v.n} ${a?"de":"vers"} ${v.ville} +${d} min`).join(", "))+(o.late.length>6?"…":""),"vols:late"));
   if(o.ntNow.length||o.ntSoon.length)rows.push(row(o.ntNow.some(ntUrgent)?"no":"mid","NOTAM",`${o.ntNow.length} en vigueur${o.ntNow.length?" ("+esc(o.ntNow.slice(0,4).map(n=>n.id).join(", "))+(o.ntNow.length>4?"…":"")+")":""}${o.ntSoon.length?` · ${o.ntSoon.length} commence${o.ntSoon.length>1?"nt":""} pendant la vacation`:""}`,"notam"));
-  if(VL.data&&volsFresh()){const ch=chargeHtml(Date.now(),S.endMs);if(ch)rows.push(`<div class="rlvr ok" data-go="vols"><b>Charge jusqu'à ${S.range.split(" – ")[1]}</b>${ch}</div>`)}
+  if(VL.data&&volsFresh()){if(full){const ch=chargeHtml(Date.now(),S.endMs);if(ch)rows.push(`<div class="rlvr ok" data-go="vols"><b>Charge jusqu'à ${S.range.split(" – ")[1]}</b>${ch}</div>`)}
+    else{const B=chargeData(Date.now(),S.endMs);if(B){const pic=B.reduce((m,b)=>b.a+b.d>m.a+m.d?b:m,B[0]),mx=Math.max(4,pic.a+pic.d);
+      rows.push(`<div class="rlvr ok rlvchg" data-go="vols"><b>Charge · pic ${new Date(pic.t).toISOString().slice(11,13)}:00 Z · ${pic.a+pic.d} mvts</b><span class="chgs-mini">${B.map(b=>`<i style="height:${Math.round(4+(b.a+b.d)/mx*14)}px"></i>`).join("")}</span></div>`)}}}
   if(VL.data&&volsFresh())rows.push(row("ok",`${o.mv.length} mouvement${o.mv.length>1?"s":""} d'ici ${S.range.split(" – ")[1]}`,o.first.length?"Prochains : "+esc(o.first.map(([v,a])=>`${volZ(v.t)}Z ${v.n} ${a?"←":"→"} ${v.code||v.ville}`).join(" · ")):"aucun","vols"));
   else rows.push(row("mid","Vols","liste pas encore chargée : ouvre « Vols du jour »","vols"));
   const notes=`<div class="rlvn"><b>Mes notes</b>${o.notes.length?o.notes.map((n,i)=>`<div class="rlvi"><span>${zHM(n.at)}Z</span><div>${esc(n.txt)}</div><button data-rlv-del="${n.at}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="sub" style="margin:4px 0">Rien pour l'instant (AOG, poste inutilisable, info importante…).</p>`}
     <div class="rlvchips">${["AOG","Poste HS","Info"].map(c=>`<button data-rlv-chip="${c}">${c}</button>`).join("")}</div>
     <div class="rlvadd"><input id="rlvIn" placeholder="Ex. AOG F-HBNH poste 5B, attente pièce" autocomplete="off"><button class="btn p" data-rlv-add>Ajouter</button></div>
     <p class="sub" style="margin:4px 0 0">Gardé sur ce téléphone seulement, effacé après 72 h.</p></div>`;
-  return `<div class="card rlv"><div class="rlvh"><span>${esc(S.label)}</span><small>à ${zHM(Date.now())}Z</small></div>${rows.join("")}${full?notes:o.notes.length?`<div class="rlvr mid" data-go="releve"><b>Mes notes (${o.notes.length})</b><span>${esc(o.notes.map(n=>n.txt).join(" · "))}</span></div>`:""}
-    ${full?"":`<div class="vbtns" style="margin-top:8px"><button class="glink" data-gotab="releve">Ouvrir le point de situation</button></div>`}</div>`}
+  return `<div class="card rlv${full?"":" compact"}"><div class="rlvh"${full?"":' data-go="releve" role="button"'}><span>${esc(full?S.label:S.label.replace("Point de situation · vacation de ","Situation · vacation ").replace("Point de situation · vacation ","Situation · "))}</span><small>à ${zHM(Date.now())}Z${full?"":" ›"}</small></div>${rows.join("")}${full?notes:o.notes.length?`<div class="rlvr mid" data-go="releve"><b>Mes notes (${o.notes.length})</b><span>${esc(o.notes.map(n=>n.txt).join(" · "))}</span></div>`:""}
+</div>`}
 document.addEventListener("click",async e=>{let b;
   if(b=e.target.closest("[data-rlv-chip]")){const i=$("#rlvIn");if(i){i.value=b.dataset.rlvChip+" "+i.value.replace(/^(AOG|Poste HS|Info)\s*/,"");i.focus()}return}
   if(b=e.target.closest("[data-rlv-add]")){const i=$("#rlvIn"),t=(i&&i.value||"").trim();if(!t)return;const a=rlvNotes();a.push({at:Date.now(),txt:t.slice(0,200)});rlvSave(a);render();return}
@@ -3317,6 +3334,7 @@ function render(){
      clignoter la page (signalé le 27 nov. 2026 : 2-3 clignotements à l'ouverture) */
   if(tab===lastTab)out.classList.remove("enter");
   out.innerHTML=(HELP[tab]&&!q?helpBlock(tab):"")+(q?"":quickView(tab))+h;
+  cardTables(out);
   bnavRender();
   liveTick();
   if(tab!==lastTab){lastTab=tab;out.classList.remove("enter");void out.offsetWidth;out.classList.add("enter");clearTimeout(render._en);render._en=setTimeout(()=>out.classList.remove("enter"),650)}

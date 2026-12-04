@@ -62,7 +62,8 @@ if (!puppeteer || !chrome) {
       await pg.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle0', timeout: 60000 }); await new Promise(r => setTimeout(r, 2500));
       const tabs = await pg.evaluate(() => TABS.map(t => t[0])), wide = [];
       for (const t of tabs) {
-        await pg.evaluate(t => { tab = t; location.hash = t; render(); scrollTo(0, 0); }, t); await new Promise(r => setTimeout(r, 350));
+        try { await pg.evaluate(t => { tab = t; location.hash = t; render(); scrollTo(0, 0); }, t); } catch (e) { errs.push(`rubrique ${t} : ${String(e.message || e).split('\n')[0]}`); continue; }
+        await new Promise(r => setTimeout(r, 350));
         const w = await pg.evaluate(() => document.documentElement.scrollWidth); if (w > W + 1) wide.push(`${t} (${w} px)`);
       }
       await pg.evaluate(() => { tab = 'home'; render(); document.querySelector('#gear') && document.querySelector('#gear').click(); }); await new Promise(r => setTimeout(r, 500));
