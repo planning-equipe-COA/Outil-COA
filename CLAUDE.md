@@ -224,6 +224,12 @@ L'utilisateur échange en français.
   d'`asmDecode`. Rubriques `grf` (RWYCC 0–6 + décodage d'une ligne d'état de piste SNOWTAM, `grfDecode`), `sslia` (catégories OACI
   annexe 14 tab. 9-1, calcul longueur / largeur, `ssliaCat`), `imp` (codes IMP cargo + 9 classes DG), `sts` (indicateurs STS/ case 18).
   « Tout » : un code exact (RCM, MEDEVAC, SAM, RWYCC, SSLIA…) → `opsCodeHit`. Codes publics uniquement.
+- **Où est l'avion ?** (4 déc. 2026, signalé : VL 1086 « retardé · dans 8 min » alors qu'il avait fait demi-tour vers FRA) : route relais
+  `?pos=IMMAT` (adsb.lol /v2/reg, cache 60 s ; distance et relèvement vers LFML) ; appli `POS`, `posLoad`, `posVerdict` (au sol loin de
+  MRS, en vol vers MRS avec heure estimée, s'éloigne = demi-tour / déroutement ?) pour les arrivées −30 / +120 min avec immatriculation ;
+  pastille sur la carte + « Où est l'avion ? » dans le détail. Compte à rebours remplacé par « retard, heure non connue » si le statut dit
+  retardé sans heure, ou par la pastille ADS-B si l'avion ne peut pas arriver. airlines.json : VL = Lufthansa City Airlines (LHX).
+  **Worker à redéployer** (sinon pas de pastille, `relais pas à jour`).
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;

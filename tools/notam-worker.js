@@ -355,6 +355,31 @@ async function traffic(origin, env) {
   return json(body, 200, origin, { 'X-Cache': 'MISS' });
 }
 
+
+/* ---------- Position d'un avion par son immatriculation (demandé le 4 déc. 2026 : un vol retardé avait fait demi-tour vers FRA) ----------
+   Appel : ?pos=D-AIJM (et &cs=LHX1086 en secours). Source adsb.lol (sans clé, ODbL). Réponse gardée 60 s par immatriculation. */
+async function position(origin, sp) {
+  if (!ORIGINS.includes(origin)) return json({ error: 'refusé' }, 403, origin);
+  const reg = String(sp.get('pos') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10), cs = String(sp.get('cs') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  if (!reg && !cs) return json({ error: 'immatriculation manquante' }, 400, origin);
+  const cache = caches.default, key = new Request('https://notam-cache.local/pos/' + reg + '/' + cs), hit = await cache.match(key);
+  if (hit) return json(await hit.json(), 200, origin, { 'X-Cache': 'HIT' });
+  const get = async u => { const r = await fetch(u, { headers: { 'User-Agent': 'coa-outils-worker' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('adsb.lol ' + r.status); return (await r.json()).ac || []; };
+  let ac = [], err = '';
+  try { if (reg) ac = await get('https://api.adsb.lol/v2/reg/' + encodeURIComponent(reg)); if (!ac.length && cs) ac = await get('https://api.adsb.lol/v2/callsign/' + cs); } catch (e) { err = String(e.message || e); }
+  const x = ac.find(a => a.lat != null && a.lon != null);
+  let body;
+  if (!x) body = { found: false, reg, cs, err, at: Date.now() };
+  else { const sol = x.alt_baro === 'ground', R = 6371, rad = d => d * Math.PI / 180, [la2, lo2] = LFML_POS;
+    const dLa = rad(la2 - x.lat), dLo = rad(lo2 - x.lon), A = Math.sin(dLa / 2) ** 2 + Math.cos(rad(x.lat)) * Math.cos(rad(la2)) * Math.sin(dLo / 2) ** 2;
+    const km = Math.round(2 * R * Math.asin(Math.sqrt(A))), brg = Math.round((Math.atan2(Math.sin(dLo) * Math.cos(rad(la2)), Math.cos(rad(x.lat)) * Math.sin(rad(la2)) - Math.sin(rad(x.lat)) * Math.cos(rad(la2)) * Math.cos(dLo)) * 180 / Math.PI + 360) % 360);
+    body = { found: true, reg: x.r || reg, cs: String(x.flight || '').trim(), lat: x.lat, lon: x.lon, sol, alt: sol ? 0 : (typeof x.alt_baro === 'number' ? Math.round(x.alt_baro) : null),
+      gs: x.gs != null ? Math.round(x.gs) : null, trk: x.track != null ? Math.round(x.track) : null, vz: x.baro_rate != null ? Math.round(x.baro_rate) : null,
+      sq: x.squawk || '', seen: x.seen_pos != null ? Math.round(x.seen_pos) : (x.seen != null ? Math.round(x.seen) : null), km, brg, at: Date.now() }; }
+  await cache.put(key, new Response(JSON.stringify(body), { headers: { 'Cache-Control': 'max-age=60' } }));
+  return json(body, 200, origin, { 'X-Cache': 'MISS' });
+}
+
 /* ---------- Météo des provenances / destinations : aviationweather.gov (NOAA), sans clé ---------- */
 // Appel : ?wx=LFPG,LFPO,EGSS (40 codes OACI au plus). Réponse gardée 10 min.
 // METAR + TAF de plusieurs terrains (cache 10 min), utilisé par la route ?wx= et par les alertes météo LFML
@@ -704,6 +729,7 @@ export default {
     if (sp.has('vols')) return vols(origin, ctx, env);
     if (sp.has('vol')) return volStatus(origin, env, sp.get('vol'), sp.get('date'));
     if (sp.has('traffic')) return traffic(origin, env);
+    if (sp.has('pos')) return position(origin, sp);
     if (sp.has('wx')) return wxMulti(origin, ctx, sp.get('wx'));
     if (sp.has('push')) return pushApi(request, origin, env, sp.get('push'));
     const icao = (new URL(request.url).searchParams.get('icao') || 'LFML').toUpperCase();

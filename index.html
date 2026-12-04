@@ -156,6 +156,8 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .rlvr.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,var(--card))}.rlvr.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 11%,var(--card))}.rlvr.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,var(--card))}
 .aginfo{background:var(--acc2);border-radius:10px;padding:8px 10px;font-size:13.5px;margin:4px 0 8px}.agcond{font-size:12.5px;font-weight:700;color:#b26a00}
 .sqk{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-weight:800;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 6px;margin-right:4px;letter-spacing:.05em}
+.vpos.ok{background:color-mix(in srgb,#2e7d32 15%,transparent);color:#2e7d32}.vpos.mid{background:color-mix(in srgb,#e5a000 18%,transparent);color:#a06a00}.vpos.no{background:color-mix(in srgb,#c62828 15%,transparent);color:#c62828;font-weight:700}
+.vposd{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:14px;border-left:4px solid}.vposd.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,transparent)}.vposd.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 10%,transparent)}.vposd.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,transparent)}
 .agmua{font-size:12.5px;color:var(--mute);margin-top:2px}.agsrc{font-style:normal;font-size:10.5px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 4px;margin-left:2px;white-space:nowrap}
 .rlvn{margin-top:10px;padding:10px;border-radius:12px;background:var(--acc2)}.rlvi{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .rlvi span{font-weight:700;color:var(--acc);white-space:nowrap}.rlvi div{flex:1}.rlvi button{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px}
@@ -2395,7 +2397,7 @@ function volDetail(v,arr){
     ${arr?"":line("Banques d'enregistrement",esc(v.banques))}
     ${line("Assistant",esc(hd||""))}
     ${wxpLine(v)}
-    ${vchkHtml(v,arr)}
+    ${arr&&v.reg&&POS[posKey(v)]&&posVerdict(v)?`<div class="vposd ${posVerdict(v).cls}"><b>Où est l'avion ?</b> ${esc(posVerdict(v).txt)} <span class="sub">(ADS-B, indicatif)</span></div>`:""}${vchkHtml(v,arr)}
     <div class="vbtns">${v.ag||volDone(v)||v.cls==="annulee"?"":`<button class="glink${isFollowed(v)?" on":""}" data-follow="${esc(volKey(v))}" data-farr="${arr?1:0}">${isFollowed(v)?"Suivi : arrêter":"Suivre ce vol"}</button>`}${v.ag?"":`<button class="glink" data-vchk="${esc(volKey(v))}">Vérifier en direct</button>`}${v.reg&&VL.reg!==v.reg?`<button class="glink" data-volreg="${esc(v.reg)}">Parcours de ${esc(fmtReg(v.reg))}</button>`:""}${handlerNames(hd).map(n=>`<button class="glink" data-ctq="${esc(n)}">Contacts ${esc(n)}</button>`).join("")}${st.map(p=>`<button class="glink" data-openposte="${esc(p)}">Fiche MUA ${esc(p)}</button>`).join("")}<button class="glink" data-alq="${esc(v.al)}">Fiche compagnie</button></div></div>`}
 /* compte à rebours « dans 12 min » (3 h à l'avance au plus), « maintenant » jusqu'à 10 min après ; rafraîchi par liveTick */
 function cdText(ms){const m=Math.round((ms-Date.now())/60e3);if(m<-10||m>180)return "";if(m<=0)return "maintenant";
@@ -2404,6 +2406,26 @@ function liveTick(){if(document.hidden)return;
   document.querySelectorAll("[data-cd]").forEach(el=>{const ms=+el.dataset.cd,t=cdText(ms);if(el.textContent!==t)el.textContent=t;el.classList.toggle("soon",!!t&&ms-Date.now()<=15*60e3)});
   document.querySelectorAll("[data-ago]").forEach(el=>{const m=Math.max(0,Math.round((Date.now()-+el.dataset.ago)/60e3)),t=m<1?"à l'instant":`il y a ${m} min`;if(el.textContent!==t)el.textContent=t})}
 setInterval(liveTick,20e3);document.addEventListener("visibilitychange",liveTick);
+
+/* ---------- Où est l'avion ? (demandé le 4 déc. 2026 : VL 1086 affiché « retardé · dans 8 min » alors qu'il avait fait demi-tour vers FRA)
+   Position ADS-B de l'immatriculation via le relais (?pos=), pour les arrivées proches (−30 / +120 min) : au sol loin de MRS, en vol
+   vers MRS (heure estimée), ou en vol qui s'éloigne de MRS (demi-tour / déroutement ?). Indication, pas une info officielle. */
+const POS={};
+function posKey(v){return v.reg||""}
+async function posLoad(v,force){const k=posKey(v);if(!k||!NOTAM_URL)return;const o=POS[k];if(o&&(o.loading||(!force&&Date.now()-o.at<120e3)))return;
+  POS[k]={...(o||{}),loading:true,at:o?o.at:0};
+  try{const r=await fetch(`${NOTAM_URL}?pos=${encodeURIComponent(k)}`,{cache:"no-store"}),j=await r.json();POS[k]={d:j.error||typeof j.found!=="boolean"?null:j,err:j.error||(typeof j.found!=="boolean"?"relais pas à jour":""),at:Date.now()}}catch(e){POS[k]={d:null,err:String(e.message||e),at:Date.now()}}
+  if(tab==="vols"||tab==="home")render()}
+function nearAp(lat,lon){if(!Array.isArray(AP))return null;let b=null,bd=1e9;for(const a of AP){if(a[7]==null||a[5]==="S"||!a[0])continue;const d=(a[7]-lat)**2+((a[8]-lon)*Math.cos(lat*Math.PI/180))**2;if(d<bd){bd=d;b=a}}return b&&bd<0.6**2?b:null}
+function posVerdict(v){const o=POS[posKey(v)];if(!o||!o.d)return null;const p=o.d;if(!p.found)return {cls:"mid",short:"pas de signal",txt:"Pas de signal ADS-B de "+v.reg+" (au sol transpondeur coupé, ou hors couverture)."};
+  const ap=nearAp(p.lat,p.lon),where=ap?`près de ${ap[3]||ap[2]} (${ap[0]})`:`à ${p.km} km de MRS`,due=volMs(v.t)+(volDelay(v)||0)*60e3,soon=due-Date.now()<75*60e3;
+  if(p.km<15)return {cls:"ok",short:p.sol?"au sol à MRS":"en finale",txt:`${v.reg} ${p.sol?"au sol à Marseille":"en approche finale de Marseille"}.`};
+  if(p.sol)return {cls:soon?"no":"mid",short:`au sol ${ap?ap[0]:p.km+" km"}`,txt:`${v.reg} est au sol ${where}${soon?" : il ne peut pas arriver à l'heure affichée (retard, changement d'avion ou demi-tour ?)":""}.`,stop:soon};
+  const diff=Math.abs(((p.trk-p.brg)+540)%360-180),eta=p.gs?Date.now()+(p.km/(p.gs*1.852))*3600e3+8*60e3:null;
+  if(diff>110)return {cls:"no",short:"s'éloigne de MRS",txt:`${v.reg} est en vol ${where}, cap ${p.trk}°, et s'éloigne de Marseille : demi-tour ou déroutement ?`,stop:true};
+  if(diff<60)return {cls:"ok",short:eta?`arrivée ≈ ${new Date(eta).toISOString().slice(11,16)}Z`:"en route vers MRS",txt:`${v.reg} en vol vers Marseille, ${where}, ${p.alt!=null?Math.round(p.alt/100)*100+" ft, ":""}${p.gs||"?"} kt${eta?` : arrivée estimée vers ${new Date(eta).toISOString().slice(11,16)}Z (≈)`:""}.`,eta};
+  return {cls:"mid",short:"cap inhabituel",txt:`${v.reg} en vol ${where}, cap ${p.trk}° (Marseille est au ${p.brg}°).`}}
+function posWanted(v,arr){if(!arr||!v.reg||v.ag||volDone(v)||v.cls==="annulee")return false;const t=volMs(v.t)+(volDelay(v)||0)*60e3-Date.now();return t>-30*60e3&&t<120*60e3}
 function volRow(v,arr,q,ico){const h=v.t.slice(11,16),z=volZ(v.t),hd=MRS_HANDLER[v.al],open=VL.open===volKey(v),dl=volDelay(v);
   const stCls=v.cls==="annulee"||volDiverted(v)||v.div?"#c62828":volDone(v)?"var(--mute)":dl&&dl>=15||/retard/i.test(v.st)?"#b26a00":v.cls==="expected"||v.cls==="confirmed"?"var(--acc)":"#2e7d32";
   const where=arr?(v.tapis?"Tapis "+v.tapis:""):[v.porte?"Porte "+v.porte:"",v.term].filter(Boolean).join(" · ");
@@ -2413,7 +2435,7 @@ function volRow(v,arr,q,ico){const h=v.t.slice(11,16),z=volZ(v.t),hd=MRS_HANDLER
       <div class="vc-main"><div class="vc-l1"><b class="vc-n">${hl(v.n,q)}</b>${v.st?`<span class="vc-st">${esc(stZ(v))}${dl&&dl>=15?` (+${dl} min)`:""}</span>`:""}</div>
         <div class="vc-city">${hl(v.ville,q)} <span class="u-ext">${esc(v.code)}</span></div></div>
       <span class="vc-chev">${open?"▴":"▾"}</span></div>
-    <div class="vc-meta">${isFollowed(v)?`<span class="vc-chip vc-follow" title="Vol suivi : notification à chaque changement">Suivi</span>`:""}${v.cargo?`<span class="vc-chip vc-cargo" title="Vol cargo (absent du tableau passagers)">Cargo</span>`:v.hors?`<span class="vc-chip vc-hors" title="Vol commercial absent du tableau de l'aéroport (AeroDataBox) : positionnement, vol de remplacement… ou éventuel déroutement, à vérifier">Hors tableau</span>`:""}${v.ag&&!v.cargo&&!v.hors?`<span class="vc-chip vc-ag" title="Aviation générale ou vol hors tableau de l'aéroport (AeroDataBox)">AG</span>`:""}${where?`<span class="vc-chip vc-where">${hl(where,q)}</span>`:""}${volDone(v)||v.cls==="annulee"?"":`<span class="vc-chip vcd" data-cd="${volMs(v.t)+(dl||0)*60e3}">${cdText(volMs(v.t)+(dl||0)*60e3)}</span>`}${volLink(v,arr)}<span class="vc-cie">${hl(v.cie,q)}${hd?" · "+hl(hd,q):""}</span>${v.reg?`<span class="vc-chip">${hl(fmtReg(v.reg),q)}${v.type?" · "+esc(v.type):""}</span>`:""}</div>
+    <div class="vc-meta">${isFollowed(v)?`<span class="vc-chip vc-follow" title="Vol suivi : notification à chaque changement">Suivi</span>`:""}${v.cargo?`<span class="vc-chip vc-cargo" title="Vol cargo (absent du tableau passagers)">Cargo</span>`:v.hors?`<span class="vc-chip vc-hors" title="Vol commercial absent du tableau de l'aéroport (AeroDataBox) : positionnement, vol de remplacement… ou éventuel déroutement, à vérifier">Hors tableau</span>`:""}${v.ag&&!v.cargo&&!v.hors?`<span class="vc-chip vc-ag" title="Aviation générale ou vol hors tableau de l'aéroport (AeroDataBox)">AG</span>`:""}${where?`<span class="vc-chip vc-where">${hl(where,q)}</span>`:""}${(()=>{if(volDone(v)||v.cls==="annulee")return "";const pv=arr&&posWanted(v,arr)?(posLoad(v),posVerdict(v)):null,unk=/retard|delay/i.test(v.st)&&dl==null;let c="";if(pv&&pv.stop)c=`<span class="vc-chip vpos ${pv.cls}">${esc(pv.short)}</span>`;else if(unk)c=`<span class="vc-chip vpos mid">retard, heure non connue</span>${pv?`<span class="vc-chip vpos ${pv.cls}">${esc(pv.short)}</span>`:""}`;else c=`<span class="vc-chip vcd" data-cd="${volMs(v.t)+(dl||0)*60e3}">${cdText(volMs(v.t)+(dl||0)*60e3)}</span>${pv?`<span class="vc-chip vpos ${pv.cls}">${esc(pv.short)}</span>`:""}`;return c})()}${volLink(v,arr)}<span class="vc-cie">${hl(v.cie,q)}${hd?" · "+hl(hd,q):""}</span>${v.reg?`<span class="vc-chip">${hl(fmtReg(v.reg),q)}${v.type?" · "+esc(v.type):""}</span>`:""}</div>
     ${arr?"":riskHtml(v)}${open?volDetail(v,arr):""}</div>`}
 /* vue rotations : arrivée + départ du même avion, rapprochés par compagnie, escale et numéros de vol voisins
    (AF 7342 → AF 7343), départ 20 min à 14 h après l'arrivée. Rapprochement probable, pas une donnée de l'aéroport. */
