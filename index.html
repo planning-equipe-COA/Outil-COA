@@ -1148,7 +1148,7 @@ const SYN=[["brouillard","lvp","lvo","visibilite","rvr","brume","fg"],["visibili
  ["autorise","autorisation","accord","autoriser"],["qui","autorise","accord"],["horaire","horaires","heures"],["heure","horaires","heures"],["contact","passerelle"],
  ["avitaillement","fuel","carburant"],["carburant","fuel","avitaillement"],["fuel","avitaillement","carburant"],["souffle","push","jet blast"],["mistral","vent"],["fixe","essai","essais","moteurs"]];
 const SYNM=new Map();SYN.forEach(g=>{SYNM.set(g[0],g)});
-const INTENTS=[[["metar","taf","meteo","vent","qnh","orage"],"wx","Météo"],[["frequence","frequences","atis"],"wx","Fréquences"],[["notam","notams"],"notam","NOTAM"],
+const INTENTS=[[["bruit","epndb","acoustique","acoustiques","couvre","nadp","inverseur","inverseurs"],"bruit","Bruit et nuit"],[["metar","taf","meteo","vent","qnh","orage"],"wx","Météo"],[["frequence","frequences","atis"],"wx","Fréquences"],[["notam","notams"],"notam","NOTAM"],
  [["lvp","lvo","brouillard","visibilite","rvr"],"lvp","LVP"],[["degivrage","givre","antigivrage","verglas","neige"],"givre","Dégivrage"],
  [["essai","essais","moteur","moteurs"],"essais","Essais moteurs"],[["ag","jet","prive","helico","evasan","nightstop","night-stop"],"agposte","Quel poste AG ?"],
  [["annule","annules","deroute","deroutes","retard","retards","situation"],"releve","Point de situation"],[["eta","estimee"],"eta","ETA depuis une ED"],
@@ -1300,6 +1300,42 @@ function essaisNow(){const f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",min
   const Q=qfuProb(),L=essaisLive(),q=Q?Q.calm?`vent calme : QFU décidé par la tour`:`QFU probable d'après le vent (${Q.dir}° ${Q.kt} kt) : <b>${Q.q}</b> · à confirmer avec la tour`:"";
   const where=L?`<div class="ewhere"><div><small>Au ralenti plus de 5 min</small><b>${esc(L.ralenti)}</b><span>poste attribué par le CdQ</span></div><div><small>En puissance${Q&&!Q.calm?` · QFU ${Q.q} probable`:""}</small><b>${esc(Q&&!Q.calm?(Q.q==="31"?L.q31:L.q13):"QFU 31 : "+L.q31)}</b><span>${Q&&!Q.calm?`si QFU ${Q.q==="31"?"13":"31"} : ${esc(Q.q==="31"?L.q13:L.q31)}`:`QFU 13 : ${esc(L.q13)}`} · tour + FLYCO</span></div></div>`:"";
   return `<div class="enow ${ok?"ok":"no"}"><b>${ok?"Essais possibles maintenant":"Essais interdits maintenant"}</b><span>${ok?`avec l'accord du PCE · encore ${d} (jusqu'à 22 h)`:`jusqu'à 6 h (dans ${d}) · sauf départ du poste avant 7 h`}</span>${q?`<small>${q}</small>`:""}${where}</div>`}
+/* ---------- Bruit et restrictions de nuit à MRS (demandé le 4 déc. 2026) : sources publiques — arrêté du 3 mai 2012 portant
+   restriction d'exploitation de Marseille-Provence, AIP France AD 2 LFML.21 (cycle du 19 mars 2026), arrêté du 21 mars 2022 (groupes
+   acoustiques de la TNSA). Heures locales. Tuile dynamique : jour / nuit, temps restant, piste préférentielle de nuit selon le vent. */
+function bruitNow(){const m=parisMin(),nuit=m>=1320||m<360,pref=m>=1380||m<360,left=nuit?(m>=1320?1800-m:360-m):1320-m,d=`${Math.floor(left/60)} h ${String(left%60).padStart(2,"0")}`;
+  let vent=null;if(WX.metar){const w=/(\d{3}|VRB)(\d{2,3})(G\d+)?KT/.exec(WX.metar);if(w)vent={kt:+w[2],dir:w[1]}}
+  return {m,nuit,pref,left,d,vent,calm:vent?vent.kt<=5:null}}
+function bruitBanner(){const B=bruitNow();
+  return `<div class="enow ${B.nuit?"no":"ok"}"><b>${B.nuit?"Restrictions de nuit en vigueur":"Jour : pas de restriction de marge acoustique"}</b>
+    <span>${B.nuit?`jusqu'à 6 h (dans ${B.d}), heure locale`:`restrictions de nuit à 22 h (dans ${B.d})`}</span>
+    <div class="ewhere"><div><small>Turboréacteurs (chapitre 3)</small><b>${B.nuit?"marge ≥ 10 EPNdB":"pas de seuil"}</b><span>${B.nuit?"en dessous : ni atterrissage, ni départ du poste":"de 22 h à 6 h : marge cumulée ≥ 10"}</span></div>
+    <div><small>Turbopropulseurs</small><b>${B.nuit?"marge ≥ 8 EPNdB":"pas de seuil"}</b><span>${B.nuit?"en dessous : interdits":"de 22 h à 6 h : marge cumulée ≥ 8"}</span></div>
+    <div><small>Essais moteurs</small><b>${B.nuit?"interdits":"possibles"}</b><span>${B.nuit?"sauf départ prévu avant 7 h":"accord du PCE, interdits 22 h – 6 h"}</span></div>
+    <div><small>Piste préférentielle (23 h – 6 h)</small><b>${B.pref?(B.calm===false?"non (vent > 5 kt)":"arrivées 13 · départs 31"):"pas maintenant"}</b><span>${B.pref?(B.vent?`vent ${B.vent.dir}° ${B.vent.kt} kt · `:"")+"si trafic faible et vent ≤ 5 kt":"de 23 h à 6 h, si trafic faible et vent ≤ 5 kt"}</span></div></div></div>`}
+const GROUPES_AC=[["1","Tous les autres (dont chapitre 2, et chapitre 3 à marge < 10)","no"],["2","Chapitres 3, 4, 5 : marge cumulée de 10 à moins de 13 EPNdB","no"],["3","Chapitres 3, 4, 5 : de 13 à moins de 17 EPNdB","mid"],["4","Chapitres 3, 4, 5 ou 14 : de 17 à moins de 20 EPNdB","ok"],["5","Chapitres 3, 4, 5 ou 14 : 20 EPNdB ou plus","ok"],["6","Avions légers (chapitres 6, 8, 10, 11), sans marge exigée","ok"]];
+function bruitView(q){const c={ok:"ok",mid:"mid",no:"no"};
+  return bruitBanner()+`
+  <h2>Restrictions de nuit (22 h – 6 h locales)</h2>
+  <div class="rlvr no" style="cursor:default"><b>Turboréacteurs certifiés chapitre 3, marge cumulée &lt; 10 EPNdB</b><span>Ne peuvent ni atterrir, ni quitter le poste de stationnement pour décoller.</span></div>
+  <div class="rlvr no" style="cursor:default"><b>Turbopropulseurs (chapitres 2, 3 ou 5), marge cumulée &lt; 8 EPNdB</b><span>Même interdiction de 22 h à 6 h.</span></div>
+  <div class="rlvr no" style="cursor:default"><b>Turboréacteurs chapitre 2 (non conformes au chapitre 3)</b><span>Interdits de jour comme de nuit.</span></div>
+  <div class="rlvr mid" style="cursor:default"><b>Essais moteurs</b><span>Interdits de 22 h à 6 h, sauf départ prévu avant 7 h. <button class="glink" data-gotab="essais">Essais moteurs</button></span></div>
+  <div class="rlvr ok" style="cursor:default"><b>Exemptions</b><span>Vols sanitaires, humanitaires, de sécurité civile, d'urgence et gouvernementaux. Le commandant de bord ne peut déroger que pour la sécurité du vol ; le ministre chargé de l'aviation civile peut accorder des dérogations exceptionnelles.</span></div>
+  <h2>Procédures moindre bruit (AIP AD 2 LFML.21)</h2>
+  <table class="ftab"><tr><td>Piste préférentielle de nuit</td><td>23 h – 6 h, trafic faible et vent ≤ 5 kt : <b>atterrissages piste 13, décollages piste 31</b>, sauf nécessité opérationnelle</td></tr>
+  <tr><td>Départ piste 13L</td><td>Décollage depuis <b>C1</b>, sauf nécessité opérationnelle</td></tr>
+  <tr><td>Départs</td><td>Procédure moindre bruit du manuel d'exploitation ; piste 13 : <b>NADP 1 jusqu'à 3 000 ft</b> ; suivi des SID obligatoire (pas d'écart sous 5 000 ft sauf au-dessus de la mer ou pour l'espacement)</td></tr>
+  <tr><td>Arrivées</td><td>ILS 31R : <b>pas de survol de Marseille</b> à l'est du radial 177° de MRM ; à vue : carte ENV 01</td></tr>
+  <tr><td>Inversion de poussée</td><td>Au-delà du ralenti seulement pour des raisons opérationnelles ou de sécurité</td></tr>
+  <tr><td>APU</td><td>Départ : 10 min avant la SOBT (poste équipé) ou 30 min · arrivée : 10 min, sinon 15 min (&lt; 140 t) ou 30 min (≥ 140 t). <button class="glink" data-openproc="APU">Fiche APU</button></td></tr>
+  <tr><td>Vols d'entraînement</td><td>Réacteurs et multimoteurs : <b>7 h – 22 h</b>, sur demande préalable au SNA-SSE ; monomoteurs et hélicoptères : accord de PROVENCE APP</td></tr></table>
+  <h2>Marge acoustique et groupes acoustiques</h2>
+  <p class="sub" style="margin-top:0">La <b>marge acoustique cumulée</b> (en EPNdB) est la somme, aux trois points de mesure de la certification (approche, survol, latéral), des écarts entre le bruit certifié de l'avion et la limite du chapitre 3 de l'OACI. Plus elle est grande, plus l'avion est silencieux. Elle dépend du certificat de chaque avion : la compagnie doit la publier dans son manuel d'exploitation. Calcul : calculateur DGAC CARAMEL.</p>
+  <table class="ftab"><tr><th>Groupe</th><th>Critère (TNSA)</th></tr>${GROUPES_AC.map(r=>`<tr><td class="code" style="color:${{ok:"#2e7d32",mid:"#b07800",no:"#c62828"}[r[2]]}">${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
+  <p class="sub">Les groupes servent au calcul de la taxe sur les nuisances sonores aériennes (TNSA) et de la redevance d'atterrissage, modulées selon l'heure : jour 6 h – 18 h, soir 18 h – 22 h, nuit 22 h – 6 h.</p>
+  <div class="info">Projet, pas en vigueur : en juillet 2026, la préfecture a proposé de n'autoriser la nuit que les avions de marge ≥ 13 EPNdB (22 h – 0 h et 2 h – 6 h) et ≥ 17 EPNdB (0 h – 2 h). À surveiller : un nouvel arrêté remplacerait ces chiffres.</div>
+  <p class="sub">Sources : arrêté du 3 mai 2012 portant restriction d'exploitation de l'aérodrome de Marseille-Provence ; AIP France AD 2 LFML.21 ; arrêté du 21 mars 2022 (groupes acoustiques). Les textes officiels font foi.</p>`}
 /* lieux d'essai (champ live de la fiche chiffrée) et QFU probable d'après le vent du METAR (piste 13/31, axe 310°) */
 function essaisLive(){const p=(PROC.items||[]).find(x=>x.live&&x.live.ralenti);return p?p.live:null}
 function qfuProb(){if(!WX.metar)return null;const w=/(\d{3}|VRB)(\d{2,3})(G\d+)?KT/.exec(WX.metar);if(!w)return null;const kt=+w[2];if(w[1]==="VRB"||kt<=3)return {calm:true,kt};
@@ -1659,7 +1695,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1670,7 +1706,7 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["Référentiels",[["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
-  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
+  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","Décoder un message","ASM, SSM, MVT, SAM / SRM / SLC…"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"],["grf","État de piste (GRF)","RWYCC 0 à 6, SNOWTAM"],["sslia","Catégories SSLIA","Niveau incendie requis par avion"],["imp","Codes IMP (cargo)","RFL, RCM, AVI, PER, lithium…"],["sts","STS/ plan de vol","MEDEVAC, HOSP, HEAD, SAR…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
@@ -1687,6 +1723,7 @@ const HELP={
  wx:"<b>Météo de Marseille.</b> METAR (observation) et TAF (prévision) décodés, alertes vent, orages et visibilité, lever et coucher du soleil, fréquences utiles. Mise à jour automatique.",
  releve:"<b>Point de situation.</b> Météo, trafic inattendu, vols annulés, déroutés et retardés, NOTAM, mouvements jusqu'à la fin de la vacation, et tes notes personnelles (AOG…). Affiché aussi sur l'accueil autour de 6 h, 14 h et 22 h.",
  agposte:"<b>Quel poste AG ?</b> Choisis avion ou hélico, la masse, la durée, EVASAN ou mouvement de nuit : les postes du guide AG s'affichent, conseillés d'abord.",
+ bruit:"<b>Bruit et restrictions de nuit à MRS.</b> Ce qui est interdit maintenant (marges acoustiques, essais moteurs, piste préférentielle), procédures moindre bruit et groupes acoustiques.",
  essais:"<b>Essais moteurs.</b> La fiche de procédure ouverte directement (protégée par le code du MUA).",
  lvp:"<b>LVP (faible visibilité).</b> Risque calculé par l'appli pour les 12 prochaines heures (METAR, TAF, prévision des modèles), seuils et accès direct à la procédure. La tour décide de l'activation.",
  givre:"<b>Dégivrage / antigivrage.</b> Risque calculé par l'appli pour le matin (02Z–09Z : demain matin en journée, ce matin après minuit) : gel, givre, neige, pluie froide, et accès direct à la procédure hiver.",
@@ -1709,7 +1746,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 /* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
 const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
 function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
@@ -1790,6 +1827,7 @@ const TI={
  lfml:'<path d="M4 20 20 4M7 21h10M12 3v4"/><circle cx="12" cy="12" r="2"/>',
  releve:'<path d="M8 4h8v3H8zM6 5.5H4.5v15h15v-15H18"/><path d="M8 12h8M8 16h5"/>',
  agposte:'<path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5M8.5 9.5h7"/>',
+ bruit:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
  essais:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4V4.5M13.4 12.8l5 3M10.6 12.8l-5 3"/>',
  lvp:'<path d="M4 8h16M2.5 12h19M4 16h16M6 20h12"/><path d="M8 4.5h8"/>',
  givre:'<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
@@ -2636,6 +2674,8 @@ function liveTiles(){const o={};
   const off=parisOffset(new Date());o.calc=`Calculatrice · Marseille = Z + ${off/60} h`;
   /* tuiles allongées (3 déc. 2026, demandé : plus d'info, sur la hauteur de deux tuiles) */
   const tr=(a,b,c)=>`<div class="ttr${c?" "+c:""}"><span>${a}</span><b>${b}</b></div>`;
+  try{const B=bruitNow();o.bruit=B.nuit?`<b style="color:#c62828">Nuit : restrictions en vigueur</b> (jusqu'à 6 h)`:`<b style="color:#2e7d32">Jour</b> · restrictions à 22 h (dans ${B.d})`;
+    o._t_bruit=`<div class="tt"><div class="tts ${B.nuit?"no":"ok"}">${B.nuit?"Nuit : restrictions":"Jour : pas de restriction"}</div>${tr("Jets ch. 3",B.nuit?"marge ≥ 10":"libre",B.nuit?"":"")}${tr("Turbopropulseurs",B.nuit?"marge ≥ 8":"libre")}${tr("Essais moteurs",B.nuit?"interdits":"possibles",B.nuit?"dim":"")}${tr("Piste préf. 23–6 h",B.pref?(B.calm===false?"non (vent)":"arr 13 · dép 31"):"—",B.pref&&B.calm!==false?"hit":"")}<div class="ttn">${B.nuit?`jusqu'à 6 h (dans ${B.d})`:`nuit à 22 h (dans ${B.d})`}</div></div>`}catch(e){}
   try{const L=essaisLive(),Q=qfuProb(),lh=parisMin()/60;if(L){const ok=lh>=6&&lh<22,p=Q&&!Q.calm?Q.q:"";
     o._t_essais=`<div class="tt"><div class="tts ${ok?"ok":"no"}">${ok?"Possibles maintenant":"Interdits jusqu'à 6 h"}</div>${tr("Ralenti &gt; 5 min",esc(L.ralenti.replace("postes ","")))}${tr(`QFU 31${p==="31"?" ✓":""}`,esc(L.q31.replace("taxiway ","")),p==="31"?"hit":p?"dim":"")}${tr(`QFU 13${p==="13"?" ✓":""}`,esc(L.q13.replace("taxiway ","").replace(" ou piste 13R/31L entre E2 et E3"," ou piste E2–E3")),p==="13"?"hit":p?"dim":"")}<div class="ttn">${p?`QFU ${p} probable (vent)`:"QFU : selon la tour"}${ok?"":" · sauf départ &lt; 7 h"}</div></div>`}}catch(e){}
   try{if(WX.metar&&layGet().wx===false){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));const r1=lvpRisk(),r2=givreRisk();
@@ -3179,6 +3219,7 @@ function render(){
     case "ct":h=ctView(q);break;
     case "home":if(q){tab="all";return render()}h=homeView();break;
     case "agposte":h=agFinder();break;
+    case "bruit":h=bruitView(q);wxLoad();break;
     case "releve":h=releveCard(true);if(!VL.data||!volsFresh())volsLoad&&volsLoad();wxLoad();break;
     case "lvp":h=lvpCard(true)+`<div class="card"><h2>Seuils (procédure AMP)</h2><table class="tbl"><tr><td>Préparation des LVO</td><td><b>RVR ≤ 1 500 m</b> et/ou plafond <b>≤ 1 000 ft</b></td></tr><tr><td>LVO en vigueur</td><td><b>RVR &lt; 800 m</b> et/ou plafond <b>&lt; 300 ft</b></td></tr><tr><td>Fin des LVO</td><td>RVR ≥ 800 m et plafond ≥ 300 ft, amélioration attendue</td></tr><tr><td>Sous 350 m</td><td>Message 2 et follow-me (voir la fiche)</td></tr></table></div>`+wxRaw();wxLoad();break;
     case "givre":h=givreCard(true)+wxRaw();wxLoad();break;

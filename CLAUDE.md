@@ -230,6 +230,12 @@ L'utilisateur échange en français.
   pastille sur la carte + « Où est l'avion ? » dans le détail. Compte à rebours remplacé par « retard, heure non connue » si le statut dit
   retardé sans heure, ou par la pastille ADS-B si l'avion ne peut pas arriver. airlines.json : VL = Lufthansa City Airlines (LHX).
   **Worker à redéployer** (sinon pas de pastille, `relais pas à jour`).
+- **Bruit et nuit** (4 déc. 2026, demandé ; rubrique `bruit`, thème Plateforme MRS, tuile haute) : `bruitNow` / `bruitBanner` / `bruitView`.
+  Sources publiques : arrêté du 3 mai 2012 (22 h – 6 h : jets ch. 3 marge < 10 EPNdB et turbopropulseurs < 8 interdits à l'atterrissage
+  et au départ du poste ; ch. 2 interdits ; essais moteurs 22 h – 6 h sauf départ < 7 h ; exemptions), AIP AD 2 LFML.21 (piste
+  préférentielle 23 h – 6 h arr 13 / dép 31 si vent ≤ 5 kt, C1 en 13L, NADP 1 à 3 000 ft, ILS 31R pas à l'est du radial 177° MRM,
+  inverseurs, APU, entraînement 7 h – 22 h), arrêté du 21 mars 2022 (groupes acoustiques 1 à 6 de la TNSA). Encadré « projet, pas en
+  vigueur » : proposition préfectorale de juillet 2026 (13 EPNdB 22–0 h et 2–6 h, 17 EPNdB 0–2 h) : à mettre à jour si un arrêté paraît.
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
