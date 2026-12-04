@@ -190,6 +190,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 .ttr span{color:var(--mute);white-space:nowrap}.ttr b{text-align:right;font-weight:700}.ttr.hit{background:color-mix(in srgb,#2e7d32 13%,transparent);border-radius:6px;padding:2px 4px;border:0}.ttr.hit b,.ttr.hit span{color:#2e7d32}.ttr.dim{opacity:.55}
 .tts{font-weight:800;font-size:13px}.tts.ok{color:#2e7d32}.tts.no{color:#c62828}.ttz{display:flex;flex-direction:column;border-bottom:1px dashed var(--line);padding:2px 0}.ttz span{color:var(--mute);font-size:11.5px}.tile .ttz b{font-size:12.5px;font-weight:700;line-height:1.25}.tile .ttr b{font-size:12.5px}
 .ttc{font-weight:500;color:var(--mute);margin-left:4px;font-size:11px}.ttn{font-size:11.5px;color:var(--mute);margin-top:2px}
+#majBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:70;border:0;border-radius:99px;padding:10px 18px;background:var(--acc);color:#fff;font:inherit;font-size:15px;box-shadow:0 6px 20px #0005;white-space:nowrap}
 .glance{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .glt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
 .glg{display:grid;grid-template-columns:1fr;gap:6px}.gli{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--acc2)}
@@ -3291,7 +3292,14 @@ function render(){
   const vd=$("#vlDone");if(vd)vd.onchange=()=>{VL.done=vd.checked;render()};
 }
 render();
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});
+  /* nouvelle version reçue en arrière-plan (sw.js) : bandeau « Afficher » (4 déc. 2026) */
+  const majBar=()=>{if(document.getElementById("majBar"))return;const d=document.createElement("button");d.id="majBar";d.type="button";
+    d.innerHTML="Nouvelle version de l'appli · <b>Afficher</b>";d.onclick=async()=>{try{for(const k of await caches.keys())if(k.startsWith("coa-outils"))await (await caches.open(k)).delete("__maj__")}catch(x){}location.reload()};document.body.appendChild(d)};
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="maj")majBar()});try{navigator.serviceWorker.startMessages()}catch(x){}
+  /* le message peut partir avant que la page écoute : la copie garde aussi une marque « __maj__ » */
+  const majChk=async()=>{try{for(const k of await caches.keys())if(k.startsWith("coa-outils")&&await (await caches.open(k)).match("__maj__"))return majBar()}catch(x){}};
+  [1500,5000,15000].forEach(t=>setTimeout(majChk,t));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(majChk,2500)})}
 const SHARE_URL="https://planning-equipe-coa.github.io/Outil-COA/";
 /* notifications (Web Push par le relais : annulations, déroutements, retards ≥ 60 min, source en panne) */
 const PUSH_TYPES=[["annul","Vols annulés"],["derout","Arrivées déroutées"],["retard","Retards de 60 min ou plus"],["src","Source des vols en panne"],["notam","NOTAM importants : pistes, voies, postes, ILS (nouveau ou en vigueur)"],["meteo","Météo LFML : LVP, orage, vent fort (observés ou prévus d'ici 3 h), risque LVP ou dégivrage de 90 % ou plus"]];

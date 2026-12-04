@@ -290,8 +290,9 @@ L'utilisateur échange en français.
   adresse, « Envoyer le lien » (feuille de partage, sinon copie), aide installation, MUA (verrouiller), sauvegarde des contacts.
 - `airports.json` (OurAirports, domaine public : IATA, OACI, nom, ville, pays, type L/M/S, vols réguliers),
   `airlines.json`, `aircraft.json` (OpenFlights, ODbL, plus mis à jour). Un enregistrement par ligne.
-- `sw.js` — hors connexion, réseau d'abord puis copie ; caches `coa-outils-*` ; changer `CACHE` à chaque mise en ligne
-  qui ajoute un fichier. `manifest.json`, icônes `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (avion qui décolle
+- `sw.js` — **copie d'abord, mise à jour en arrière-plan** (4 déc. 2026 : ouverture lente en réseau d'abord) ; si index.html a changé,
+  message `maj` → bandeau `#majBar` « Nouvelle version · Afficher » (recharge). Caches `coa-outils-*` ; changer `CACHE` à chaque mise en ligne.
+  Conséquence : après une publication, l'appli s'ouvre d'abord sur l'ancienne version puis propose « Afficher ». `manifest.json`, icônes `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (avion qui décolle
   au-dessus d'une piste + « COA », fond violet ; demandé le 20 nov. 2026 ; `?v=2` dans les liens, à changer si l'icône change).
 
 ## Ajouts du 20 nov. 2026 (demandés)

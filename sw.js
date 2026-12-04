@@ -1,14 +1,26 @@
-// Boîte à outils COA — copie hors connexion (réseau d'abord, copie du téléphone si pas de réseau).
+// Boîte à outils COA — ouverture instantanée depuis la copie du téléphone, mise à jour en arrière-plan (4 déc. 2026 : l'ouverture
+// était longue, le réseau d'abord attendait index.html, airports.json et airlines.json à chaque lancement). Si index.html a changé,
+// la page reçoit {type:'maj'} et propose « Nouvelle version · Afficher ». Sans copie (1re ouverture) : réseau, puis copie.
 // Changer CACHE purge l'ancienne copie.
-const CACHE = 'coa-outils-v143';
+const CACHE = 'coa-outils-v144';
 const FILES = ['./', 'index.html', 'airports.json', 'airlines.json', 'aircraft.json', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('coa-outils') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+const isPage = r => r.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(r.url).pathname);
+async function tell() { await (await caches.open(CACHE)).put('__maj__', new Response(String(Date.now()))); (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ type: 'maj' })); }
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); } return res; })
-    .catch(() => caches.match(r, { ignoreSearch: true })));
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const key = isPage(r) ? './' : r, hit = await c.match(key, { ignoreSearch: true }), old = hit && isPage(r) ? hit.clone() : null; // copie avant de rendre hit à la page
+    // une requête de navigation ne peut pas être refaite avec des options : on redemande l'adresse
+    const net = fetch(isPage(r) ? new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(r, { cache: 'no-cache' })).then(async res => {
+      if (res.ok) { if (old) { const [a, b] = await Promise.all([old.text(), res.clone().text()]); if (a !== b) { await c.put('./', res.clone()); await c.put('index.html', res.clone()); tell(); return res; } }
+        await c.put(key, res.clone()); }
+      return res; });
+    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    return net.catch(() => caches.match(r, { ignoreSearch: true }));
+  }));
 });
 // notifications envoyées par le relais (annulations, déroutements, retards, panne de la source des vols)
 self.addEventListener('push', e => {
