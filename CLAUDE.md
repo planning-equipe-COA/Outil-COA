@@ -217,6 +217,13 @@ L'utilisateur échange en français.
   (tuile haute = 2), sa dernière tuile haute redevient normale (`noTall`).
 - **Codes transpondeur** (4 déc. 2026, demandé ; rubrique `squawk`, thème Codes et langage) : `SQK` (7700, 7600, 7500 en rouge ; 7400,
   0000 ; 2000, 7000, 1000, 1200), `squawkView`, aussi dans « Tout » pour un code à 4 chiffres connu ou les mots squawk / transpondeur.
+- **Package codes d'exploitation** (4 déc. 2026, demandé) : décodeur de messages (rubrique `asm`, renommée « Décoder un message ») qui
+  reconnaît aussi les **MVT** (`mvtDecode` : AD/AA/ED/EA/EB/NI/RR/FR, DL avec codes retard `DELAY`, PX, SI) et les **messages de créneau
+  Eurocontrol** (`slotDecode`, formats ADEXP « -TITLE » et OACI « (SAM-… ) » : SAM, SRM, SLC, SIP, SPA, SRJ, RFI, SWM, FLS, DES, REA,
+  FCM, ERR, REJ, ACK ; fenêtre CTOT −5/+10, retard dû au créneau, REGCAUSE = lieu D/A/E + code retard) via `opsMsgDecode` en tête
+  d'`asmDecode`. Rubriques `grf` (RWYCC 0–6 + décodage d'une ligne d'état de piste SNOWTAM, `grfDecode`), `sslia` (catégories OACI
+  annexe 14 tab. 9-1, calcul longueur / largeur, `ssliaCat`), `imp` (codes IMP cargo + 9 classes DG), `sts` (indicateurs STS/ case 18).
+  « Tout » : un code exact (RCM, MEDEVAC, SAM, RWYCC, SSLIA…) → `opsCodeHit`. Codes publics uniquement.
 - **Recherche vocale** (3 déc. 2026, demandée) : bouton micro dans la barre (`#micBtn`, caché si pas de SpeechRecognition),
   `fr-FR`, résultats en direct, « l v p » → LVP, « a 320 » → A320 ; messages si micro refusé / rien entendu (`#micTip`).
 - **Point de situation** (ex « Récap relève », renommé à la demande de Raph : la relève officielle est dans les outils du COA ;
