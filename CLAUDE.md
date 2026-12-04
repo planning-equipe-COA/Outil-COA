@@ -1,7 +1,8 @@
 # Boîte à outils COA
 
 > **RÈGLE AVANT CHAQUE PUBLICATION (3 déc. 2026, demandée par Raph) : lancer `node tools/check.mjs` et ne publier (git push)
-> que s'il affiche « Tout est bon ».** Il vérifie la syntaxe (index.html, sw.js, relais), que `CACHE` (sw.js) a changé si
+> que s'il affiche « Tout est bon ».** Enchaîner `node tools/check.mjs && git push` (jamais `check | tail && push` : le
+> code de sortie serait perdu ; arrivé le 4 déc. 2026). Il vérifie la syntaxe (index.html, sw.js, relais), que `CACHE` (sw.js) a changé si
 > l'appli a changé, puis, si Chrome est disponible (`cd tools && npm install` une fois ; `CHROME_PATH` sinon), chaque rubrique
 > + réglages à 390 et 320 px : aucune erreur JavaScript, aucun débordement. Sans Chrome (ex. session iPhone), la partie
 > navigateur est sautée : le dire à Raph et faire relancer le contrôle complet depuis le Mac.
