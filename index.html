@@ -50,7 +50,23 @@ nav button{flex:none;border:0;background:transparent;color:var(--mute);padding:7
 nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
 main{max-width:1000px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 .info{color:var(--mute);font-size:13px;margin:4px 2px 10px}
-.tabhelp{font-size:13px;line-height:1.45;color:var(--mute);border-left:3px solid var(--acc);padding:4px 10px;margin:2px 0 12px}
+.vctl{display:flex;flex-direction:column;gap:6px;margin:6px 0}.vctl2{display:flex;gap:8px;align-items:center}.vctl2 .seg{margin:0}
+.vopt{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}.vopt.on{border-color:var(--acc);color:var(--acc)}
+.vinfo{font-size:13px;color:var(--mute);margin:4px 2px 8px;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
+details.chgs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:6px 0}details.chgs>summary{cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px;list-style:none}
+details.chgs>summary::-webkit-details-marker{display:none}.chgs-mini{margin-left:auto;display:flex;align-items:flex-end;gap:2px;height:18px}.chgs-mini i{width:5px;background:var(--acc);border-radius:2px;opacity:.75}
+details.wxpd>summary{cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}.sheet.open{display:flex;animation:shfade .2s ease}
+.sheet-panel{width:100%;max-width:560px;background:var(--card);border-radius:20px 20px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:shup .28s cubic-bezier(.2,.8,.2,1)}
+.sheet-grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}.sheet-t{display:block;font-size:17px;margin-bottom:6px}
+.sheet-opts{display:flex;flex-direction:column}.sheet-opt{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}.sheet-opt input{width:20px;height:20px}
+@keyframes shup{from{transform:translateY(100%)}to{transform:none}}@keyframes shfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet.open,.sheet-panel{animation:none}}
+.tabhelp{font-size:13px;line-height:1.45;color:var(--mute);border-left:3px solid var(--acc);padding:4px 30px 4px 10px;margin:2px 0 12px;position:relative}
+.helpx{position:absolute;top:0;right:0;border:0;background:none;color:var(--mute);font-size:15px;padding:4px 6px;cursor:pointer}
+.helpq{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);font-weight:800;font-size:12.5px;margin:0 6px;cursor:pointer;padding:0}.helpq[hidden]{display:none}
+.refi{border:1px solid var(--line);background:none;color:var(--acc);border-radius:50%;width:26px;height:26px;font-size:15px;line-height:1;padding:0;cursor:pointer;vertical-align:middle;margin-left:4px}
+.refi.spin{animation:refspin .8s linear infinite}@keyframes refspin{to{transform:rotate(360deg)}}
 .tabhelp b{color:var(--ink)}
 .rcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;cursor:pointer}
 .rhead{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:0 2px 8px;font-size:14px}
@@ -465,7 +481,7 @@ html[data-theme=dark] #clk{--clk:#6fd39b;--clk2:#1b3328}
 #homeBtn,nav#tabs,#menuBtn,html[data-nav=menu] #menuBtn{display:none!important}
 #gear{margin-left:0!important;border-radius:999px!important}
 #q:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
-main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 #bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;border-top:1px solid var(--line);
   background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
   padding:6px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left))}
@@ -474,12 +490,25 @@ main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 #bnav svg{width:24px;height:24px;transition:transform .3s cubic-bezier(.2,.8,.2,1.5)}
 #bnav button.on{color:var(--acc)}
 #bnav button.on svg{transform:translateY(-1px) scale(1.1)}
+/* refonte (5 déc. 2026) : barre flottante, capsule qui glisse, fondu entre rubriques */
+#bnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:6px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:26px;
+  background:color-mix(in srgb,var(--card) 72%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.08) inset}
+#bnavIn{position:relative;width:100%}#bnavBtns{display:flex;justify-content:space-around;position:relative;z-index:1}
+#bnavBtns button{padding:7px 2px 5px;border-radius:20px}
+.bind{position:absolute;top:0;bottom:0;left:0;width:calc(100% / var(--bn,5));border-radius:20px;background:color-mix(in srgb,var(--acc) 15%,transparent);
+  transform:translateX(calc(var(--bi,0) * 100%));transition:transform .38s cubic-bezier(.3,1.3,.4,1)}
+main.tab-in>*{animation:tabIn .3s cubic-bezier(.2,.8,.2,1) both}@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bind{transition:none}main.tab-in>*{animation:none}}
+/* menu « Rubriques » : panneau qui monte du bas */
+#menu{display:flex;align-items:flex-end;padding:calc(60px + env(safe-area-inset-top)) 0 0}#menu.hide{display:none}
+#menu .card{width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;max-height:calc(100vh - 80px);overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom));animation:shup .28s cubic-bezier(.2,.8,.2,1)}
+#menu .card::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 10px}
 #bnav button:active svg{transform:scale(.88)}
 #bnav .bdot{position:absolute;top:3px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:#e5a000;box-shadow:0 0 0 2px var(--card);display:none}
 #bnav .bdot.urg{background:#e5484d}
 #bnav .bdot.show{display:block;animation:bdot 2s ease-in-out infinite}
 @keyframes bdot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-#menu{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+#menu{padding-bottom:0}
 /* alertes météo : une ligne sur l'accueil, couleurs douces en mode sombre */
 .wx1{display:flex;gap:8px;align-items:flex-start}
 .wxh{flex-wrap:wrap}.wxh b{white-space:nowrap}
@@ -1402,9 +1431,22 @@ function abInit(){ABMAP={};ABBR.forEach(([,k,v])=>{const toks=k.split(/\s*\/\s*/
   const keys=Object.keys(ABMAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[-]/g,"\\-"));
   ABRE=new RegExp("(?<![A-Za-z0-9À-ÿ-])("+keys.join("|")+")(?![A-Za-z0-9À-ÿ-])","g")}
 const ABTABS=new Set(["agposte","releve","essais","lvp","givre","home","mua","codes","vols","wx","notam","proc","lfml","ct","calc"]);
+/* explication en tête de rubrique (5 déc. 2026, refonte : « moins de texte, plus d'info ») : affichée à la 1re visite, puis
+   rangée derrière un petit « ? » en haut à droite (coa-help = rubriques déjà vues). */
+let HELPOPEN=null;
+function helpSeen(){try{return new Set(JSON.parse(store("coa-help")||"[]"))}catch(e){return new Set()}}
+function helpBlock(t){const seen=helpSeen(),first=!seen.has(t);if(first){seen.add(t);store("coa-help",JSON.stringify([...seen]))}
+  return first||HELPOPEN===t?`<p class="tabhelp">${HELP[t]}${first?' <span class="sub">(affiché la première fois ; ensuite : bouton « ? »)</span>':""}<button class="helpx" data-helpq="" aria-label="Fermer l'explication">✕</button></p>`
+    :""}
+function helpHead(q){let b=$("#helpHd");if(!b){b=document.createElement("button");b.id="helpHd";b.className="helpq";b.textContent="?";b.setAttribute("aria-label","Explication de la rubrique");
+    const t=$("h1 .ttl");t.after(b);b.onclick=()=>{HELPOPEN=HELPOPEN===tab?null:tab;render()}}
+  b.hidden=!(HELP[tab]&&tab!=="home"&&!q&&helpSeen().has(tab)&&HELPOPEN!==tab)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-helpq]");if(!b)return;HELPOPEN=b.dataset.helpq||null;render()});
+/* petits « i » (même refonte) : pas pour les sigles du quotidien COA, et un seul « i » par sigle et par écran */
+const ABCOMMON=new Set(["LVP","LVO","METAR","TAF","NOTAM","ATIS","QNH","QFE","AIRAC","MUA","COA","PCE","ILS","RVR","UTC","CTOT","TWR","AG","ETA","ETD","EOBT","TOBT","TSAT","SOBT","SIBT","AIBT","AOBT","APU","GPU","PMR","CDB","MRS","LFML","FL","QFU","NOSIG","CAVOK","SAMU","EVASAN","AOG","VIP","PAX","ULD","DGR","SSLIA","AMP","GRF","RWYCC","IATA","OACI","ICAO","NM","KT","FT","Z","LT","TWY","RWY"]);
 function abbrTips(root){
   if(!ABTABS.has(tab)||!root)return;if(!ABMAP)abInit();
-  [...root.children].forEach(card=>{const seen=new Set(),w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  const seen=new Set(ABCOMMON);[...root.children].forEach(card=>{const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
       const p=n.parentElement;if(!p||p.closest("input,textarea,select,option,button,a,pre,code,script,style,svg,h1,.abi,.tile,.tag,.mbadge,.tabhelp,[contenteditable]"))return NodeFilter.FILTER_REJECT;
       const t=n.nodeValue;if(!/[A-Z]{2}/.test(t))return NodeFilter.FILTER_REJECT;
       const L=(p.textContent.match(/[A-Za-zÀ-ÿ]/g)||[]).length,U=(p.textContent.match(/[A-Z]/g)||[]).length;if(L>40&&U/L>.6)return NodeFilter.FILTER_REJECT; // texte brut (METAR, NOTAM)
@@ -1467,7 +1509,7 @@ document.getElementById("perso").addEventListener("change",e=>{const t=e.target,
    et l'appli vérifie s'il existe une nouvelle version. Rien pendant le rangement de l'accueil ni avec un panneau ouvert. */
 (function(){const TH=70;let y0=null,dy=0,busy=false,el=null;
   const ui=()=>el||(el=Object.assign(document.createElement("div"),{id:"ptr",innerHTML:'<span class="ptr-i">↻</span><span class="ptr-t"></span>'}),document.body.append(el),el);
-  const blocked=()=>EDIT||busy||[...document.querySelectorAll("#viewer,#perso,#set,#menu,#daySheet")].some(x=>x&&!x.classList.contains("hide")&&getComputedStyle(x).display!=="none");
+  const blocked=()=>EDIT||busy||[...document.querySelectorAll("#viewer,#perso,#set,#menu,#daySheet,#vlSheet")].some(x=>x&&!x.classList.contains("hide")&&getComputedStyle(x).display!=="none");
   const show=(d,txt)=>{const u=ui(),p=Math.min(d,TH*1.6),hd=document.querySelector("header");u.style.top=((hd?hd.offsetHeight:90)+4)+"px";u.style.transform=`translate(-50%,${p-48}px)`;u.style.opacity=Math.min(1,d/TH);
     u.querySelector(".ptr-i").style.transform=`rotate(${d*4}deg)`;u.querySelector(".ptr-t").textContent=txt;u.classList.toggle("ready",d>=TH)};
   const hide=()=>{if(!el)return;el.style.transition="transform .25s, opacity .25s";el.style.transform="translate(-50%,-48px)";el.style.opacity=0;setTimeout(()=>{if(el)el.style.transition=""},260)};
@@ -1805,8 +1847,12 @@ function alertUrgent(k){try{if(k==="lvp")return lvpRisk().pct>=100;if(k==="givre
 function bdotOn(k){if(!["vols","wx","notam","lvp","givre"].includes(k))return false;const sg=bdotSig(k);if(!sg)return false;
   if(tab===k){try{localStorage.setItem("coa-seen-"+k,sg)}catch(e){}return false}
   let seen="";try{seen=localStorage.getItem("coa-seen-"+k)||""}catch(e){}return sg!==seen}
+/* barre d'onglets flottante (5 déc. 2026, même langage que le Planning PCE) : la capsule .bind est créée une fois et glisse
+   sous le bouton actif ; les boutons sont redessinés dans #bnavIn. */
 function bnavRender(){if(EDIT&&tab!=="home")EDIT=false;const BN=myBnav(),main=BN.some(([k])=>k===tab);
-  $("#bnav").innerHTML=BN.map(([k,l,ic])=>`<button type="button" data-b="${k}" class="${k===tab||(k==="more"&&!main)?"on":""}"${k===tab?' aria-current="page"':""}>${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'}${ic||TI[k]}</svg><span>${k==="more"&&!main?esc(BSHORT[tab]||tabName(tab)||l):l}</span><i class="bdot${bdotOn(k)?" show"+(alertUrgent(k)?" urg":""):""}"></i></button>`).join("")}
+  let host=$("#bnavIn");if(!host){$("#bnav").innerHTML='<div id="bnavIn"><i class="bind" aria-hidden="true"></i><div id="bnavBtns"></div></div>';host=$("#bnavIn")}
+  const idx=Math.max(0,BN.findIndex(([k])=>k===tab||(k==="more"&&!main)));host.style.setProperty("--bn",BN.length);host.querySelector(".bind").style.setProperty("--bi",idx);
+  $("#bnavBtns").innerHTML=BN.map(([k,l,ic])=>`<button type="button" data-b="${k}" class="${k===tab||(k==="more"&&!main)?"on":""}"${k===tab?' aria-current="page"':""}>${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'}${ic||TI[k]}</svg><span>${k==="more"&&!main?esc(BSHORT[tab]||tabName(tab)||l):l}</span><i class="bdot${bdotOn(k)?" show"+(alertUrgent(k)?" urg":""):""}"></i></button>`).join("")}
 $("#bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.b;
   if(k==="more"){openMenu();return}
   if(k===tab&&!$("#q").value){scrollTo({top:0,behavior:"smooth"});return}
@@ -2322,7 +2368,7 @@ function wxCard(full){
   const cell=(l,v)=>v?`<div><span>${l}</span>${esc(v)}</div>`:"";
   const wm=WX.metar.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);
   const vane=wm?`<span class="vane${wm[3]?" gust":""}${wm[1]==="VRB"?" vrb":""}" style="--d:${wm[1]==="VRB"?0:+wm[1]}deg" title="Vent ${esc(wm[1])}° ${+wm[2]} kt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M7 13l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:"";
-  return `<div class="wx"><div class="wxh">${vane}<b>Météo LFML</b><span class="sub">${esc(o.time)}</span>${full?'<button class="btn refresh" id="wxRefresh" style="margin-left:auto;font-size:12px;padding:4px 8px">Actualiser</button>':""}</div>
+  return `<div class="wx"><div class="wxh">${vane}<b>Météo LFML</b><span class="sub">${esc(o.time)}</span>${full?'<button class="refi" id="wxRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button>':""}</div>
   ${wxAlertBox(full)}
   <div class="wxgrid">${cell("Vent",o.wind)}${cell("Visibilité",o.vis)}${cell("Temps",o.wx.join(", "))}${cell("Nuages",o.clouds.join(", "))}${cell("Température",o.temp)}${cell("Point de rosée",o.dew)}${cell("QNH",o.qnh)}</div>
   ${o.trend?`<div class="sub" style="margin-top:6px">Tendance : ${esc(o.trend)}</div>`:""}
@@ -2586,9 +2632,10 @@ function wxpBlock(dir){if(!VL.data||VL.day!==0)return "";wxpLoad();const ids=wxp
     const ap=apOf(v.code);if(ap&&ap[1])(byIcao[ap[1]]||=[]).push([v,a])});
   const rows=Object.entries(byIcao).map(([ic,l])=>[ic,l,wxpEval(st[ic])]).filter(x=>x[2].lvl).sort((x,y)=>(x[2].lvl==="danger"?0:1)-(y[2].lvl==="danger"?0:1));
   const n=Object.keys(byIcao).length;
-  return `<div class="card" style="padding:8px 12px;margin:8px 0"><b>Météo des escales</b> <span class="sub">· ${dir==="arr"?"provenances":dir==="dep"?"destinations":"provenances et destinations"} des 6 prochaines heures · ${n} terrain${n>1?"s":""}</span>
+  const nd=rows.filter(x=>x[2].lvl==="danger").length;
+  return `<details class="card wxpd" style="padding:8px 12px;margin:8px 0"><summary><b>Météo des escales</b> <span class="sub">· ${rows.length?`<b style="color:${nd?"#c62828":"#b26a00"}">${rows.length} terrain${rows.length>1?"s":""} à surveiller</b>`:"rien de marquant"} sur ${n}</span></summary>
     ${rows.length?rows.map(([ic,l,e])=>{return `<div style="margin-top:6px;color:${e.lvl==="danger"?"#c62828":"#b26a00"}"><b>${esc(l[0][0].code)}</b> ${esc(l[0][0].ville)} <span class="u-ext" style="margin:0">${esc(ic)}${e.cat?" · "+esc(e.cat):""}</span> : ${esc(e.txt)}<div class="sub">${l.slice(0,4).map(([v,a])=>`${a?"↓":"↑"} ${esc(v.n)} ${esc(volZ(v.t))}Z`).join(" · ")}${l.length>4?" …":""}</div></div>`}).join(""):`<div class="sub" style="margin-top:4px">Rien de marquant sur ces terrains (visibilité, plafond, orage, neige, vent).</div>`}
-    <details style="margin-top:6px"><summary class="sub">METAR et TAF de tous ces terrains</summary>${Object.keys(byIcao).sort().map(ic=>{const o=st[ic]||{};return `<div class="raw" style="margin-top:4px">${esc(o.metar||ic+" : pas de METAR")}${o.taf?"<br>"+esc(o.taf):""}</div>`}).join("")}<p class="sub">Source : aviationweather.gov (NOAA), relevé <span data-ago="${WXP.at}">il y a ${Math.round((now-WXP.at)/60e3)} min</span>. Aide à la lecture : les METAR et TAF bruts font foi.</p></details></div>`}
+    <details style="margin-top:6px"><summary class="sub">METAR et TAF de tous ces terrains</summary>${Object.keys(byIcao).sort().map(ic=>{const o=st[ic]||{};return `<div class="raw" style="margin-top:4px">${esc(o.metar||ic+" : pas de METAR")}${o.taf?"<br>"+esc(o.taf):""}</div>`}).join("")}<p class="sub">Source : aviationweather.gov (NOAA), relevé <span data-ago="${WXP.at}">il y a ${Math.round((now-WXP.at)/60e3)} min</span>. Aide à la lecture : les METAR et TAF bruts font foi.</p></details></details>`}
 function wxpLine(v){const ap=apOf(v.code);const o=ap&&WXP.data&&(WXP.data.st||{})[ap[1]];if(!o||!o.metar)return "";const e=wxpEval(o);
   return `<div><span class="sub">Météo ${esc(v.code)}</span> ${e.lvl?`<b style="color:${e.lvl==="danger"?"#c62828":"#b26a00"}">${esc(e.txt)}</b>`:"rien de marquant"}${e.cat?` <span class="u-ext" style="margin:0">${esc(e.cat)}</span>`:""}<div class="raw" style="margin-top:2px">${esc(o.metar)}</div></div>`}
 /* parcours d'un avion : tous ses passages connus à Marseille (immatriculation) */
@@ -2652,12 +2699,14 @@ function volsView(q){
   const nRot=rot?volsRotations(day).filter(r=>r.a&&r.d).length:0;
   const qr=q&&!VL.reg?([...D.arr,...D.dep].find(v=>v.reg&&v.reg.toLowerCase()===q.replace(/[-\s]/g,""))||{}).reg:"";
   const trk=VL.reg||qr?regTrack(VL.reg||qr):"";
-  const chg=!q&&!VL.focus&&VL.day===0&&!VL.reg?chargeHtml(Date.now(),Date.now()+8*3600e3):"";
-  return `${VL.fmsg?`<div class="info" style="border-color:var(--acc)">${esc(VL.fmsg)}</div>`:""}${volsHealth()}${trk}${q?"":volsFocus(q)}${chg?`<div class="card" style="padding:8px 12px;margin:8px 0"><b>Charge des 8 prochaines heures</b>${chg}</div>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" id="vlDir"><button data-v="arr" class="${arr?"on":""}">Arrivées</button><button data-v="rot" class="${rot?"on":""}">Arr. + Dép.</button><button data-v="dep" class="${!arr&&!rot?"on":""}">Départs</button></div>
-    <div class="seg" id="vlDay">${dl.map((l,i)=>`<button data-v="${i}" class="${VL.day===i?"on":""}">${l}</button>`).join("")}</div>
-    <label class="sub" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="vlDone"${VL.done?" checked":""}> ${rot?"rotations terminées":arr?"vols arrivés":"vols décollés"}${rot?"":` (${fini})`}</label>${!rot&&Array.isArray(D.ga)?`<label class="sub" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="vlAg"${VL.ag!==false?" checked":""}> hors tableau (AG, cargo…)${VL.ag!==false?` (${agRows(day,arr).length})`:""}</label>`:""}</div>
-  ${rot?`<div class="info">${nRot} rotations le ${day.split("-").reverse().join("/")} : arrivée ↓ et départ ↑ du même avion, reliés par l'immatriculation quand elle est connue${D.adb?` (${D.adb.hit??D.adb.n} vols avec immatriculation${D.adb.err?" · "+esc(D.adb.err):""})`:" (pas encore branchée)"}, sinon par compagnie, escale et numéros de vol (« probable »). Les vols sans rotation trouvée sont seuls. Site de l'aéroport mis à jour à ${/^\d{1,2}:\d{2}$/.test(D.maj||"")?esc(volZ(D.today+"T"+D.maj.padStart(5,"0")))+"Z":esc(D.maj||"?")}, relu <span data-ago="${VL.at}">il y a ${age} min</span> <button class="btn refresh" id="vlRefresh" style="font-size:12px;padding:3px 8px">Actualiser</button></div>
-  ${q?"":wxpBlock("rot")}<div class="rlist">${rots.map(r=>rotRow(r,q)).join("")||'<div class="info">Aucun vol.</div>'}</div>`:`<div class="info">${all} ${arr?"arrivées":"départs"} le ${day.split("-").reverse().join("/")}${canc?` · <b style="color:#c62828">${canc} annulé${canc>1?"s":""}</b>`:""}${(()=>{if(VL.day!==0||VL.focus==="annul")return "";const t=volsFocusList("annul").length;return t&&t!==canc?` · <button class="glink" data-vfocus="annul">${t} annulé${t>1?"s":""} aujourd'hui au total (arrivées + départs) : voir</button>`:""})()} · heures en Z (heure locale à côté) · touche un vol pour sa fiche · site de l'aéroport mis à jour à ${/^\d{1,2}:\d{2}$/.test(D.maj||"")?esc(volZ(D.today+"T"+D.maj.padStart(5,"0")))+"Z":esc(D.maj||"?")}, relu <span data-ago="${VL.at}">il y a ${age} min</span>${VL.err?" · "+esc(VL.err):""} <button class="btn refresh" id="vlRefresh" style="font-size:12px;padding:3px 8px">Actualiser</button></div>
+  const chg=(()=>{if(q||VL.focus||VL.day!==0||VL.reg)return null;const html=chargeHtml(Date.now(),Date.now()+8*3600e3);if(!html)return null;const B=chargeData(Date.now(),Date.now()+8*3600e3),pic=B.reduce((m,b)=>b.a+b.d>m.a+m.d?b:m,B[0]);
+    return {html,sum:`<b>Charge</b> · pic ${new Date(pic.t).toISOString().slice(11,13)}:00 Z · ${pic.a+pic.d} mvts<span class="chgs-mini">${B.map(b=>`<i style="height:${Math.round(4+(b.a+b.d)/Math.max(4,pic.a+pic.d)*14)}px"></i>`).join("")}</span>`}})();
+  return `${VL.fmsg?`<div class="info" style="border-color:var(--acc)">${esc(VL.fmsg)}</div>`:""}${volsHealth()}${trk}${q?"":volsFocus(q)}${chg?`<details class="chgs"${VL.chgOpen?" open":""}><summary>${chg.sum}</summary>${chg.html}</details>`:""}<div class="vctl"><div class="seg" id="vlDir" style="display:grid;width:100%"><button data-v="arr" class="${arr?"on":""}">Arrivées</button><button data-v="rot" class="${rot?"on":""}">Arr. + Dép.</button><button data-v="dep" class="${!arr&&!rot?"on":""}">Départs</button></div>
+    <div class="vctl2"><div class="seg" id="vlDay">${dl.map((l,i)=>`<button data-v="${i}" class="${VL.day===i?"on":""}">${l}</button>`).join("")}</div><button class="vopt${VL.done||VL.ag===false?" on":""}" id="vlOpt" aria-haspopup="dialog">Options${VL.done||VL.ag===false?" ·\u00a0modifiées":""}</button></div></div>
+  <div class="sheet${VL.opt?" open":""}" id="vlSheet" role="dialog" aria-label="Options d'affichage des vols"><div class="sheet-panel"><div class="sheet-grab"></div><b class="sheet-t">Afficher</b>
+    <div class="sheet-opts"><label class="sheet-opt"><input type="checkbox" id="vlDone"${VL.done?" checked":""}> ${rot?"rotations terminées":arr?"vols arrivés":"vols décollés"}${rot?"":` (${fini})`}</label>${!rot&&Array.isArray(D.ga)?`<label class="sheet-opt"><input type="checkbox" id="vlAg"${VL.ag!==false?" checked":""}> hors tableau (AG, cargo…)${VL.ag!==false?` (${agRows(day,arr).length})`:""}</label>`:""}</div><button class="btn p" id="vlSheetOk" style="width:100%;margin-top:12px">Terminé</button></div></div>
+  ${rot?`<div class="info">${nRot} rotations le ${day.split("-").reverse().join("/")} : arrivée ↓ et départ ↑ du même avion, reliés par l'immatriculation quand elle est connue${D.adb?` (${D.adb.hit??D.adb.n} vols avec immatriculation${D.adb.err?" · "+esc(D.adb.err):""})`:" (pas encore branchée)"}, sinon par compagnie, escale et numéros de vol (« probable »). Les vols sans rotation trouvée sont seuls. Site de l'aéroport mis à jour à ${/^\d{1,2}:\d{2}$/.test(D.maj||"")?esc(volZ(D.today+"T"+D.maj.padStart(5,"0")))+"Z":esc(D.maj||"?")}, relu <span data-ago="${VL.at}">il y a ${age} min</span> <button class="refi" id="vlRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button></div>
+  ${q?"":wxpBlock("rot")}<div class="rlist">${rots.map(r=>rotRow(r,q)).join("")||'<div class="info">Aucun vol.</div>'}</div>`:`<div class="vinfo">${all} ${arr?"arrivées":"départs"} ${VL.day?"demain":"aujourd'hui"}${canc?` · <b style="color:#c62828">${canc} annulé${canc>1?"s":""}</b>`:""}${(()=>{if(VL.day!==0||VL.focus==="annul")return "";const t=volsFocusList("annul").length;return t&&t!==canc?` · <button class="glink" data-vfocus="annul">${t} annulés au total : voir</button>`:""})()} · mis à jour à ${/^\d{1,2}:\d{2}$/.test(D.maj||"")?esc(volZ(D.today+"T"+D.maj.padStart(5,"0")))+"Z":esc(D.maj||"?")}${VL.err?" · "+esc(VL.err):""} <button class="refi" id="vlRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button></div>
   ${q?"":wxpBlock(arr?"arr":"dep")}<div class="vlist">${list.map(v=>volRow(v,arr,q)).join("")||'<div class="info">Aucun vol.</div>'}</div>`}
   <p class="sub">Source : tableau public des vols de l'aéroport Marseille Provence. Consultation seulement : horaires indicatifs, le GANTT et les messages compagnie font foi.${MUA.annu?"":" Déverrouille le MUA pour voir le poste au contact des portes."}</p>`;
 }
@@ -2731,7 +2780,7 @@ function notamView(q){
   const groups=NQG.map(([name,re])=>[name,[]]);
   list.forEach(n=>{const subj=(n.q||"").replace(/^Q/,"").slice(0,2);const i=NQG.findIndex(([,re])=>re.test(subj));groups[i<0?groups.length-1:i][1].push(n)});
   const age=Math.round((now-NT.at)/60e3);
-  return `<div class="info">${list.length} NOTAM en vigueur ou à venir pour LFML · mis à jour <span data-ago="${NT.at}">il y a ${age} min</span>${NT.err?" · "+esc(NT.err):""} <button class="btn refresh" id="ntRefresh" style="font-size:12px;padding:3px 8px">Actualiser</button></div>
+  return `<div class="info">${list.length} NOTAM en vigueur ou à venir pour LFML · mis à jour <span data-ago="${NT.at}">il y a ${age} min</span>${NT.err?" · "+esc(NT.err):""} <button class="refi" id="ntRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button></div>
   ${q?"":ntNowCard(list,now)}
   ${groups.filter(g=>g[1].length).map(([name,ns])=>`<details class="agrp"${q||/^(Postes|Voies|Pistes)/.test(name)?" open":""}><summary>${esc(name)} <span class="cnt">${ns.length}</span></summary><div class="abody">${ns.map(n=>{const c=NQC[(n.q||"").replace(/^Q/,"").slice(2,4)];const started=n.start&&new Date(n.start).getTime()>now;
     return `<div class="u-row" style="display:block;padding:8px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${hl(n.id,q)}</b>${c?`<span class="u-ext" style="margin:0">${esc(c)}</span>`:""}${started?'<span class="u-ext" style="margin:0;color:#b26a00">à venir</span>':""}<span class="sub">${!n.end||/PERM/i.test(n.end)?"depuis le "+esc(ntDate(n.start))+" · permanent":"du "+esc(ntDate(n.start))+" au "+esc(ntDate(n.end))}</span></div>
@@ -3210,6 +3259,7 @@ const SKEL=(n=3)=>`<div class="skel" aria-label="Chargement…">${Array.from({le
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===tab));
   $("#menuCur").textContent=tabName(tab);
+  try{helpHead(norm($("#q").value.trim()))}catch(e){}
   {const th=[...myThemes(),...THEMES].find(([,it])=>it.some(([k])=>k===tab)),it=th&&th[1].find(([k])=>k===tab),t=$("h1 .ttl");
    if(tab==="home"||!th){t.classList.remove("where");t.textContent="Boîte à outils COA"}
    else{t.classList.add("where");t.innerHTML=`<span class="tback" aria-hidden="true">‹</span><span class="tt"><small>${esc(th[0])}</small><span>${esc(it[1])}</span></span>`;t.title="Revenir à l'accueil"}}
@@ -3266,7 +3316,7 @@ function render(){
   /* l'animation d'apparition ne joue qu'en changeant de rubrique : les mises à jour (météo, vols, NOTAM qui arrivent) ne font plus
      clignoter la page (signalé le 27 nov. 2026 : 2-3 clignotements à l'ouverture) */
   if(tab===lastTab)out.classList.remove("enter");
-  out.innerHTML=(HELP[tab]&&!q?`<p class="tabhelp">${HELP[tab]}</p>`:"")+(q?"":quickView(tab))+h;
+  out.innerHTML=(HELP[tab]&&!q?helpBlock(tab):"")+(q?"":quickView(tab))+h;
   bnavRender();
   liveTick();
   if(tab!==lastTab){lastTab=tab;out.classList.remove("enter");void out.offsetWidth;out.classList.add("enter");clearTimeout(render._en);render._en=setTimeout(()=>out.classList.remove("enter"),650)}
@@ -3280,14 +3330,18 @@ function render(){
     const t=document.querySelector(`.home .tile[data-k="${k}"]`);if(!t)return;let h=t.closest(".tiles").previousElementSibling;if(!h||h.tagName!=="H2")h=t;
     const hd=document.querySelector("header"),y=h.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-8;
     scrollTo({top:Math.max(0,y),behavior:"instant"});t.classList.remove("back");void t.offsetWidth;t.classList.add("back")}))}
+  if(PREV_TAB!==tab){const o=$("#out");o.classList.remove("tab-in");void o.offsetWidth;o.classList.add("tab-in");clearTimeout(o._ti);o._ti=setTimeout(()=>o.classList.remove("tab-in"),400)}
   PREV_TAB=tab;
   {const ha=$("#homeAll");if(ha)ha.onclick=()=>{HOME_ALL=!HOME_ALL;render()}}
+  {const o=$("#vlOpt");if(o)o.onclick=()=>{VL.opt=true;render()};const ok=$("#vlSheetOk");if(ok)ok.onclick=()=>{VL.opt=false;render()};
+   const sh=$("#vlSheet");if(sh)sh.onclick=e=>{if(e.target===sh){VL.opt=false;render()}};
+   const cs=document.querySelector("details.chgs");if(cs)cs.ontoggle=()=>{VL.chgOpen=cs.open}}
   document.querySelectorAll("[data-follow]").forEach(b=>b.onclick=e=>{e.stopPropagation();b.textContent="…";followToggle(b.dataset.follow,b.dataset.farr==="1")});
   document.querySelectorAll("[data-vfocus]").forEach(b=>b.onclick=()=>{VL.focus=b.dataset.vfocus||null;if(VL.focus)VL.day=0;if(tab!=="vols"){tab="vols";location.hash="vols"}render();scrollTo(0,0)});
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{if(EDIT||e.target.closest("a,button:not(.tile)"))return;const ig=e.target.closest("[data-go]");if(ig&&ig!==b&&b.contains(ig))return;const g=b.dataset.go.split(":");tab=g[0];if(g[1]){VL.focus=g[1];VL.day=0}location.hash=tab;render();scrollTo(0,0)});
-  const wr=$("#wxRefresh");if(wr)wr.onclick=()=>{wr.textContent="…";wxLoad(true)};
-  const nr=$("#ntRefresh");if(nr)nr.onclick=()=>{nr.textContent="…";notamLoad(true)};
-  const vr=$("#vlRefresh");if(vr)vr.onclick=()=>{vr.textContent="…";volsLoad(true)};
+  const wr=$("#wxRefresh");if(wr)wr.onclick=()=>{wr.classList.add("spin");wxLoad(true)};
+  const nr=$("#ntRefresh");if(nr)nr.onclick=()=>{nr.classList.add("spin");notamLoad(true)};
+  const vr=$("#vlRefresh");if(vr)vr.onclick=()=>{vr.classList.add("spin");volsLoad(true)};
   document.querySelectorAll("#vlDir button").forEach(b=>b.onclick=()=>{VL.dir=b.dataset.v;VL.open=null;render()});
   {const ag=$("#vlAg");if(ag)ag.onchange=()=>{VL.ag=ag.checked;try{localStorage.setItem("coa-vl-ag",ag.checked?"1":"0")}catch(e){}render()}}
   document.querySelectorAll(".vrow").forEach(r=>{const go=e=>{if(e.target.closest("button,a"))return;VL.open=VL.open===r.dataset.vk?null:r.dataset.vk;if(tab!=="vols"){VL.keep=true;VL.dir=r.dataset.varr==="1"?"arr":r.dataset.varr==="2"?"rot":"dep";VL.day=r.dataset.vk.split("|")[1].slice(0,10)===VL.data.today?0:1;tab="vols";location.hash="vols"}render()};r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter")go(e)}});

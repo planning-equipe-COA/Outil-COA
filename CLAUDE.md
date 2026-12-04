@@ -695,4 +695,13 @@ L'utilisateur échange en français.
   lecture large, sinon /v2/reg (immatriculation avec tiret) 3 par appel et 30 par heure au plus, cache 10 min ; au-delà
   `far:true` (« pas dans un rayon de 250 NM »). Appli : `posLoad` met en file, `posFlush` envoie un seul appel (`fmtReg`), relecture
   3 min. Testé en local (tp8 : lecture large réelle de 379 avions).
+- **Refonte UX (5/12/2026, même esprit que la refonte du Planning PCE du 3/12 ; Raph : « tu peux modifier tous les points »)** :
+  - A. Moins de texte : explication de rubrique (`helpBlock`) affichée à la 1re visite (`coa-help`), ensuite bouton « ? » dans
+    l'en-tête (`helpHead`, `#helpHd`) ; petits « i » : pas pour les sigles du quotidien (`ABCOMMON`) et un seul par sigle et par
+    écran ; boutons « Actualiser » → icône ↻ discrète (`.refi`, « tirer vers le bas » reste le geste principal).
+  - B. Vols, la liste d'abord : une rangée Arrivées / Arr. + Dép. / Départs, puis Aujourd'hui / Demain + « Options » (panneau du
+    bas `#vlSheet` : vols terminés, hors tableau) ; ligne d'info courte (`.vinfo`) ; frise de charge repliée en une ligne
+    (`details.chgs`, mini-barres) ; météo des escales repliée avec compteur coloré (`details.wxpd`).
+  - C. Barre d'onglets flottante (`#bnavIn`, capsule `.bind` qui glisse, `--bi`), fondu entre rubriques (`main.tab-in`), menu
+    « Rubriques » en panneau du bas. Styles de panneau communs `.sheet`, `.sheet-panel`, `.sheet-grab`.
 
