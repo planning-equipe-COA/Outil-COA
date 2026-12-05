@@ -537,7 +537,7 @@ function riskEvents(R, sent, now) {
 // déclencheur cron « */5 * * * * ». Sans eux, rien n'est envoyé (le reste du worker marche normalement).
 // KV : « subs » = { id: { sub, prefs, at } }, « sent » = { clé d'alerte: horodatage } (gardé 36 h).
 const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com|[a-z0-9.-]+\.push\.apple\.com)$/;
-const PUSH_TYPES = ['annul', 'derout', 'retard', 'src', 'notam', 'meteo'];
+const PUSH_TYPES = ['annul', 'derout', 'retard', 'src', 'notam', 'meteo', 'lvp', 'ice'];
 const PUSH_MAX_SUBS = 35; // offre gratuite : 50 sous-requêtes par exécution (vols, NOTAM, météo + 1 par téléphone)
 const b64u = {
   enc: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
@@ -611,7 +611,8 @@ async function pushApi(request, origin, env, action) {
   if (action === 'sub') {
     if (!subs[id] && Object.keys(subs).length >= PUSH_MAX_SUBS) return json({ error: `liste pleine (${PUSH_MAX_SUBS} téléphones)` }, 409, origin);
     const link = linkOk(b.link) ? normLink(b.link) : '', mode = b.mode === 'shift' && link ? 'shift' : 'all';
-    subs[id] = { sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, prefs, mode, link, at: Date.now(), follow: (subs[id] && subs[id].follow) || [] };
+    const risk = {}; for (const k of ['lvp', 'ice']) { const v = +(b.risk && b.risk[k]); risk[k] = [50, 70, 90].includes(v) ? v : 70; }
+    subs[id] = { sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, prefs, mode, link, risk, rk: (subs[id] && subs[id].rk) || {}, at: Date.now(), follow: (subs[id] && subs[id].follow) || [] };
     await env.PUSH.put('subs', JSON.stringify(subs));
     return json({ ok: true, n: Object.keys(subs).length, prefs, mode: subs[id].mode }, 200, origin);
   }
@@ -688,7 +689,8 @@ async function pushRun(env) {
   let nl = null, wxo = null;
   try { nl = await notamsCached(env); if (nl) ev.push(...notamEvents(nl, sent, now)); } catch (e) {}
   try { wxo = ((await wxFetch(['LFML'])).st || {}).LFML; ev.push(...wxEvents(wxo, sent, now)); } catch (e) {}
-  try { if (wxo) ev.push(...riskEvents(riskCalc({ metar: wxo.metar || '', taf: wxo.taf || '', om: await omCached(env), at: now }), sent, now)); } catch (e) {}
+  // risques LVP / dégivrage : seuil choisi par chaque téléphone, envoyés seulement en service (5 déc. 2026, demandé) → boucle des abonnés
+  let RR = null; try { if (wxo) RR = riskCalc({ metar: wxo.metar || '', taf: wxo.taf || '', om: await omCached(env), at: now }); } catch (e) {}
   const first = !sent._init, fresh = ev.filter(e => !sent[e.k]);
   // NOTAM gardés 90 jours (sinon un NOTAM long redeviendrait « nouveau »), le reste 36 h
   for (const k of Object.keys(sent)) if (k[0] !== '_' && !/\|o(n|ff)$/.test(k) && now - sent[k] > (/^n[na]\|/.test(k) ? 90 * 86400e3 : 36 * 3600e3)) delete sent[k];
@@ -721,7 +723,7 @@ async function pushRun(env) {
   const shiftCache = {};
   const shiftsOf = async l => l in shiftCache ? shiftCache[l] : (shiftCache[l] = JSON.parse(await env.PUSH.get('shifts:' + l) || 'null'));
   if (!first) for (const [id, s] of Object.entries(subs)) {
-    const prefs = s.prefs || PUSH_TYPES;
+    const prefs = (s.prefs || PUSH_TYPES).concat(s.prefs && s.prefs.includes('meteo') && !s.risk ? ['lvp', 'ice'] : []);
     let mine = fresh.filter(e => prefs.includes(e.type)), brief = [];
     // mode « en service » : rien hors service ; résumé à la prise de service (ce qui a pu tomber pendant le repos)
     if (s.mode === 'shift' && s.link) {
@@ -732,6 +734,19 @@ async function pushRun(env) {
         else if (now <= w[0] + 30 * 60e3 && !sent['ps|' + s.link + '|' + w[0]]) { sent['ps|' + s.link + '|' + w[0]] = now; brief = briefing(prefs, nl, wxo, now, w[1]); }
       }
     }
+    // risques LVP / dégivrage (types 'lvp' / 'ice') : seuil du téléphone (50, 70 ou 90 %), seulement pendant un service connu
+    // (horaires du Planning COA ou jours cochés ; sans horaires reçus : à toute heure). Un épisode = une alerte ; fin quand le risque
+    // repasse 20 points sous le seuil ; nouvelle alerte au plus tôt 2 h après.
+    if (RR) { const sh = s.link ? await shiftsOf(s.link).catch(() => null) : null, onDuty = !(sh && sh.win && sh.win.length) || !!sh.win.find(x => inWin(x, now));
+      s.rk = s.rk || {};
+      for (const [k, r, lab] of [['lvp', RR.lvp, 'Risque LVP sur 12 h'], ['ice', RR.ice, 'Risque dégivrage ' + (RR.ice && RR.ice.label || '')]]) {
+        if (!prefs.includes(k) || !r || !r.ok) continue; const thr = (s.risk && +s.risk[k]) || 70, st = s.rk[k] || {};
+        if (r.pct < thr - 20) { if (st.on) { s.rk[k] = { off: now }; changed = true; } continue; }
+        if (r.pct < thr || st.on || !onDuty || now - (st.off || 0) < 2 * 3600e3) continue;
+        s.rk[k] = { on: now }; changed = true;
+        const zf = t => String(t).replace(/\b(\d{2})Z\s?[–-]\s?(\d{2})Z\b/g, '$1:00–$2:00 Z').replace(/\b(\d{2})Z\b/g, '$1:00 Z');
+        mine.push({ type: 'meteo', txt: `LFML : ${lab} ${r.pct} %${r.reasons && r.reasons[0] ? ' (' + zf(r.reasons[0][1]) + ')' : ''}` });
+      } }
     if (!mine.length && !brief.length) continue;
     const kinds = [...new Set(mine.map(e => e.type === 'notam' ? 'notam' : e.type === 'meteo' ? 'wx' : 'vols'))];
     const name = kinds.length > 1 ? 'Boîte à outils COA' : { notam: 'NOTAM LFML', wx: 'Météo LFML', vols: 'Vols MRS' }[kinds[0]];

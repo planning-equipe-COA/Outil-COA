@@ -1232,7 +1232,7 @@ function snippet(r){const lines=r.s.body.split("\n").map(l=>l.replace(/^\s*[-|#>
 /* « Réponse rapide » (demandée le 3 déc. 2026 : réactivité, ne pas relire trois documents) : en tête des résultats, un encadré avec
    le passage qui répond le mieux (affiché en entier), le bandeau en direct de la fiche et ses points clés (résumé « En un coup d'œil »,
    ceux qui contiennent les mots cherchés d'abord). Les autres passages restent en dessous. */
-function liveBanner(p){return /essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpNow()+lvpPhaseCard():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}
+function liveBanner(p){return /essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpPhaseCard()+lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}
 /* « L'essentiel » (3 déc. 2026) : assistant LOCAL, sans IA externe (les fiches restent sur le téléphone, choix de Raph), sur le
    principe de l'« Assistant parking » du GANTT (score expliqué). Le type de question est reconnu (durée, qui, où, quand, interdit,
    seuil, combien), chaque phrase des meilleurs passages est notée (mots de la question + présence du type de réponse attendu), et
@@ -1262,6 +1262,14 @@ const looksLikeQuestion=q=>!!qType(q)||words(q).filter(w=>!STOP.has(w)).length>=
 /* carte-réponse (3 déc. 2026, demandé : « une réponse rapide et claire sur une carte, avec les points principaux, pas des liens
    vers les documents ») : la réponse (phrase des fiches), la situation en direct, 3 à 5 points principaux ; la fiche source en
    petit en bas. Tout est calculé sur le téléphone, rien n'est envoyé. */
+
+/* Encadré « situation » en tête de toute recherche (5 déc. 2026, demandé : « LVP » cherché depuis une rubrique ne donnait que des liens) :
+   pour un sujet sans fiche (bruit, météo, point de situation) la carte en direct de la rubrique ; sinon la réponse rapide de la fiche. */
+function topicKey(q){const W=new Set(words(q));const h=INTENTS.find(([ws,k])=>["bruit","wx","releve"].includes(k)&&ws.some(w=>W.has(w)));return h?h[1]:""}
+function topicBox(q){const k=topicKey(q);if(!k)return "";try{
+  const body=k==="bruit"?bruitBanner():k==="wx"?wxCard(false):releveCard(false),lab={bruit:"Bruit et nuit",wx:"Météo LFML",releve:"Point de situation"}[k];
+  return `<div class="answer"><div class="anst">En ce moment <span class="ans-ty">${lab}</span></div>${body}<p class="ans-src"><button class="ans-open" data-gotab="${k}">ouvrir ${esc(lab)}</button></p></div>`}catch(e){return ""}}
+function topBox(q){const t=topicBox(q);if(t)return t;try{return answerBox(q).html}catch(e){return ""}}
 function answerBox(q){const R=ficheSearch(q,8);if(!R.length||R[0].sc<12)return {html:"",rest:R};const top=R[0],p=top.s.p,M=[...top.marks];
   const has=t=>{const n=" "+norm(t)+" ";return M.some(m=>n.includes(m))},b=t=>markWords(t,top.marks).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
   const E=essData(q,R),G=qGroups(q),tw=new Set(words(p.title+" "+p.cat)),generic=G.length<=1&&G.some(g=>g.forms.some(f=>tw.has(f)));
@@ -1275,8 +1283,9 @@ function answerBox(q){const R=ficheSearch(q,8);if(!R.length||R[0].sc<12)return {
   const T=E&&E.T,src=E&&E.lead?E.lead.r:top;
   const html=`<div class="answer"><div class="anst">Réponse rapide${T?` <span class="ans-ty">${esc(T[1])}</span>`:""}</div>
     <div class="ansf">${esc(src.s.p.title)}${src.s.sec!==0&&src.s.sec!=="i"&&src.s.sec!=="ag"?` <span class="ans-sec">· ${esc(src.s.title)}</span>`:""}</div>
+    ${generic?liveBanner(p):""}
     ${E&&E.lead?`<div class="ans-lead">${E.lead.hl}</div>`:""}
-    ${liveBanner(p)}
+    ${generic?"":liveBanner(p)}
     ${top.s.sec==="ag"?`<div class="ans-lead" style="font-size:15px">Pour choisir un poste selon l'avion, la durée et l'EVASAN : <button class="glink" data-gotab="agposte">Quel poste AG ?</button></div>`:""}
     ${pts.length?`<div class="ansk"><div class="ansk-t">Points principaux</div>${pts.slice(0,5).map(o=>`<div class="anskr${o.hit?" hit":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[o.ico]||GLI.flag}</svg><div>${o.lab?`<small>${esc(o.lab)}</small>`:""}${o.t}</div></div>`).join("")}</div>`:""}
     <p class="ans-src">D'après la fiche « ${esc(src.s.p.title)} », qui fait foi · <button class="ans-open" data-psec="${src.s.p.id}|${src.s.sec}">voir la fiche</button></p></div>`;
@@ -1324,7 +1333,7 @@ function lvpPhases(){const p=(PROC.items||[]).find(x=>x.live&&x.live.phases);ret
 function lvpPhaseCard(){const L=lvpPhases();if(!L)return "";const A=lvpAuto(),man=lvpManual(),id=man||(A?A.id:"normal"),ph=L.phases.find(x=>x.id===id),ord=["prep","lvo","350","150"];
   const b=(v,l)=>`<button class="apub${(v==="auto"?!man:man===v)?" on":""}" data-lvph="${v}">${l}</button>`;
   const prev=ord.indexOf(id)>0?L.phases.filter(x=>ord.indexOf(x.id)>=0&&ord.indexOf(x.id)<ord.indexOf(id)):[];
-  const mes=A?`${A.r13!=null?`RVR 13L ${A.r13} m`:A.rvr!=null?`RVR ${A.rvr} m`:A.vis!=null?`visibilité ${A.vis} m`:""}${A.ceil!=null?` · plafond ${A.ceil?A.ceil+" ft":"non mesuré (VV///)"}`:""}`:"pas de METAR";
+  const mes=A?`${A.r13!=null?`RVR 13L ${A.r13} m`:A.rvr!=null?`RVR ${A.rvr} m`:A.vis!=null?`visibilité ${A.vis} m`:""}`:"pas de METAR";
   return `<div class="lvph-card ${id}"><div class="apur" style="flex-wrap:wrap">${b("auto","Auto")}${b("prep","Prépa")}${b("lvo","LVP")}${b("350","< 350")}${b("150","< 150")}${b("fin","Fin")}</div>
     <div class="lvph-t">${ph?esc(ph.t):"Conditions normales"}</div><div class="sub" style="margin:0 0 6px">${ph?esc(ph.s)+" · ":""}${man?"choisi à la main":"d'après le METAR"} : ${esc(mes)}</div>${lvpWhy(A)}
     ${ph?`<div class="lvph-pce"><b>PCE</b> ${esc(ph.pce)}</div><ul class="lvph-a">${ph.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${ph.c?`<div class="sub"><b>Circulation :</b> ${esc(ph.c)}</div>`:""}`:`<p class="sub">Aucune mesure LVP. Choisis une phase si la tour l'annonce.</p>`}
@@ -1332,10 +1341,8 @@ function lvpPhaseCard(){const L=lvpPhases();if(!L)return "";const A=lvpAuto(),ma
     <div class="sub" style="font-size:12px;margin-top:4px">${esc(L.src)}. La tour (chef de tour) annonce les phases.</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lvph]");if(!b)return;const v=b.dataset.lvph;if(v==="auto")store("coa-lvp-ph","");else store("coa-lvp-ph",JSON.stringify({id:v,at:Date.now()}));render()});
 function lvpNow(){const r=lvpRisk();let ph="Conditions normales",cls="ok";
-  if(WX.metar){const o=wxTok(WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/)[0].split(/\s+/));
-    if(o.vis!=null&&o.vis<350){ph="Sous 350 m (METAR)";cls="no"}else if((o.vis!=null&&o.vis<800)||(o.ceil!=null&&o.ceil<300)){ph="Critères LVO atteints (METAR)";cls="no"}
-    else if((o.vis!=null&&o.vis<=1500)||(o.ceil!=null&&o.ceil<=1000)){ph="Phase de préparation des LVO (METAR)";cls="mid"}}
-  return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""}</span><small>Le METAR donne la visibilité, pas le RVR : la tour décide.</small></div>`}
+  {const A=lvpAuto(),id=lvpManual()||(A?A.id:"normal");ph={prep:"Préparation des LVP",lvo:"LVP en vigueur",350:"LVP · RVR sous 350 m",150:"LVP · RVR sous 150 m",fin:"Fin des LVP"}[id]||ph;cls=["lvo","350","150"].includes(id)?"no":id==="prep"?"mid":"ok"}
+  return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""}</span><small>Phase d'après la RVR du METAR ou choisie à la main : la tour décide.</small></div>`}
 function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""} · fenêtre ${esc(zfmt(r.win))}</span>${r.reasons[0]?`<small>${esc(zfmt(r.reasons[0][1]))}</small>`:""}</div>`}
 
 /* « Quel poste AG ? » (demandé le 30 nov. 2026) : postes du guide AG (champ finder de la fiche chiffrée), 2 conseillé, 1 possible, -1 à éviter */
@@ -3363,11 +3370,12 @@ function render(){
       if(!q){h=`<div class="card"><b>Recherche globale</b><p class="sub">Une seule barre pour tout : poste MUA, code aéroport, compagnie, type d'avion, code retard, abréviation ou contact. Les onglets filtrent par rubrique.</p></div>`;break}
       const parts=globalParts(q);
       parts.sort((x,y)=>y[3]-x[3]);
-      const ab=answerBox(q),fold=ab.html&&looksLikeQuestion(q);h=intentChips(q)+ab.html+(fold&&parts.length?`<details class="more"><summary>Autres résultats (${parts.length} rubrique${parts.length>1?"s":""})</summary>`:"")+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`)+(fold&&parts.length?"</details>":"");
+      const tb=topicBox(q),ab=tb?{html:tb}:answerBox(q),fold=ab.html&&looksLikeQuestion(q);h=intentChips(q)+ab.html+(fold&&parts.length?`<details class="more"><summary>Autres résultats (${parts.length} rubrique${parts.length>1?"s":""})</summary>`:"")+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`)+(fold&&parts.length?"</details>":"");
     }
   }
   /* recherche tapée dans une rubrique (demandé le 26 nov. 2026 : immat. introuvable depuis Temps de vol) : si la rubrique ne trouve
      rien, on montre ce que le reste de l'appli trouve ; sinon seulement les correspondances exactes d'ailleurs (immat., poste, code) */
+  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve"].includes(tab)&&!/class="answer"/.test(h)){const tb=topBox(q);if(tb)h=tb+h}
   if(q&&!["home","all","calc","eta"].includes(tab)){const empty=/class="info">\s*Aucun|Aucun résultat|Aucun vol|Aucun aéroport/.test(h)||!h.trim();
     let el=globalParts(q).filter(p=>p[1]!==tab);if(!empty)el=el.filter(p=>p[3]>=4);
     if(el.length){el.sort((x,y)=>y[3]-x[3]);h+=`<div class="elsewhere"><div class="elh">${empty?"Trouvé ailleurs dans l'appli":"Aussi trouvé ailleurs"}</div>`+el.slice(0,4).map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" data-gotab="${k}">ouvrir</button></h2>${x}`).join("")+"</div>"}}
@@ -3421,7 +3429,8 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
   [1500,5000,15000].forEach(t=>setTimeout(majChk,t));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(majChk,2500)})}
 const SHARE_URL="https://planning-equipe-coa.github.io/Outil-COA/";
 /* notifications (Web Push par le relais : annulations, déroutements, retards ≥ 60 min, source en panne) */
-const PUSH_TYPES=[["annul","Vols annulés"],["derout","Arrivées déroutées"],["retard","Retards de 60 min ou plus"],["src","Source des vols en panne"],["notam","NOTAM importants : pistes, voies, postes, ILS (nouveau ou en vigueur)"],["meteo","Météo LFML : LVP, orage, vent fort (observés ou prévus d'ici 3 h), risque LVP ou dégivrage de 90 % ou plus"]];
+const PUSH_TYPES=[["annul","Vols annulés"],["derout","Arrivées déroutées"],["retard","Retards de 60 min ou plus"],["src","Source des vols en panne"],["notam","NOTAM importants : pistes, voies, postes, ILS (nouveau ou en vigueur)"],["meteo","Météo LFML : LVP, orage, vent fort (observés ou prévus d'ici 3 h)"],["lvp","Risque LVP sur 12 h, seulement en service"],["ice","Risque dégivrage, seulement en service"]];
+function pushRisk(){try{const r=JSON.parse(store("coa-push-risk")||"null");if(r)return r}catch(e){}return {lvp:70,ice:70}}
 function pushPrefs(){try{const p=JSON.parse(localStorage.getItem("coa-push-prefs"));if(Array.isArray(p))return p}catch(e){}return PUSH_TYPES.map(x=>x[0])}
 const u8=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 /* « seulement en service » : code de liaison (16 caractères, sans 0/O/1/I), mode, source des horaires */
@@ -3437,7 +3446,7 @@ function shiftWins(){const d=shiftDays(),out=[],t0=Date.now()-2*864e5,t1=Date.no
     const a=new Date(y,m-1,dd,h1,m1).getTime();let b=new Date(y,m-1,dd,h2,m2).getTime();if(b<=a)b+=864e5;if(b>t0&&a<t1)out.push([a,b])}
   return out.sort((x,y)=>x[0]-y[0])}
 let shiftT=0;function shiftSend(){clearTimeout(shiftT);shiftT=setTimeout(async()=>{try{await fetch(NOTAM_URL+"?push=shifts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({link:pushLink(),src:"manuel",win:shiftWins()})})}catch(e){}},700)}
-async function pushPost(action,sub,prefs){const r=await fetch(NOTAM_URL+"?push="+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub,prefs,mode:pushMode(),link:pushLink()})});
+async function pushPost(action,sub,prefs){const r=await fetch(NOTAM_URL+"?push="+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub,prefs,mode:pushMode(),link:pushLink(),risk:pushRisk()})});
   const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||r.status);return j}
 async function pushRender(msg){const B=$("#pushBox");if(!B)return;const say=h=>{B.innerHTML=h+(msg?`<p class="sub" style="color:var(--acc);font-weight:600">${esc(msg)}</p>`:"")};
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -3447,7 +3456,7 @@ async function pushRender(msg){const B=$("#pushBox");if(!B)return;const say=h=>{
   const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
   if(!sub){say(`<p class="sub">Une alerte sur ce téléphone, même appli fermée : vols annulés, déroutés ou en retard de 60 min ou plus, NOTAM importants (pistes, voies, postes, ILS), météo LFML (LVP, orage, vent fort). Vérifié toutes les 5 min.</p><button class="btn p" id="pushOn" style="width:100%">Activer les notifications</button>`);return bindPush(key)}
   const pr=pushPrefs();
-  say(`<p class="sub">Activées sur ce téléphone (vérifié toutes les 5 min). Recevoir :</p>${PUSH_TYPES.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-pt="${k}"${pr.includes(k)?" checked":""}> ${l}</label>`).join("")}<div id="pushWhen"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn" id="pushTest">Envoyer un test</button><button class="btn" id="pushOff">Désactiver</button></div>`);bindPush(key,sub);pushWhen(sub)}
+  say(`<p class="sub">Activées sur ce téléphone (vérifié toutes les 5 min). Recevoir :</p>${PUSH_TYPES.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-pt="${k}"${pr.includes(k)?" checked":""}> ${l}</label>${k==="lvp"||k==="ice"?`<div class="seg" style="display:grid;grid-template-columns:auto 1fr 1fr 1fr;align-items:center;gap:4px;margin:0 0 6px 28px"><span class="sub" style="font-size:12px">dès</span>${[50,70,90].map(v=>`<button data-rk="${k}" data-v="${v}" class="${pushRisk()[k]===v?"on":""}">${v} %</button>`).join("")}</div>`:""}`).join("")}<p class="sub" style="font-size:12px;margin:2px 0 0">Risques LVP et dégivrage : une alerte par épisode, seulement pendant tes services (« Quand recevoir » → Seulement en service, puis tes horaires). Sans horaires, ils arrivent à toute heure.</p><div id="pushWhen"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn" id="pushTest">Envoyer un test</button><button class="btn" id="pushOff">Désactiver</button></div>`);bindPush(key,sub);pushWhen(sub)}
 /* Quand recevoir : toujours, ou seulement pendant le service (horaires du Planning COA, ou jours cochés ici) */
 async function pushWhen(sub,msg){const B=$("#pushWhen");if(!B)return;const mode=pushMode(),src=pushSrc();
   let h=`<h3 style="margin:14px 0 4px;font-size:15px">Quand recevoir les alertes</h3><div class="seg" id="pwMode" style="display:grid;width:100%"><button data-v="all" class="${mode==="all"?"on":""}">Toujours</button><button data-v="shift" class="${mode==="shift"?"on":""}">Seulement en service</button></div>`;
@@ -3476,7 +3485,10 @@ async function pushWhen(sub,msg){const B=$("#pushWhen");if(!B)return;const mode=
     catch(e){st.textContent="État des horaires indisponible (relais à mettre à jour ?)."}}}
 /* téléphones inscrits avant les alertes NOTAM / météo (26/11/2026) : on les ajoute une fois, sans rien demander.
    Marqué fait seulement si le relais les connaît (sinon nouvel essai à la prochaine ouverture). */
-(async()=>{try{if(!NOTAM_URL||!("serviceWorker" in navigator)||!("PushManager" in window)||store("coa-push-v")==="2")return;
+(async()=>{try{if(!NOTAM_URL||!("serviceWorker" in navigator)||!("PushManager" in window))return;
+  if(store("coa-push-v")==="2"){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub){store("coa-push-v","3");return}
+    const p=[...new Set([...pushPrefs(),"lvp","ice"])],j=await pushPost("sub",sub.toJSON(),p);if(j.prefs&&j.prefs.includes("lvp")){store("coa-push-prefs",JSON.stringify(p));store("coa-push-v","3")}return}
+  if(store("coa-push-v")==="3")return;
   const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub){store("coa-push-v","2");return}
   const p=[...new Set([...pushPrefs(),"notam","meteo"])],j=await pushPost("sub",sub.toJSON(),p);
   if(j.prefs&&j.prefs.includes("notam")){store("coa-push-prefs",JSON.stringify(p));store("coa-push-v","2")}}catch(e){}})();
@@ -3487,6 +3499,8 @@ function bindPush(key,sub){const on=$("#pushOn");
   if(!sub)return;
   document.querySelectorAll("[data-pt]").forEach(c=>c.onchange=async()=>{const p=[...document.querySelectorAll("[data-pt]:checked")].map(x=>x.dataset.pt);store("coa-push-prefs",JSON.stringify(p));
     try{await pushPost("sub",sub.toJSON(),p)}catch(e){pushRender("Échec de l'enregistrement : "+(e.message||e))}});
+  document.querySelectorAll("[data-rk]").forEach(b=>b.onclick=async()=>{const r=pushRisk();r[b.dataset.rk]=+b.dataset.v;store("coa-push-risk",JSON.stringify(r));
+    document.querySelectorAll(`[data-rk="${b.dataset.rk}"]`).forEach(x=>x.classList.toggle("on",x===b));try{await pushPost("sub",sub.toJSON(),pushPrefs())}catch(e){pushRender("Échec de l'enregistrement : "+(e.message||e))}});
   $("#pushTest").onclick=async()=>{$("#pushTest").textContent="…";try{const j=await pushPost("test",sub.toJSON());pushRender(j.ok?"Test envoyé : la notification doit arriver dans quelques secondes.":"Le service de notification a refusé l'envoi (code "+j.status+").")}catch(e){pushRender("Échec : "+(e.message||e))}};
   $("#pushOff").onclick=async()=>{try{await pushPost("unsub",sub.toJSON())}catch(e){}await sub.unsubscribe().catch(()=>{});pushRender("Désactivées sur ce téléphone.")}}
 $("#gear").onclick=()=>{muaSettings();pushRender();$("#set").classList.remove("hide");$("#set").scrollTop=0;document.body.classList.add("noscroll")};

@@ -719,3 +719,10 @@ L'utilisateur échange en français.
   RVR par seuil (`rvrOf(m,1)` : valeur, P/M, tendance U/D/N ; 13L/31R = piste 1, 13R/31L = piste 2), toutes les couches de
   nuages (`cloudsOf`), visibilité mini et direction, encadré « Pourquoi LVP alors qu'on voit bien ? » (`lvpWhy`). Tuile LVP
   rouge et qui pulse tant que la phase est LVP / < 350 / < 150 (`lvpInForce`, même après l'avoir vue).
+- **Encadré en tête de toute recherche** (5 déc. 2026, demandé) : `topBox(q)` = `topicBox` (bruit, météo, point de situation :
+  carte en direct de la rubrique) sinon `answerBox` ; ajouté aussi quand on cherche depuis une autre rubrique (vols, MUA, aéroports…).
+  Dans la réponse rapide, la situation en direct passe avant le passage de la fiche pour une recherche générale (« LVP »).
+- **Alertes risque LVP / dégivrage** (5 déc. 2026) : types `lvp` et `ice` (Réglages → Notifications), seuil par téléphone 50 / 70 / 90 %
+  (`coa-push-risk`, envoyé avec `risk`), **seulement pendant un service connu** (horaires du Planning COA ou jours cochés ; sans
+  horaires : à toute heure). Relais : état par abonné `s.rk` (épisode, fin à seuil − 20, 2 h mini entre deux) ; plus de `riskEvents`
+  global à 90 %. Anciens abonnés « meteo » : lvp + ice ajoutés (appli `coa-push-v` 3, relais si `risk` absent). **Relais à redéployer.**
