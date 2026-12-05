@@ -221,7 +221,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 #urgBar .ux{flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;width:28px;height:28px;font:inherit}
 @keyframes urgs{to{transform:translateX(-50%)}}@keyframes urgp{50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){#urgBar .ut,#urgBar .ui{animation:none}#urgBar .ut span+span{display:none}#urgBar .um{white-space:normal}}
-.stamp{font-size:12px;color:var(--sub,#777);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:6px;padding:1px 6px;display:inline-block}.stamp.old{color:#c62828;font-weight:700}
+.cst{font-size:12px;opacity:.75;font-weight:400}.stamp{font-size:12px;color:var(--sub,#777);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:6px;padding:1px 6px;display:inline-block}.stamp.old{color:#c62828;font-weight:700}
 .lvp-why{background:var(--bg2,color-mix(in srgb,var(--fg) 5%,transparent));border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:14px;display:grid;gap:4px}
 .rvr-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.rvr-p{border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:8px;padding:2px 7px}.rvr-p.bad{border-color:#c62828;color:#c62828;font-weight:700}
 .lvph-card{border:2px solid #2e7d32;border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.lvph-card.prep{border-color:#e5a000}.lvph-card.lvo,.lvph-card.\33 50,.lvph-card.\31 50{border-color:#c62828}
@@ -1696,7 +1696,7 @@ function zfmt(t,local){const off=parisOffset(new Date())/60,loc=h=>String(((+h+o
     .replace(/(\d) (\d{3})\b/g,"$1\u00a0$2").replace(/(\d) (?=(?:m|ft|kt|km|°C|%|min|h|Z)\b)/g,"$1\u00a0")}
 function lvpCard(full){omLoad();const r=lvpRisk();if(!r.ok)return "";
   const col=r.pct>=70?"#c62828":r.pct>=40?"#e07a00":r.pct>=15?"#e5a000":"#2e7d32";
-  if(!full)return `<div class="lvpchip" data-go="lvp" style="--lc:${col}">Risque LVP 12 h <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when)):""}</div>`;
+  if(!full)return `<div class="lvpchip" data-go="lvp" style="--lc:${col}">Risque LVP 12 h <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when))+(r.when==="maintenant"&&WX.metar&&metarMs(WX.metar)?` <span class="cst">(METAR ${hmZ(metarMs(WX.metar))}, <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>)</span>`:""):""}</div>`;
   return `<div class="card lvpcard" style="--lc:${col}"><div class="lvph"><span><span>Risque LVP</span><small>sur les 12 prochaines heures</small></span><b>${r.pct} %</b></div>
     <div class="lvpbar"><i style="width:${Math.max(3,r.pct)}%"></i></div>
     <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(zfmt(r.when,true))}</b>`:""}</div>
@@ -1747,7 +1747,7 @@ function givreRisk(){const now=Date.now(),W=morningWin(),A=W.A,B=W.B,reasons=[];
 function wxRaw(){return WX.metar||WX.taf?`<div class="card"><h2>METAR / TAF bruts <span class="sub" style="font-weight:400">· font foi</span></h2>${WX.metar?`<pre class="raw" style="white-space:pre-wrap;margin:0 0 6px">${esc(WX.metar)}</pre>`:""}${WX.taf?`<pre class="raw" style="white-space:pre-wrap;margin:0">${esc(WX.taf)}</pre>`:""}<button class="glink" data-go="wx" style="margin-top:8px">Météo décodée</button></div>`:""}
 function riskCol(p){return p>=70?"#c62828":p>=40?"#e07a00":p>=15?"#e5a000":"#2e7d32"}
 function givreCard(full){omLoad();const r=givreRisk();if(!r.ok)return "";const col=riskCol(r.pct);
-  if(!full)return `<div class="lvpchip" data-go="givre" style="--lc:${col}">Dégivrage ${r.label} <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when)):""}</div>`;
+  if(!full)return `<div class="lvpchip" data-go="givre" style="--lc:${col}">Dégivrage ${r.label} <b>${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when))+(r.when==="maintenant"&&WX.metar&&metarMs(WX.metar)?` <span class="cst">(METAR ${hmZ(metarMs(WX.metar))}, <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>)</span>`:""):""}</div>`;
   return `<div class="card lvpcard" style="--lc:${col}"><div class="lvph"><span><span>Risque dégivrage</span><small>${esc(r.label)} · ${esc(zfmt(r.win))}</small></span><b>${r.pct} %</b></div>
     <div class="lvpbar"><i style="width:${Math.max(3,r.pct)}%"></i></div>
     <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(zfmt(r.when,true))}</b>`:""}</div>
@@ -2438,7 +2438,7 @@ function wxAlertBox(full){const a=wxAlerts();if(!a.length)return "";
   if(!full){/* accueil : une seule ligne (les phénomènes, sans doublon, et jusqu'à quand le TAF les annonce) */
     const ph=[...new Set(a.flatMap(x=>x.txt.split(", ")))],lvl=a.some(x=>x.lvl==="danger")?"danger":"warn";
     const now=a.some(x=>x.when==="Maintenant")?"en ce moment":a.some(x=>/^Tendance/.test(x.when))?"dans les 2 h":"prévu";
-    return `<div class="wxal"><div class="wxa ${lvl} wx1"><span class="wxi" aria-hidden="true">⚠︎</span><span><b>${esc(ph.join(", ").replace(/^./,c=>c.toUpperCase()))}</b> · ${now}${a.length>1?` <span class="wxn">+${a.length-1} autre${a.length>2?"s":""} période${a.length>2?"s":""}</span>`:""}</span></div></div>`}
+    return `<div class="wxal"><div class="wxa ${lvl} wx1"><span class="wxi" aria-hidden="true">⚠︎</span><span><b>${esc(ph.join(", ").replace(/^./,c=>c.toUpperCase()))}</b> · ${now}${now==="en ce moment"&&metarMs(WX.metar)?` <span class="cst">(METAR ${hmZ(metarMs(WX.metar))}, <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>)</span>`:""}${a.length>1?` <span class="wxn">+${a.length-1} autre${a.length>2?"s":""} période${a.length>2?"s":""}</span>`:""}</span></div></div>`}
   return `<div class="wxal">${a.map(x=>`<div class="wxa ${x.lvl}"><b>${esc(x.when)}</b> : ${esc(x.txt)}</div>`).join("")}<div class="sub" style="margin-top:4px">Lu dans le METAR et le TAF : aide seulement, ne remplace pas les MAA de Météo-France.</div></div>`}
 function wxCard(full){
   if(!WX.metar&&!WX.loading)wxLoad();
