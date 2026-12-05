@@ -215,6 +215,13 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 .tts{font-weight:800;font-size:13px}.tts.ok{color:#2e7d32}.tts.no{color:#c62828}.ttz{display:flex;flex-direction:column;border-bottom:1px dashed var(--line);padding:2px 0}.ttz span{color:var(--mute);font-size:11.5px}.tile .ttz b{font-size:12.5px;font-weight:700;line-height:1.25}.tile .ttr b{font-size:12.5px}
 .ttc{font-weight:500;color:var(--mute);margin-left:4px;font-size:11px}.ttn{font-size:11.5px;color:var(--mute);margin-top:2px}
 #majBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:70;border:0;border-radius:99px;padding:10px 18px;background:var(--acc);color:#fff;font:inherit;font-size:15px;box-shadow:0 6px 20px #0005;white-space:nowrap}
+#urgBar{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;background:#c62828;color:#fff;border-radius:10px;padding:6px 6px 6px 8px;cursor:pointer;font-size:14px;font-weight:600;overflow:hidden}
+#urgBar .ui{flex:none;width:20px;height:20px;border-radius:50%;background:#fff;color:#c62828;display:grid;place-items:center;font-weight:900;animation:urgp 1.4s ease-in-out infinite}
+#urgBar .um{flex:1;overflow:hidden;white-space:nowrap}#urgBar .ut{display:inline-flex;animation:urgs 20s linear infinite}#urgBar .ut span{padding-right:48px}
+#urgBar .ux{flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;width:28px;height:28px;font:inherit}
+@keyframes urgs{to{transform:translateX(-50%)}}@keyframes urgp{50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){#urgBar .ut,#urgBar .ui{animation:none}#urgBar .ut span+span{display:none}#urgBar .um{white-space:normal}}
+.stamp{font-size:12px;color:var(--sub,#777);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:6px;padding:1px 6px;display:inline-block}.stamp.old{color:#c62828;font-weight:700}
 .lvp-why{background:var(--bg2,color-mix(in srgb,var(--fg) 5%,transparent));border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:14px;display:grid;gap:4px}
 .rvr-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.rvr-p{border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:8px;padding:2px 7px}.rvr-p.bad{border-color:#c62828;color:#c62828;font-weight:700}
 .lvph-card{border:2px solid #2e7d32;border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.lvph-card.prep{border-color:#e5a000}.lvph-card.lvo,.lvph-card.\33 50,.lvph-card.\31 50{border-color:#c62828}
@@ -1268,7 +1275,7 @@ const looksLikeQuestion=q=>!!qType(q)||words(q).filter(w=>!STOP.has(w)).length>=
 function topicKey(q){const W=new Set(words(q));const h=INTENTS.find(([ws,k])=>["bruit","wx","releve"].includes(k)&&ws.some(w=>W.has(w)));return h?h[1]:""}
 function topicBox(q){const k=topicKey(q);if(!k)return "";try{
   const body=k==="bruit"?bruitBanner():k==="wx"?wxCard(false):releveCard(false),lab={bruit:"Bruit et nuit",wx:"Météo LFML",releve:"Point de situation"}[k];
-  return `<div class="answer"><div class="anst">En ce moment <span class="ans-ty">${lab}</span></div>${body}<p class="ans-src"><button class="ans-open" data-gotab="${k}">ouvrir ${esc(lab)}</button></p></div>`}catch(e){return ""}}
+  return `<div class="answer"><div class="anst">En ce moment <span class="ans-ty">${lab}</span></div>${k==="wx"?`<div style="margin:2px 0 6px">${wxStamp()}</div>`:""}${body}<p class="ans-src"><button class="ans-open" data-gotab="${k}">ouvrir ${esc(lab)}</button></p></div>`}catch(e){return ""}}
 function topBox(q){const t=topicBox(q);if(t)return t;try{return answerBox(q).html}catch(e){return ""}}
 function answerBox(q){const R=ficheSearch(q,8);if(!R.length||R[0].sc<12)return {html:"",rest:R};const top=R[0],p=top.s.p,M=[...top.marks];
   const has=t=>{const n=" "+norm(t)+" ";return M.some(m=>n.includes(m))},b=t=>markWords(t,top.marks).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
@@ -1310,6 +1317,16 @@ const GLI={user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7
 /* ---------- Phase LVP en cours (demandé le 5 déc. 2026, en pleine LVP) : Annexe 3.3.b (fiche chiffrée, champ live.phases) ----------
    Phase automatique d'après le METAR (RVR de la 13L s'il est donné, sinon la plus basse, sinon la visibilité ; VV/// = plafond inconnu bas),
    ou choisie à la main (la tour décide) : gardée 12 h sur le téléphone (coa-lvp-ph). */
+
+/* ---------- Horodatage des données en direct (5 déc. 2026, demandé : « en ce moment », mais il y a 5 min ou 1 h ?) ----------
+   Heure d'observation du METAR (groupe JJHHMMZ) + âge ; relu par l'appli à… Les âges (data-obs) se mettent à jour chaque minute. */
+function metarMs(m){const g=String(m||"").match(/\b(\d{2})(\d{2})(\d{2})Z\b/);if(!g)return 0;const n=new Date();let t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),+g[1],+g[2],+g[3]);
+  if(t>Date.now()+6*3600e3)t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()-1,+g[1],+g[2],+g[3]);return t}
+function agoTxt(ms){const m=Math.max(0,Math.round((Date.now()-ms)/60e3));return m<1?"à l'instant":m<60?`il y a ${m} min`:`il y a ${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`}
+const hmZ=ms=>new Date(ms).toISOString().slice(11,16)+" Z";
+function wxStamp(short){if(!WX.metar)return "";const t=metarMs(WX.metar);if(!t)return "";const old=Date.now()-t>75*60e3;
+  return `<span class="stamp${old?" old":""}">METAR de ${hmZ(t)} · <span data-obs="${t}">${agoTxt(t)}</span>${short?"":WX.at?` · relu à ${hmZ(WX.at)}`:""}${old?" · ancien !":""}</span>`}
+setInterval(()=>document.querySelectorAll("[data-obs]").forEach(e=>{e.textContent=agoTxt(+e.dataset.obs)}),30e3);
 function rvrOf(m,full){const R={},F={};String(m||"").replace(/\bR(\d{2}[LRC]?)\/([PM]?)(\d{4})(?:V[PM]?(\d{4}))?([UDN]?)\b/g,(x,rw,pm,v,v2,t)=>{R[rw]=+v;F[rw]={v:+v,pm,t};return x});return full?F:R}
 /* Nuages bas (5 déc. 2026, demandé : « on voit bien sur l'aire de trafic mais LVP toujours en cours ») : toutes les couches, pas seulement le plafond BKN/OVC */
 function cloudsOf(m){const L=[];String(m||"").replace(/\b(FEW|SCT|BKN|OVC|VV)(\d{3}|\/\/\/)\b/g,(x,c,h)=>{L.push({c,h:h==="///"?null:+h*100});return x});return L}
@@ -1322,7 +1339,7 @@ function lvpWhy(A){if(!A)return "";const F=A.F||{},f=(rw,lbl)=>{const r=F[rw];if
     <div><span class="sub">Visibilité</span> <b>${A.vis!=null?A.vis.toLocaleString("fr-FR")+" m":"—"}</b>${A.visMin?` · mini ${A.visMin.v} m ${A.visMin.d}`:""}</div>
     <div><span class="sub">Nuages</span> <b>${esc(cl)}</b>${A.ceil!=null&&A.ceil>=300&&!low?` · plafond ${A.ceil} ft`:""}</div>
     ${bad13||low?`<div class="sub" style="margin-top:4px"><b>Pourquoi LVP alors qu'on voit bien ?</b> ${bad13?`La RVR se mesure le long de la piste, au seuil 13L (atterrissages) : ${F["13L"].v} m, sous 800 m. `:""}${low?`Nuages très bas (${low.c==="VV"?"ciel invisible":low.c+" "+low.h+" ft"}) : brouillard en nappes. `:""}Les nappes de brouillard ne sont pas partout : l'aire de trafic peut être dégagée.</div>`:""}
-    <div class="sub" style="font-size:12px">METAR (toutes les 30 min). L'écran IRA de la tour donne aussi le milieu de piste et la hauteur des nuages au seuil (HBN).</div></div>`}
+    <div class="sub" style="font-size:12px">Le METAR est publié toutes les 30 min. L'écran IRA de la tour donne aussi le milieu de piste et la hauteur des nuages au seuil (HBN).</div></div>`}
 function lvpAuto(){if(!WX.metar)return null;const obs=WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/)[0],o=wxTok(obs.split(/\s+/)),R=rvrOf(obs),F=rvrOf(obs,1),vals=Object.values(R),clouds=cloudsOf(obs),vm=obs.match(/\b\d{4}\s(\d{4})(N|NE|E|SE|S|SW|W|NW)\b/),DIR={N:"au nord",NE:"au nord-est",E:"à l'est",SE:"au sud-est",S:"au sud",SW:"au sud-ouest",W:"à l'ouest",NW:"au nord-ouest"};
   const rvr=R["13L"]!=null?R["13L"]:vals.length?Math.min(...vals):null,v=rvr!=null?rvr:o.vis,ceil=/\bVV\/\/\//.test(obs)?0:o.ceil;
   const id=v!=null&&v<150?"150":v!=null&&v<350?"350":(v!=null&&v<800)||(ceil!=null&&ceil<300)?"lvo":(v!=null&&v<=1500)||(ceil!=null&&ceil<=1000)?"prep":"normal";
@@ -1335,15 +1352,15 @@ function lvpPhaseCard(){const L=lvpPhases();if(!L)return "";const A=lvpAuto(),ma
   const prev=ord.indexOf(id)>0?L.phases.filter(x=>ord.indexOf(x.id)>=0&&ord.indexOf(x.id)<ord.indexOf(id)):[];
   const mes=A?`${A.r13!=null?`RVR 13L ${A.r13} m`:A.rvr!=null?`RVR ${A.rvr} m`:A.vis!=null?`visibilité ${A.vis} m`:""}`:"pas de METAR";
   return `<div class="lvph-card ${id}"><div class="apur" style="flex-wrap:wrap">${b("auto","Auto")}${b("prep","Prépa")}${b("lvo","LVP")}${b("350","< 350")}${b("150","< 150")}${b("fin","Fin")}</div>
-    <div class="lvph-t">${ph?esc(ph.t):"Conditions normales"}</div><div class="sub" style="margin:0 0 6px">${ph?esc(ph.s)+" · ":""}${man?"choisi à la main":"d'après le METAR"} : ${esc(mes)}</div>${lvpWhy(A)}
+    <div class="lvph-t">${ph?esc(ph.t):"Conditions normales"}</div><div class="sub" style="margin:0 0 6px">${ph?esc(ph.s)+" · ":""}${man?"choisi à la main":"d'après le METAR"} : ${esc(mes)}</div><div style="margin:0 0 6px">${wxStamp()}</div>${lvpWhy(A)}
     ${ph?`<div class="lvph-pce"><b>PCE</b> ${esc(ph.pce)}</div><ul class="lvph-a">${ph.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${ph.c?`<div class="sub"><b>Circulation :</b> ${esc(ph.c)}</div>`:""}`:`<p class="sub">Aucune mesure LVP. Choisis une phase si la tour l'annonce.</p>`}
     ${prev.length?`<details style="margin-top:6px"><summary class="sub" style="cursor:pointer">Toujours valable : ${prev.map(x=>esc(x.t)).join(", ")}</summary>${prev.map(x=>`<ul class="lvph-a">${x.a.map(y=>`<li>${esc(y)}</li>`).join("")}</ul>`).join("")}</details>`:""}
     <div class="sub" style="font-size:12px;margin-top:4px">${esc(L.src)}. La tour (chef de tour) annonce les phases.</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lvph]");if(!b)return;const v=b.dataset.lvph;if(v==="auto")store("coa-lvp-ph","");else store("coa-lvp-ph",JSON.stringify({id:v,at:Date.now()}));render()});
 function lvpNow(){const r=lvpRisk();let ph="Conditions normales",cls="ok";
   {const A=lvpAuto(),id=lvpManual()||(A?A.id:"normal");ph={prep:"Préparation des LVP",lvo:"LVP en vigueur",350:"LVP · RVR sous 350 m",150:"LVP · RVR sous 150 m",fin:"Fin des LVP"}[id]||ph;cls=["lvo","350","150"].includes(id)?"no":id==="prep"?"mid":"ok"}
-  return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""}</span><small>Phase d'après la RVR du METAR ou choisie à la main : la tour décide.</small></div>`}
-function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""} · fenêtre ${esc(zfmt(r.win))}</span>${r.reasons[0]?`<small>${esc(zfmt(r.reasons[0][1]))}</small>`:""}</div>`}
+  return `<div class="enow ${cls}" data-go="lvp" style="cursor:pointer"><b>${ph}</b><span>Risque LVP sur 12 h : <b style="font-size:inherit;color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""}</span><small>${wxStamp(true)||"Pas de METAR"} · la tour décide.</small></div>`}
+function givreNow(){const r=givreRisk();return `<div class="enow ${r.pct>=40?"no":r.pct>=15?"mid":"ok"}" data-go="givre" style="cursor:pointer"><b>Risque dégivrage ${r.label} : ${r.pct} %</b><span>${r.lvl}${r.when&&r.pct>=15?" · "+esc(zfmt(r.when,true)):""} · fenêtre ${esc(zfmt(r.win))}</span>${r.reasons[0]?`<small>${esc(zfmt(r.reasons[0][1]))}</small>`:""}<small>${wxStamp(true)}</small></div>`}
 
 /* « Quel poste AG ? » (demandé le 30 nov. 2026) : postes du guide AG (champ finder de la fiche chiffrée), 2 conseillé, 1 possible, -1 à éviter */
 const AGS={k:"avion",w:"lt",d:"qt",ev:0,nuit:0,env:"",type:""};
@@ -1684,7 +1701,7 @@ function lvpCard(full){omLoad();const r=lvpRisk();if(!r.ok)return "";
     <div class="lvpbar"><i style="width:${Math.max(3,r.pct)}%"></i></div>
     <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(zfmt(r.when,true))}</b>`:""}</div>
     ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(zfmt(t))}</li>`).join("")}</ul>`:`<p class="sub">Aucun signe de brouillard ou de plafond bas dans le METAR, le TAF ni la prévision des modèles.</p>`}
-    <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli (METAR, TAF, prévision Open-Meteo) avec les seuils AMP : préparation ≤&nbsp;1&nbsp;500&nbsp;m / 1&nbsp;000&nbsp;ft, LVO &lt;&nbsp;800&nbsp;m / 300&nbsp;ft. Le METAR donne la visibilité, pas le RVR. L'activation est décidée par la tour.</p>
+    <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli (METAR, TAF, prévision Open-Meteo) avec les seuils AMP : préparation ≤&nbsp;1&nbsp;500&nbsp;m / 1&nbsp;000&nbsp;ft, LVO &lt;&nbsp;800&nbsp;m / 300&nbsp;ft. Le METAR donne la visibilité, pas le RVR. L'activation est décidée par la tour.</p><p style="margin:4px 0 0">${wxStamp()}${OM.at?` <span class="stamp">· modèles ${hmZ(OM.at)}</span>`:""}</p>
     <button class="glink" data-openproc="LVP" style="margin-top:6px">Procédure LVP</button></div>`}
 
 /* ---------- Risque dégivrage / antigivrage (demandé le 30 nov. 2026) : indice en %, prochaines 12 h ----------
@@ -1736,7 +1753,7 @@ function givreCard(full){omLoad();const r=givreRisk();if(!r.ok)return "";const c
     <div class="lvpl"><b>${r.lvl.replace(/^./,c=>c.toUpperCase())}</b>${r.when?` · moment le plus à risque : <b>${esc(zfmt(r.when,true))}</b>`:""}</div>
     ${r.reasons.length?`<ul class="lvpr">${r.reasons.slice(0,5).map(([p,t])=>`<li>${esc(zfmt(t))}</li>`).join("")}</ul>`:`<p class="sub">Ni gel, ni givre, ni précipitation froide dans le METAR, le TAF ou la prévision des modèles.</p>`}
     ${r.pct>=40?`<p class="sub" style="margin:6px 0 0">Early de-icing, zones de dégivrage : voir la fiche.</p>`:""}
-    <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli, pas une décision : le commandant de bord et l'assistant décident du dégivrage.</p>
+    <p class="sub" style="margin:6px 0 0">Indice calculé par l'appli, pas une décision : le commandant de bord et l'assistant décident du dégivrage.</p><p style="margin:4px 0 0">${wxStamp()}${OM.at?` <span class="stamp">· modèles ${hmZ(OM.at)}</span>`:""}</p>
     <button class="glink" data-openproc="Dégivrage" style="margin-top:6px">Dégivrage hiver</button></div>`}
 
 /* ---------- Récap de relève (demandé le 30 nov. 2026) : carte sur l'accueil autour des prises de service (6 h, 14 h, 22 h locale)
@@ -2806,7 +2823,7 @@ function liveTiles(){const o={};
   /* tuiles allongées (3 déc. 2026, demandé : plus d'info, sur la hauteur de deux tuiles) */
   const tr=(a,b,c)=>`<div class="ttr${c?" "+c:""}"><span>${a}</span><b>${b}</b></div>`;
   try{const L=lvpPhases();if(L){const A=lvpAuto(),man=lvpManual(),id=man||(A?A.id:"normal"),ph=L.phases.find(x=>x.id===id),r=lvpRisk(),col={prep:"#b07800",lvo:"#c62828","350":"#c62828","150":"#c62828",fin:"#2e7d32"}[id]||"#2e7d32";
-    o._t_lvp=`<div class="tt"><div class="tts" style="color:${col}">${ph?esc(ph.t.replace(" (CAT 1)","").replace(" (CAT 2 et 3)","")):"Pas de LVP"}</div>${A&&A.F["13L"]?tr("RVR 13L",A.F["13L"].v+" m"+({U:" ↑",D:" ↓"}[A.F["13L"].t]||"")):""}${A&&A.F["31R"]?tr("RVR 31R",(A.F["31R"].pm==="P"?"> ":"")+A.F["31R"].v+" m"):""}${A&&!A.F["13L"]&&A.vis!=null?tr("Visibilité",A.vis+" m"):""}${A&&A.clouds.length?tr("Nuages",esc(A.clouds.filter(x=>x.h==null||x.h<1500).map(x=>x.c==="VV"?"VV///":x.c+" "+x.h+" ft").slice(0,2).join(" · ")||"hauts")):""}${ph?ph.k.map(k=>`<div class="ttz"><b>${esc(k)}</b></div>`).join("")+tr("PCE",esc(ph.p),"hit"):tr("Risque 12 h",`<i style="color:${riskCol(r.pct)};font-style:normal">${r.pct} %</i>`)}<div class="ttn">${man?"phase choisie à la main":"d'après le METAR"}</div></div>`}}catch(e){}
+    o._t_lvp=`<div class="tt"><div class="tts" style="color:${col}">${ph?esc(ph.t.replace(" (CAT 1)","").replace(" (CAT 2 et 3)","")):"Pas de LVP"}</div>${A&&A.F["13L"]?tr("RVR 13L",A.F["13L"].v+" m"+({U:" ↑",D:" ↓"}[A.F["13L"].t]||"")):""}${A&&A.F["31R"]?tr("RVR 31R",(A.F["31R"].pm==="P"?"> ":"")+A.F["31R"].v+" m"):""}${A&&!A.F["13L"]&&A.vis!=null?tr("Visibilité",A.vis+" m"):""}${A&&A.clouds.length?tr("Nuages",esc(A.clouds.filter(x=>x.h==null||x.h<1500).map(x=>x.c==="VV"?"VV///":x.c+" "+x.h+" ft").slice(0,2).join(" · ")||"hauts")):""}${ph?ph.k.map(k=>`<div class="ttz"><b>${esc(k)}</b></div>`).join("")+tr("PCE",esc(ph.p),"hit"):tr("Risque 12 h",`<i style="color:${riskCol(r.pct)};font-style:normal">${r.pct} %</i>`)}<div class="ttn">${man?"phase choisie à la main · ":""}${WX.metar&&metarMs(WX.metar)?`METAR ${hmZ(metarMs(WX.metar))} · <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>`:"d'après le METAR"}</div></div>`}}catch(e){}
   try{const B=bruitNow();o.bruit=B.nuit?`<b style="color:#c62828">Nuit : restrictions en vigueur</b> (jusqu'à 6 h)`:`<b style="color:#2e7d32">Jour</b> · restrictions à 22 h (dans ${B.d})`;
     o._t_bruit=`<div class="tt"><div class="tts ${B.nuit?"no":"ok"}">${B.nuit?"Nuit : restrictions":"Jour : pas de restriction"}</div>${tr("Jets ch. 3",B.nuit?"marge ≥ 10":"libre",B.nuit?"":"")}${tr("Turbopropulseurs",B.nuit?"marge ≥ 8":"libre")}${tr("Essais moteurs",B.nuit?"interdits":"possibles",B.nuit?"dim":"")}${tr("Piste préf. 23–6 h",B.pref?(B.calm===false?"non (vent)":"arr 13 · dép 31"):"—",B.pref&&B.calm!==false?"hit":"")}<div class="ttn">${B.nuit?`jusqu'à 6 h (dans ${B.d})`:`nuit à 22 h (dans ${B.d})`}</div></div>`}catch(e){}
   try{const L=essaisLive(),Q=qfuProb(),lh=parisMin()/60;if(L){const ok=lh>=6&&lh<22,p=Q&&!Q.calm?Q.q:"";
@@ -3321,9 +3338,28 @@ let recentT=0;
 function rememberSearch(){clearTimeout(recentT);recentT=setTimeout(()=>{const v=$("#q").value.trim();if(v.length<2||!QUICK_TABS.includes(tab))return;
   const k=tab,a=recents(k).filter(x=>norm(x)!==norm(v));a.unshift(v);store("coa-recent-"+k,JSON.stringify(a.slice(0,6)))},1800)}
 const SKEL=(n=3)=>`<div class="skel" aria-label="Chargement…">${Array.from({length:n},(_,i)=>`<i style="width:${[92,70,84,60,78][i%5]}%"></i>`).join("")}</div>`;
+
+/* ---------- Bandeau d'alerte en haut de l'appli (5 déc. 2026, demandé : LVP en cours ou autre urgence) ----------
+   LVP en vigueur (phase, RVR 13L, message PCE), squawk 7500/7600/7700 vus en ADS-B, orage / vent fort observés au METAR.
+   Texte qui défile (deux copies, translateX −50 %), immobile avec « réduire les animations ». Toucher = rubrique ; ✕ = masqué
+   jusqu'à ce que le contenu change. */
+function urgItems(){const L=[];
+  try{if(lvpInForce()){const A=lvpAuto(),id=lvpManual()||A.id,P=lvpPhases(),ph=P&&P.phases.find(x=>x.id===id),r=A&&A.F["13L"];
+    L.push({go:"lvp",txt:`${ph?ph.t.replace(/ \(.*\)/,""):"LVP en vigueur"}${r?` · RVR 13L ${r.v} m${{U:" ↑",D:" ↓"}[r.t]||""}`:""}${ph?` · PCE : ${ph.p}`:""}${ph&&ph.k?" · "+ph.k.join(" · "):""}${WX.metar&&metarMs(WX.metar)?` · METAR ${hmZ(metarMs(WX.metar))}`:""}`})}}catch(e){}
+  try{trafficAlerts().filter(a=>a.k==="sq").forEach(a=>L.push({go:"vols",txt:a.txt}))}catch(e){}
+  try{if(WX.metar)wxAlerts().filter(a=>a.when==="Maintenant"&&a.lvl==="danger"&&!/brouillard|visibilit/i.test(a.txt)).forEach(a=>L.push({go:"wx",txt:"Météo LFML : "+a.txt}))}catch(e){}
+  return L}
+function urgBar(){let b=document.getElementById("urgBar");const L=urgItems(),sig=L.map(x=>x.txt.replace(/ · METAR.*$/,"")).join("|");
+  if(!L.length||store("coa-urg-off")===sig){if(b)b.remove();return}
+  const txt=L.map(x=>esc(x.txt)).join("  ◆  ");
+  if(!b){b=document.createElement("div");b.id="urgBar";document.querySelector("header").prepend(b);
+    b.onclick=e=>{if(e.target.closest(".ux")){store("coa-urg-off",b.dataset.sig);b.remove();return}tab=b.dataset.ugo;location.hash=tab;$("#q").value="";render();scrollTo(0,0)}}
+  if(b.dataset.html===txt)return;b.dataset.html=txt;b.dataset.sig=sig;b.dataset.ugo=L[0].go;
+  b.innerHTML=`<span class="ui" aria-hidden="true">!</span><div class="um"><div class="ut"><span>${txt}</span><span aria-hidden="true">${txt}</span></div></div><button class="ux" aria-label="Masquer le bandeau">✕</button>`;
+  const t=b.querySelector(".ut");t.style.animationDuration=Math.max(12,txt.length/4)+"s"}
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===tab));
-  $("#menuCur").textContent=tabName(tab);
+  $("#menuCur").textContent=tabName(tab);try{urgBar()}catch(e){}
   try{helpHead(norm($("#q").value.trim()))}catch(e){}
   {const th=[...myThemes(),...THEMES].find(([,it])=>it.some(([k])=>k===tab)),it=th&&th[1].find(([k])=>k===tab),t=$("h1 .ttl");
    if(tab==="home"||!th){t.classList.remove("where");t.textContent="Boîte à outils COA"}

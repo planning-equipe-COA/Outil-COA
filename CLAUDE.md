@@ -726,3 +726,9 @@ L'utilisateur échange en français.
   (`coa-push-risk`, envoyé avec `risk`), **seulement pendant un service connu** (horaires du Planning COA ou jours cochés ; sans
   horaires : à toute heure). Relais : état par abonné `s.rk` (épisode, fin à seuil − 20, 2 h mini entre deux) ; plus de `riskEvents`
   global à 90 %. Anciens abonnés « meteo » : lvp + ice ajoutés (appli `coa-push-v` 3, relais si `risk` absent). **Relais à redéployer.**
+- **Horodatage** (5 déc. 2026, demandé) : `wxStamp()` « METAR de 06:30 Z · il y a 18 min · relu à 06:47 Z » (rouge « ancien ! »
+  au-delà de 75 min) dans la carte de phase LVP, la tuile LVP, les cartes de risque LVP / dégivrage (+ heure des modèles `OM.at`),
+  les bandeaux en direct et l'encadré météo de la recherche. Âges `data-obs` remis à jour toutes les 30 s.
+- **Bandeau d'urgence en haut** (`#urgBar`, `urgItems` / `urgBar`, appelé par `render`) : LVP en vigueur (phase, RVR 13L,
+  message PCE, points clés), squawk 7500/7600/7700 (ADS-B), orage / vent fort observés. Rouge, texte qui défile, toucher = rubrique,
+  ✕ = masqué jusqu'à ce que le contenu change (`coa-urg-off`). Attention : pas d'attribut `data-go` (gestionnaire générique).
