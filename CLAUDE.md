@@ -710,3 +710,9 @@ L'utilisateur échange en français.
     `data-l`) ; longues listes (Avions, Compagnies) et temps de vol (`.fld`) restent en tableau compact.
   - F. Horloge : verte (choix du 27/11 conservé) mais sans fond plein, fin contour.
 
+
+- **Phase LVP en cours** (5 déc. 2026, demandé en pleine LVP) : Annexe 3.3.b (tableau par phase) dans la fiche LVP chiffrée,
+  champ `live.phases` (prep / lvo / 350 / 150 / fin : titre, seuil, actions, circulation, message PCE, `k` = 3 points pour la
+  tuile). `lvpAuto` lit le METAR (RVR 13L sinon la plus basse, sinon visibilité ; VV/// = plafond bas), `lvpManual` = phase
+  choisie à la main (`coa-lvp-ph`, 12 h, la tour décide). `lvpPhaseCard` en tête de la rubrique LVP et de la fiche ;
+  tuile LVP haute (`_t_lvp`) : phase, RVR, 3 points, message PCE.
