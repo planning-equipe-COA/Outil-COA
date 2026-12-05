@@ -716,3 +716,6 @@ L'utilisateur échange en français.
   tuile). `lvpAuto` lit le METAR (RVR 13L sinon la plus basse, sinon visibilité ; VV/// = plafond bas), `lvpManual` = phase
   choisie à la main (`coa-lvp-ph`, 12 h, la tour décide). `lvpPhaseCard` en tête de la rubrique LVP et de la fiche ;
   tuile LVP haute (`_t_lvp`) : phase, RVR, 3 points, message PCE.
+  RVR par seuil (`rvrOf(m,1)` : valeur, P/M, tendance U/D/N ; 13L/31R = piste 1, 13R/31L = piste 2), toutes les couches de
+  nuages (`cloudsOf`), visibilité mini et direction, encadré « Pourquoi LVP alors qu'on voit bien ? » (`lvpWhy`). Tuile LVP
+  rouge et qui pulse tant que la phase est LVP / < 350 / < 150 (`lvpInForce`, même après l'avoir vue).
