@@ -213,6 +213,9 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 .ttr{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:2px 0}.ttr:last-of-type{border:0}
 .ttr span{color:var(--mute);white-space:nowrap}.ttr b{text-align:right;font-weight:700}.ttr.hit{background:color-mix(in srgb,#2e7d32 13%,transparent);border-radius:6px;padding:2px 4px;border:0}.ttr.hit b,.ttr.hit span{color:#2e7d32}.ttr.dim{opacity:.55}
 .tts{font-weight:800;font-size:13px}.tts.ok{color:#2e7d32}.tts.no{color:#c62828}.ttz{display:flex;flex-direction:column;border-bottom:1px dashed var(--line);padding:2px 0}.ttz span{color:var(--mute);font-size:11.5px}.tile .ttz b{font-size:12.5px;font-weight:700;line-height:1.25}.tile .ttr b{font-size:12.5px}
+.ttvg{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);column-gap:4px;align-items:baseline}
+.ttvg>*{border-bottom:1px dashed var(--line);padding:3px 0;white-space:nowrap}.ttvg>:nth-last-child(-n+4){border:0}
+.tvz{color:var(--mute);font-variant-numeric:tabular-nums}.tva{font-style:normal;color:var(--mute);text-align:center}.tile .tvn{font-weight:700;font-size:12px}.tvc{color:var(--mute);font-size:10.5px;text-align:right;overflow:hidden;text-overflow:ellipsis}.tvc i{font-style:normal;color:#b07800;font-weight:700}
 .ttc{font-weight:500;color:var(--mute);margin-left:4px;font-size:11px}.ttn{font-size:11.5px;color:var(--mute);margin-top:2px}
 #majBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:70;border:0;border-radius:99px;padding:10px 18px;background:var(--acc);color:#fff;font:inherit;font-size:15px;box-shadow:0 6px 20px #0005;white-space:nowrap}
 #urgBar{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;background:#c62828;color:#fff;border-radius:10px;padding:6px 6px 6px 8px;cursor:pointer;font-size:14px;font-weight:600;overflow:hidden}
@@ -2833,7 +2836,7 @@ function liveTiles(){const o={};
   try{const P=(PROC.items||[]).find(x=>x.live&&x.live.zones);if(P){const r=givreRisk(),Z=P.live.zones;
     o._t_givre=`<div class="tt"><div class="tts" style="color:${riskCol(r.pct)}">${r.label==="ce matin"?"Ce matin":"Demain matin"} : ${r.pct} % · ${r.lvl}</div>${Z.map(([a,z])=>`<div class="ttz"><span>${esc(a)}</span><b>${esc(z)}</b></div>`).join("")}<div class="ttn">${esc(P.live.early)}</div></div>`}}catch(e){}
   try{if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const nx=[...dep.map(v=>[v,0]),...arr.map(v=>[v,1])].filter(([v])=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-10*60e3).sort((a,b)=>volMs(a[0].t)-volMs(b[0].t)).slice(0,4);
-    if(nx.length)o._t_vols=`<div class="tt">${nx.map(([v,a])=>tr(`${volZ(v.t)}Z`,`${a?"←":"→"} ${esc(v.n)}${v.cargo?" ⓒ":""}<span class="ttc">${esc(v.code||"")}</span>`)).join("")}<div class="ttn">${esc(o.vols||"")}</div></div>`}}catch(e){}
+    if(nx.length)o._t_vols=`<div class="tt"><div class="ttvg">${nx.map(([v,a])=>`<span class="tvz">${volZ(v.t)}</span><i class="tva">${a?"←":"→"}</i><b class="tvn">${esc(v.n)}</b><span class="tvc">${v.cargo?'<i title="cargo">ⓒ</i> ':""}${esc(v.code||"")}</span>`).join("")}</div><div class="ttn">Heures Z${o.vols?" · "+esc(o.vols):""}</div></div>`}}catch(e){}
   return o}
 const NQG=[["Postes et aires de trafic",/^M[NKP]/],["Voies de circulation",/^MX/],["Pistes",/^M[RSTDUA]/],["Balisage",/^L/],["Radionavigation et ILS",/^[ING]/],
   ["Aérodrome et services",/^[FSC]/],["Procédures",/^P/],["Obstacles",/^O/],["Espace aérien",/^[ARW]/],["Autres",/./]];

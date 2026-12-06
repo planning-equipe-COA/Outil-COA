@@ -733,3 +733,4 @@ L'utilisateur échange en français.
   message PCE, points clés), squawk 7500/7600/7700 (ADS-B), orage / vent fort observés. Rouge, texte qui défile, toucher = rubrique,
   ✕ = masqué jusqu'à ce que le contenu change (`coa-urg-off`). Attention : pas d'attribut `data-go` (gestionnaire générique).
   Aussi sur l'accueil : ligne d'alerte météo « en ce moment (METAR 08:00 Z, il y a 32 min) » et pastilles de risque LVP / dégivrage (`.cst`).
+- **Tuile Vols du jour alignée** (6 déc. 2026, signalé) : grille 4 colonnes `.ttvg` (heure Z · flèche · vol · code, ⓒ cargo devant le code), « Heures Z » en pied.
