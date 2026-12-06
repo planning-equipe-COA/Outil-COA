@@ -734,3 +734,9 @@ L'utilisateur échange en français.
   ✕ = masqué jusqu'à ce que le contenu change (`coa-urg-off`). Attention : pas d'attribut `data-go` (gestionnaire générique).
   Aussi sur l'accueil : ligne d'alerte météo « en ce moment (METAR 08:00 Z, il y a 32 min) » et pastilles de risque LVP / dégivrage (`.cst`).
 - **Tuile Vols du jour alignée** (6 déc. 2026, signalé) : grille 4 colonnes `.ttvg` (heure Z · flèche · vol · code, ⓒ cargo devant le code), « Heures Z » en pied.
+- **Fiche avion** (6 déc. 2026, demandé) : `acFiche(q)` sur un code exact IATA/OACI (alias AT76, A220, Q400…) en tête de « Tout »
+  et de l'onglet Avions : type, motorisation, sièges, masse max (`ACD`, valeurs constructeur indicatives), envergure / longueur (dims
+  du guide AG chiffré, `DK` = nom du guide), lettre de code et sillage (`ACX`), **compagnies** de la base immatriculations (toucher =
+  leurs avions), bouton « Postes MUA pour … » (`data-mfind` → `MUA.finder`).
+- **Exemple de plan de vol** fictif sous les STS/ (`fplExample`, cases 7 à 18, STS/ surligné).
+- **« i » des abréviations** aussi pour SOBT, LVO, RVR, TOBT… (`ABCOMMON` réduit aux sigles évidents ; définitions ajoutées dans `ABX`).

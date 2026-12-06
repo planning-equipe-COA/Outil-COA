@@ -225,6 +225,11 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 @keyframes urgs{to{transform:translateX(-50%)}}@keyframes urgp{50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){#urgBar .ut,#urgBar .ui{animation:none}#urgBar .ut span+span{display:none}#urgBar .um{white-space:normal}}
 .cst{font-size:12px;opacity:.75;font-weight:400}.stamp{font-size:12px;color:var(--sub,#777);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:6px;padding:1px 6px;display:inline-block}.stamp.old{color:#c62828;font-weight:700}
+.acf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;background:var(--card)}.acf-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.acf-h b{font-size:18px}
+.acf-r{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0;font-size:14px}.acf-r span{color:var(--mute)}.acf-r b{text-align:right}
+.acf-sec{margin-top:8px;font-size:14px}.acf-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.acf-c{border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:13px;cursor:pointer}.acf-c i{font-style:normal;color:var(--mute);font-size:11.5px}
+.fpld>div{border-bottom:1px dashed var(--line);padding:6px 0}.fpld .fpc{display:inline-block;min-width:58px;font-size:12px;font-weight:700;color:var(--acc)}.fpld code{font-weight:700;overflow-wrap:anywhere}.fpld p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
+.fpl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:color-mix(in srgb,var(--fg) 5%,transparent);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:pre;line-height:1.5}.fpl mark{background:color-mix(in srgb,#e5a000 30%,transparent);color:inherit;border-radius:3px}
 .lvp-why{background:var(--bg2,color-mix(in srgb,var(--fg) 5%,transparent));border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:14px;display:grid;gap:4px}
 .rvr-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.rvr-p{border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:8px;padding:2px 7px}.rvr-p.bad{border-color:#c62828;color:#c62828;font-weight:700}
 .lvph-card{border:2px solid #2e7d32;border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.lvph-card.prep{border-color:#e5a000}.lvph-card.lvo,.lvph-card.\33 50,.lvph-card.\31 50{border-color:#c62828}
@@ -1079,7 +1084,20 @@ function impView(q){const Q=norm(q),rows=g=>g.filter(r=>!Q||norm(r.join(" ")).in
 const STS=[["MEDEVAC","Évacuation médicale vitale (urgence médicale) : priorité","no"],["HOSP","Vol sanitaire déclaré par les autorités médicales","mid"],["HUM","Vol humanitaire","mid"],["SAR","Recherche et sauvetage","no"],["FFR","Lutte contre les incendies","no"],["HEAD","Vol transportant un chef d'État ou de gouvernement","mid"],["STATE","Vol d'État (militaire, douanes, police)","mid"],["ATFMX","Exempté de régulation (pas de CTOT) sur autorisation","ok"],["FLTCK","Vol de contrôle en vol (calibration des aides radio)","ok"],["HAZMAT","Transporte des marchandises dangereuses (urgence possible)","mid"],["ALTRV","Vol en réservation d'altitude","ok"],["MARSA","Séparation sous la responsabilité de l'armée","ok"],["NONRVSM","Avion non apte RVSM volant en espace RVSM","ok"]];
 function stsView(q){const Q=norm(q),R=STS.filter(r=>!Q||norm(r.join(" ")).includes(Q));const c={ok:"ok",mid:"mid",no:"no"};
   return (R.length?R.map(r=>`<div class="rlvr ${c[r[2]]}" style="cursor:default"><b><span class="sqk">STS/${r[0]}</span></b><span>${hl(r[1],Q)}</span></div>`).join(""):`<div class="info">Aucun indicateur pour « ${esc(q)} ».</div>`)+
-  `<p class="sub">Indicateurs de la case 18 du plan de vol (« STS/ »), OACI Doc 4444. Ils expliquent un traitement particulier par le contrôle (priorité, exemption de créneau…).</p>`}
+  `<p class="sub">Indicateurs de la case 18 du plan de vol (« STS/ »), OACI Doc 4444. Ils expliquent un traitement particulier par le contrôle (priorité, exemption de créneau…).</p>`+(Q?"":fplExample())}
+/* exemple de plan de vol OACI (6 déc. 2026, demandé : « un visuel ») ; vol fictif */
+function fplExample(){const F=[["7","AFR7345","Indicatif (OACI : AFR = Air France)"],["8","IS","Règles IFR (I) · vol régulier (S)"],["9","A320/M","Type OACI / catégorie de sillage (M = moyen)"],["10","SDE2E3FGHIRWY/LB1","Équipements radio, navigation / surveillance"],
+  ["13","LFML0615","Départ Marseille, EOBT 06:15 Z (heure estimée de départ du poste)"],["15","N0450F370 …","Vitesse 450 kt, niveau FL370, puis la route"],["16","LFPG0110 LFPO","Destination Roissy, durée 1 h 10, dégagement Orly"],
+  ["18","STS/HOSP DOF/261206 REG/FHEPG","Renseignements divers : STS/ (statut), date du vol (DOF), immatriculation (REG), etc."]];
+  return `<h2>Exemple de plan de vol (fictif)</h2><div class="fpl">(FPL-AFR7345-IS
+-A320/M-SDE2E3FGHIRWY/LB1
+-LFML0615
+-N0450F370 DCT MTL UM976 …
+-LFPG0110 LFPO
+-<mark>STS/HOSP</mark> PBN/A1B1C1D1S1S2 DOF/261206
+ REG/FHEPG OPR/AFR RMK/TCAS)</div>
+  <div class="fpld">${F.map(r=>`<div><span class="fpc">Case ${r[0]}</span><code>${esc(r[1])}</code><p>${esc(r[2])}</p></div>`).join("")}</div>
+  <p class="sub">Le STS/ se lit au début de la case 18. Le plan de vol est déposé par la compagnie avant le départ et transmis au contrôle et à Eurocontrol.</p>`}
 /* recherche par code exact depuis « Tout » */
 function opsCodeHit(q){const Q=String(q||"").toUpperCase().replace(/^STS\//,"").trim();if(!Q)return null;
   if(SLOT_T[Q]&&Q.length===3)return ["Message de créneau","asm",`<div class="rlvr ${SLOT_T[Q][2]}" style="cursor:default"><b>${Q} · ${esc(SLOT_T[Q][0])}</b><span>${esc(SLOT_T[Q][1])}</span></div>`];
@@ -1490,7 +1508,7 @@ function bindProc(){
 /* ---------- Petit « i » après les abréviations (demandé le 23 nov. 2026) ----------
    Sens tiré de ABBR (rubrique Abréviations) + quelques sigles de la plateforme. Première occurrence par carte seulement,
    jamais dans les champs, boutons, liens, textes bruts (METAR, NOTAM, messages) ni dans les rubriques de codes. */
-const ABX={COA:"Coordinateur des opérations aériennes",LVP:"Procédures par faible visibilité (Low Visibility Procedures)",PCE:"Poste de Coordination de l'Exploitation",COP:"Cellule Opérations Piste",
+const ABX={LVO:"Opérations par faible visibilité (Low Visibility Operations) : décollages et atterrissages en CAT 2 / 3",MUA:"Manuel d'utilisation des aires (fiches de postes de stationnement)",RVR:"Portée visuelle de piste, mesurée le long de la piste par les transmissomètres",CDB:"Commandant de bord",FL:"Niveau de vol (en centaines de pieds, à 1013 hPa)",EVASAN:"Évacuation sanitaire",GRF:"Format mondial de compte rendu de l'état des pistes (Global Reporting Format)",RWYCC:"Code d'état de piste, de 6 (sèche) à 0 (glissance extrême)",TWY:"Taxiway, voie de circulation",RWY:"Piste",LT:"Heure locale",AG:"Aviation générale",COA:"Coordinateur des opérations aériennes",LVP:"Procédures par faible visibilité (Low Visibility Procedures)",PCE:"Poste de Coordination de l'Exploitation",COP:"Cellule Opérations Piste",
   CdQ:"Chef de quart",GTA:"Gendarmerie des transports aériens",FLYCO:"Follow-me de la COP : véhicule qui guide l'avion au sol",
   "SNA-SSE":"Service de la navigation aérienne Sud-Sud-Est (contrôle aérien)",AMP:"Aéroport Marseille Provence",QFU:"Sens de la piste en service (13 ou 31)",
   AIP:"Publication d'information aéronautique (manuel officiel des aérodromes)",AIRAC:"Cycle commun de mise à jour de l'information aéronautique (tous les 28 jours)",
@@ -1519,7 +1537,8 @@ function helpHead(q){let b=$("#helpHd");if(!b){b=document.createElement("button"
   b.hidden=!(HELP[tab]&&tab!=="home"&&!q&&helpSeen().has(tab)&&HELPOPEN!==tab)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-helpq]");if(!b)return;HELPOPEN=b.dataset.helpq||null;render()});
 /* petits « i » (même refonte) : pas pour les sigles du quotidien COA, et un seul « i » par sigle et par écran */
-const ABCOMMON=new Set(["LVP","LVO","METAR","TAF","NOTAM","ATIS","QNH","QFE","AIRAC","MUA","COA","PCE","ILS","RVR","UTC","CTOT","TWR","AG","ETA","ETD","EOBT","TOBT","TSAT","SOBT","SIBT","AIBT","AOBT","APU","GPU","PMR","CDB","MRS","LFML","FL","QFU","NOSIG","CAVOK","SAMU","EVASAN","AOG","VIP","PAX","ULD","DGR","SSLIA","AMP","GRF","RWYCC","IATA","OACI","ICAO","NM","KT","FT","Z","LT","TWY","RWY"]);
+/* 6 déc. 2026 (demandé) : « i » aussi pour SOBT, LVO… ; restent sans « i » les sigles évidents */
+const ABCOMMON=new Set(["COA","MRS","LFML","AMP","IATA","OACI","ICAO","Z","UTC","SAMU","VIP","PAX","KT","FT","NM"]);
 /* tableaux de 3 colonnes ou plus : en cartes sur téléphone (refonte 5 déc. 2026 ; colonnes étroites et mots coupés avant).
    Chaque cellule reçoit l'intitulé de sa colonne (data-l), affiché à gauche par le CSS sous 520 px. */
 function cardTables(root){root.querySelectorAll("table").forEach(t=>{if(t.classList.contains("fld")||t.classList.contains("ctab"))return;const hr=t.rows[0];if(!hr)return;
@@ -2295,6 +2314,46 @@ function alTable(q,limit){
   if(!total)return `<div class="info">Aucune compagnie.</div>`;
   return `<table><tr><th>IATA</th><th>OACI</th><th>Compagnie</th><th class="hm">Indicatif</th></tr>${rows.map(r=>`<tr><td class="code">${hl(r[0]||"—",q)}</td><td class="code">${hl(r[1]||"—",q)}</td><td>${hl(r[2],q)}${r[6]?'<span class="tag">MRS</span>':""}${r[5]?"":'<span class="tag off">inactive ?</span>'}<div class="sub">${hl(r[4],q)}</div></td><td class="hm code">${hl(r[3],q)}</td></tr>`).join("")}</table>${more(total,rows.length)}`;
 }
+
+/* ---------- Fiche avion (6 déc. 2026, demandé : « A320 » ne donnait qu'une ligne) ----------
+   Code exact IATA ou OACI → carte : famille, motorisation, sièges, masse max (valeurs constructeur indicatives, ACD),
+   envergure / longueur (dimensions du guide AG chiffré, sinon ACX), sillage, compagnies de la base immatriculations de l'aéroport
+   (chiffrée), bouton vers « Quel poste pour cet avion ? » du MUA. */
+const ACD={A318:["Moyen-courrier (famille A320)","2 réacteurs CFM56 ou PW6000","107 à 132","68 t"],A319:["Moyen-courrier (famille A320)","2 réacteurs CFM56 ou IAE V2500","124 à 156","75,5 t"],A19N:["Moyen-courrier (famille A320neo)","2 réacteurs LEAP-1A ou PW1100G","120 à 160","75,5 t"],
+ A320:["Moyen-courrier (famille A320)","2 réacteurs CFM56 ou IAE V2500","150 à 186","78 t"],A20N:["Moyen-courrier (famille A320neo)","2 réacteurs LEAP-1A ou PW1100G","150 à 194","79 t"],
+ A321:["Moyen-courrier (famille A320)","2 réacteurs CFM56 ou IAE V2500","185 à 236","93,5 t"],A21N:["Moyen-courrier (famille A320neo, versions LR / XLR)","2 réacteurs LEAP-1A ou PW1100G","180 à 244","97 t (XLR 101 t)"],
+ BCS1:["Moyen-courrier régional (A220-100)","2 réacteurs PW1500G","100 à 135","63 t"],BCS3:["Moyen-courrier (A220-300)","2 réacteurs PW1500G","120 à 160","70,9 t"],
+ B737:["Moyen-courrier (737-700)","2 réacteurs CFM56-7B","126 à 149","70 t"],B738:["Moyen-courrier (737-800)","2 réacteurs CFM56-7B","162 à 189","79 t"],B739:["Moyen-courrier (737-900)","2 réacteurs CFM56-7B","177 à 220","85 t"],
+ B38M:["Moyen-courrier (737 MAX 8)","2 réacteurs LEAP-1B","162 à 210","82 t"],B39M:["Moyen-courrier (737 MAX 9)","2 réacteurs LEAP-1B","178 à 220","88 t"],
+ B752:["Moyen-courrier (757-200)","2 réacteurs RB211 ou PW2000","200 à 239","116 t"],B763:["Long-courrier (767-300ER)","2 réacteurs","218 à 269","187 t"],
+ A332:["Long-courrier (A330-200)","2 réacteurs","250 à 290","242 t"],A333:["Long-courrier (A330-300)","2 réacteurs","280 à 330","242 t"],A339:["Long-courrier (A330-900neo)","2 réacteurs Trent 7000","260 à 300","251 t"],
+ A359:["Long-courrier (A350-900)","2 réacteurs Trent XWB","300 à 350","283 t"],A35K:["Long-courrier (A350-1000)","2 réacteurs Trent XWB","350 à 410","322 t"],
+ B788:["Long-courrier (787-8)","2 réacteurs GEnx ou Trent 1000","240 à 250","228 t"],B789:["Long-courrier (787-9)","2 réacteurs GEnx ou Trent 1000","280 à 296","254 t"],B78X:["Long-courrier (787-10)","2 réacteurs GEnx ou Trent 1000","318 à 336","254 t"],
+ B77W:["Long-courrier (777-300ER)","2 réacteurs GE90","300 à 400","351 t"],B772:["Long-courrier (777-200 / ER)","2 réacteurs","300 à 320","297 t (ER)"],B744:["Long-courrier (747-400)","4 réacteurs","380 à 420","397 t"],A388:["Très gros porteur (A380)","4 réacteurs","480 à 560","575 t"],
+ AT72:["Régional (ATR 72-500)","2 turbopropulseurs PW127","68 à 74","22,8 t"],AT76:["Régional (ATR 72-600)","2 turbopropulseurs PW127","68 à 78","23 t"],AT45:["Régional (ATR 42-500)","2 turbopropulseurs PW127","42 à 50","18,6 t"],AT46:["Régional (ATR 42-600)","2 turbopropulseurs PW127","42 à 50","18,6 t"],
+ DH8D:["Régional (Dash 8-Q400)","2 turbopropulseurs PW150","68 à 90","29,3 t"],E170:["Régional (E170)","2 réacteurs CF34","66 à 78","37,2 t"],E75L:["Régional (E175)","2 réacteurs CF34","76 à 88","38,8 t"],
+ E190:["Régional (E190)","2 réacteurs CF34","96 à 114","51,8 t"],E195:["Régional (E195)","2 réacteurs CF34","108 à 124","52,3 t"],E290:["Régional (E190-E2)","2 réacteurs PW1900G","96 à 114","56,4 t"],E295:["Régional (E195-E2)","2 réacteurs PW1900G","120 à 146","61,5 t"],
+ CRJ7:["Régional (CRJ700)","2 réacteurs CF34","66 à 78","34 t"],CRJ9:["Régional (CRJ900)","2 réacteurs CF34","76 à 90","38,3 t"],CRJX:["Régional (CRJ1000)","2 réacteurs CF34","97 à 104","41,6 t"],
+ A306:["Cargo (A300-600F)","2 réacteurs","fret","172 t"],B77L:["Long-courrier (777-200LR / 777F)","2 réacteurs GE90","fret ou 300","348 t"]};
+const WAKE={L:"léger (< 7 t)",M:"moyen (7 à 136 t)",H:"lourd (≥ 136 t)",J:"super lourd (A380)"};
+function acRow(q){const Q=String(q||"").toUpperCase().trim().replace(/^AIRBUS\s*|^BOEING\s*/,"");if(Q.length<3||!PL||!PL.length)return null;
+  const AL2={AT76:"AT72",AT75:"AT72","ATR72":"AT72","ATR 72":"AT72","ATR42":"AT45","ATR 42":"AT45",A220:"BCS3","A220-300":"BCS3","A220-100":"BCS1",B737:"B737",B744:"B744",A21N:"A21N",E175:"E75L",E75S:"E75L",CRJ1000:"CRJX","CRJ900":"CRJ9","CRJ700":"CRJ7",Q400:"DH8D"},Q2=AL2[Q]||Q;
+  return PL.find(r=>r[1]===Q2)||PL.find(r=>r[0]===Q)||PL.find(r=>norm(r[2])===norm(q))||null}
+function acFiche(q){const r=acRow(q);if(!r)return "";const [ia,ic,name]=r,d=ACD[ic]||(ic=="AT72"?ACD.AT76:null),x=ACX[ic];
+  let dm=null;try{const D=((PROC.items||[]).find(p=>p.dims&&Object.keys(p.dims).length)||{}).dims;if(D){const DK={BCS1:"A220-100",BCS3:"A220-300",AT72:"ATR 72-600",AT45:"ATR 42-500",AT46:"ATR 42-600",DH8D:"Dash 8-Q400",CRJ9:"CRJ-900",CRJ7:"CRJ-700",CRJX:"CRJ-1000",E75L:"E175",E170:"E170",E190:"E190",E195:"E195",E290:"E190-E2",E295:"E195-E2",B38M:"B737 MAX 8",B39M:"B737 MAX 9",B77W:"B777-300ER",B772:"B777-200ER",B744:"B747-400",A388:"A380-800",A19N:"A319neo",A20N:"A320neo",A21N:"A321neo",A339:"A330-900neo",A332:"A330-200",A333:"A330-300",A359:"A350-900",A35K:"A350-1000",B763:"B767-300ER",B752:"B757-200"},short=DK[ic]||name.replace(/^(Airbus|Boeing|Embraer|Bombardier|De Havilland Canada)\s*/i,"").replace(/^(\d{3})/,"B$1"),k=Object.keys(D).find(k=>norm(k)===norm(short))||Object.keys(D).find(k=>norm(k).replace(/[\s-]/g,"")===norm(short).replace(/[\s-]/g,""));if(k)dm=[k,D[k]]}}catch(e){}
+  let comp="";if(IM.rows){const C={};IM.rows.filter(z=>z[3]===ia).forEach(z=>{const k=z[2]||z[1]||"?";C[k]=C[k]||{n:0,i:z[1],se:new Set()};C[k].n++;if(z[4])C[k].se.add(z[4])});
+    const L=Object.entries(C).sort((a,b)=>b[1].n-a[1].n);comp=L.length?`<div class="acf-sec"><b>Compagnies</b> <span class="sub">(${L.reduce((a,b)=>a+b[1].n,0)} avions dans la base de l'aéroport)</span><div class="acf-chips">${L.slice(0,12).map(([n,v])=>`<span class="acf-c" data-acimm="${esc(n)}">${esc(n)}${v.i?` <i>${esc(v.i)}</i>`:""} · ${v.n}${v.se.size?` <i>${[...v.se].sort((a,b)=>a-b).slice(0,3).join("/")} sièges</i>`:""}</span>`).join("")}${L.length>12?`<span class="sub">+ ${L.length-12} autres</span>`:""}</div></div>`:`<div class="acf-sec sub">Aucun ${esc(name)} dans la base immatriculations de l'aéroport.</div>`}
+  else if(!MUA.key)comp=`<div class="acf-sec sub">Compagnies qui l'exploitent : ouvre le MUA (code) pour voir la base des immatriculations.</div>`;
+  let mua="";try{if(MUA.sheets){const T=muaTypes(),c=[ic,ic.replace(/^B(\d)/,"$1"),name.replace(/^(Airbus|Boeing)\s*/i,""),name.replace(/^Airbus\s*/i,"").replace(/^A(\d{3}).*/,"A$1")].find(t=>T.includes(t));if(c)mua=`<button class="btn" data-mfind="${esc(c)}">Postes MUA pour ${esc(c)}</button>`}}catch(e){}
+  const row=(l,v)=>v?`<div class="acf-r"><span>${l}</span><b>${v}</b></div>`:"";
+  return `<div class="acf"><div class="acf-h"><b>${esc(name)}</b><span class="code">${esc(ia)} · ${esc(ic)}</span></div>
+    ${row("Type",d&&esc(d[0]))}${row("Motorisation",d&&esc(d[1]))}${row("Sièges",d&&esc(d[2])+(d[2]==="fret"?"":" (selon la cabine)"))}${row("Masse max au décollage",d&&esc(d[3]))}
+    ${row("Envergure",dm?`${String(dm[1][0]).replace(".",",")} m`:x?`${String(x[2]).replace(".",",")} m`:"")}${row("Longueur",dm?`${String(dm[1][1]).replace(".",",")} m`:"")}
+    ${row("Code OACI",x?`${x[0]} (lettre d'envergure)`:"")}${row("Sillage",x?`${x[1]} · ${WAKE[x[1]]||""}`:"")}
+    ${comp}${mua?`<div style="margin-top:8px">${mua}</div>`:""}
+    <p class="sub" style="font-size:12px;margin:6px 0 0">${d?"Valeurs constructeur indicatives (selon version). ":""}${dm?"Dimensions du guide AG. ":""}La documentation de la compagnie fait foi.</p></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mfind]");if(b){MUA.finder=b.dataset.mfind;tab="mua";location.hash="mua";$("#q").value="";render();scrollTo(0,0);return}
+  const c=e.target.closest("[data-acimm]");if(c){$("#q").value=c.dataset.acimm;tab="immat";location.hash="immat";render();scrollTo(0,0)}});
 function plTable(q,limit){
   const {total,rows}=q?search(PL,r=>[r[0],r[1]],r=>[r[2]],q,limit):{total:PL.length,rows:PL.slice(0,limit)};
   if(!total)return `<div class="info">Aucun type d'avion.</div>`;
@@ -3376,7 +3435,7 @@ function render(){
   switch(tab){
     case "ap":h=apTable(q,200)+(q?'<div class="info">Temps de vol estimés (porte à porte, vent moyen d\'ouest) : vérifie toujours l\'horaire de la compagnie.</div>':"");break;
     case "al":h=alTable(q,200);break;
-    case "pl":h=plTable(q,300);break;
+    case "pl":h=acFiche(q)+plTable(q,300);break;
     case "codes":h=codesView(q);break;
     case "asm":h=asmView(q);break;
     case "proc":h=procView(q);break;
@@ -3409,7 +3468,7 @@ function render(){
       if(!q){h=`<div class="card"><b>Recherche globale</b><p class="sub">Une seule barre pour tout : poste MUA, code aéroport, compagnie, type d'avion, code retard, abréviation ou contact. Les onglets filtrent par rubrique.</p></div>`;break}
       const parts=globalParts(q);
       parts.sort((x,y)=>y[3]-x[3]);
-      const tb=topicBox(q),ab=tb?{html:tb}:answerBox(q),fold=ab.html&&looksLikeQuestion(q);h=intentChips(q)+ab.html+(fold&&parts.length?`<details class="more"><summary>Autres résultats (${parts.length} rubrique${parts.length>1?"s":""})</summary>`:"")+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`)+(fold&&parts.length?"</details>":"");
+      const af=acFiche(q),tb=af||topicBox(q),ab=tb?{html:tb}:answerBox(q),fold=ab.html&&looksLikeQuestion(q);h=intentChips(q)+ab.html+(fold&&parts.length?`<details class="more"><summary>Autres résultats (${parts.length} rubrique${parts.length>1?"s":""})</summary>`:"")+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`)+(fold&&parts.length?"</details>":"");
     }
   }
   /* recherche tapée dans une rubrique (demandé le 26 nov. 2026 : immat. introuvable depuis Temps de vol) : si la rubrique ne trouve
