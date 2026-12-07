@@ -746,7 +746,7 @@ L'utilisateur échange en français.
   si limite ≥ borne haute − 0,02 m, sinon « selon l'envergure exacte ». Toucher un poste = sa fiche. Lettre gardée (`coa-pcode`).
 - **Gros porteurs** (7 déc. 2026, demandé ; photos de Raph, faites à la place du patch d'une autre conversation qui n'a pas servi) :
   fiches chiffrées « Gros porteurs - Accueil Antonov An-124 » et « … Boeing B777-300ER » (check-lists d'accueil), rubriques `an124` /
-  `b77w` (thème Plateforme, ouvrent la fiche), tuiles hautes. **Tous les détails (postes, repères, cheminements, textes des tuiles)
+  `b77w` (thème Référentiels après Postes par code depuis le 7 déc., demandé ; ouvrent la fiche), tuiles hautes. **Tous les détails (postes, repères, cheminements, textes des tuiles)
   sont dans les champs `live.an124` / `live.b77w` des fiches chiffrées** : rien dans index.html ni ici. An-124 : choix poste / piste
   (`an124Card`, piste proposée selon le QFU probable, `coa-an124`). Règles de roulage de l'AIP (AD 2.20) ajoutées à la fiche Plateforme.
   A380 (7 déc.) : fiche « Gros porteurs - Accueil exceptionnel A380 » + 3 plans recadrés des photos (img_a380 hors dépôt), rubrique et
