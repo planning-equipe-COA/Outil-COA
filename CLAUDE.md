@@ -749,4 +749,5 @@ L'utilisateur échange en français.
   `b77w` (thème Plateforme, ouvrent la fiche), tuiles hautes. **Tous les détails (postes, repères, cheminements, textes des tuiles)
   sont dans les champs `live.an124` / `live.b77w` des fiches chiffrées** : rien dans index.html ni ici. An-124 : choix poste / piste
   (`an124Card`, piste proposée selon le QFU probable, `coa-an124`). Règles de roulage de l'AIP (AD 2.20) ajoutées à la fiche Plateforme.
-  A380 : pas encore de fiche (page manquante côté Raph).
+  A380 (7 déc.) : fiche « Gros porteurs - Accueil exceptionnel A380 » + 3 plans recadrés des photos (img_a380 hors dépôt), rubrique et
+  tuile `a380` (`live.a380`). Page 3/6 de la procédure jamais reçue (deux envois) : à compléter si Raph l'envoie.

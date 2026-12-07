@@ -1276,9 +1276,10 @@ function an124Card(){const L=gpLive("an124");if(!L)return "";const S=an124Sel(),
     <div class="sub" style="margin:2px 0 6px">${S.man?"Piste choisie à la main":"Piste proposée d'après le vent (QFU probable)"} · <span data-an="rwy:">auto</span></div>
     <div class="gpr"><span>Arrivée</span><div>${path(r[0])}</div></div><div class="gpr"><span>Départ</span><div>${path(r[1])}</div></div>
     <div class="sub" style="margin-top:6px"><b>PCE :</b> ${esc(L.pce)}</div>${lvpInForce()?`<div class="gpw">LVP en cours : ${esc(L.lvp)}</div>`:""}</div>`}
+function a380Card(){const L=gpLive("a380");if(!L)return "";return `<div class="gpc"><div class="lvph-t" style="margin-top:0">${esc(L.postes)}</div><ul class="lvph-a">${L.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
 function b77wCard(){const L=gpLive("b77w");if(!L)return "";return `<div class="gpc"><div class="lvph-t" style="margin-top:0">Postes : ${esc(L.postes)}</div><ul class="lvph-a">${L.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-an]");if(!b)return;const [k,v]=b.dataset.an.split(":");let s={};try{s=JSON.parse(store("coa-an124")||"{}")}catch(x){}if(v)s[k]=v;else delete s[k];store("coa-an124",JSON.stringify(s));render()});
-function liveBanner(p){return /An-124/i.test(p.title)?an124Card():/B777-300ER/i.test(p.title)?b77wCard():/essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpPhaseCard()+lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}
+function liveBanner(p){return /A380/i.test(p.title)?a380Card():/An-124/i.test(p.title)?an124Card():/B777-300ER/i.test(p.title)?b77wCard():/essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpPhaseCard()+lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}
 /* « L'essentiel » (3 déc. 2026) : assistant LOCAL, sans IA externe (les fiches restent sur le téléphone, choix de Raph), sur le
    principe de l'« Assistant parking » du GANTT (score expliqué). Le type de question est reconnu (durée, qui, où, quand, interdit,
    seuil, combien), chaque phrase des meilleurs passages est notée (mots de la question + présence du type de réponse attendu), et
@@ -1495,7 +1496,7 @@ function essaisLive(){const p=(PROC.items||[]).find(x=>x.live&&x.live.ralenti);r
 function qfuProb(){if(!WX.metar)return null;const w=/(\d{3}|VRB)(\d{2,3})(G\d+)?KT/.exec(WX.metar);if(!w)return null;const kt=+w[2];if(w[1]==="VRB"||kt<=3)return {calm:true,kt};
   const dir=+w[1],c=kt*Math.cos((dir-310)*Math.PI/180);return {q:c>=0?"31":"13",dir:w[1],kt}}
 function glanceHTML(p){if(!(p.glance||[]).length)return "";const b=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-  return `<div class="glance"><div class="glt">En un coup d'œil</div>${/An-124/i.test(p.title)?an124Card():/B777-300ER/i.test(p.title)?b77wCard():/essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}<div class="glg">${p.glance.map(([i,l,v])=>`<div class="gli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small><div>${b(v)}</div></div></div>`).join("")}</div></div>`}
+  return `<div class="glance"><div class="glt">En un coup d'œil</div>${/A380/i.test(p.title)?a380Card():/An-124/i.test(p.title)?an124Card():/B777-300ER/i.test(p.title)?b77wCard():/essais moteurs/i.test(p.title)?essaisNow():/^LVP/i.test(p.title)?lvpNow():/dégivrage/i.test(p.title)?givreNow():/^APU/i.test(p.title)?apuCalc():""}<div class="glg">${p.glance.map(([i,l,v])=>`<div class="gli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLI[i]||GLI.flag}</svg><div><small>${esc(l)}</small><div>${b(v)}</div></div></div>`).join("")}</div></div>`}
 function procView(q){
   if(!MUA.sheets)return `<div class="card"><b>Procédures protégées</b><p class="sub">Les procédures sont chiffrées avec le code du MUA. Ouvre l'onglet MUA et saisis le code pour les voir.</p></div>`;
   const items=PROC.items||[];
@@ -1870,7 +1871,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["an124","An-124"],["b77w","B777-300ER"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1881,7 +1882,7 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["Référentiels",[["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
-  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
+  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","Décoder un message","ASM, SSM, MVT, SAM / SRM / SLC…"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"],["grf","État de piste (GRF)","RWYCC 0 à 6, SNOWTAM"],["sslia","Catégories SSLIA","Niveau incendie requis par avion"],["imp","Codes IMP (cargo)","RFL, RCM, AVI, PER, lithium…"],["sts","STS/ plan de vol","MEDEVAC, HOSP, HEAD, SAR…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
@@ -1901,6 +1902,7 @@ const HELP={
  agposte:"<b>Quel poste AG ?</b> Choisis avion ou hélico, la masse, la durée, EVASAN ou mouvement de nuit : les postes du guide AG s'affichent, conseillés d'abord.",
  bruit:"<b>Bruit et restrictions de nuit à MRS.</b> Ce qui est interdit maintenant (marges acoustiques, essais moteurs, piste préférentielle), procédures moindre bruit et groupes acoustiques.",
  an124:"<b>Antonov An-124.</b> La check-list d'accueil ouverte directement, avec le cheminement selon le poste et la piste (fiche chiffrée).",
+ a380:"<b>Airbus A380.</b> La procédure d'accueil exceptionnel ouverte directement, avec ses plans (fiche chiffrée).",
  b77w:"<b>B777-300ER.</b> La check-list d'accueil ouverte directement (fiche chiffrée).",
  essais:"<b>Essais moteurs.</b> La fiche de procédure ouverte directement (protégée par le code du MUA).",
  lvp:"<b>LVP (faible visibilité).</b> Risque calculé par l'appli pour les 12 prochaines heures (METAR, TAF, prévision des modèles), seuils et accès direct à la procédure. La tour décide de l'activation.",
@@ -1924,7 +1926,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 /* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
 const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
 function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
@@ -2012,6 +2014,7 @@ const TI={
  agposte:'<path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5M8.5 9.5h7"/>',
  bruit:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
  an124:'<path d="M2 13l8-2 4-7h2l-1.5 7 6 0.5 1.5-2h1l-.5 3.5.5 3.5h-1l-1.5-2-6 .5L16 22h-2l-4-7-8-2z"/>',
+ a380:'<path d="M2 13l8-2 4-7h2l-1.5 7 6 0.5 1.5-2h1l-.5 3.5.5 3.5h-1l-1.5-2-6 .5L16 22h-2l-4-7-8-2z"/>',
  b77w:'<path d="M2 13l8-2 4-7h2l-1.5 7 6 0.5 1.5-2h1l-.5 3.5.5 3.5h-1l-1.5-2-6 .5L16 22h-2l-4-7-8-2z"/>',
  essais:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4V4.5M13.4 12.8l5 3M10.6 12.8l-5 3"/>',
  lvp:'<path d="M4 8h16M2.5 12h19M4 16h16M6 20h12"/><path d="M8 4.5h8"/>',
@@ -2932,6 +2935,7 @@ function liveTiles(){const o={};
   try{const B=bruitNow();o.bruit=B.nuit?`<b style="color:#c62828">Nuit : restrictions en vigueur</b> (jusqu'à 6 h)`:`<b style="color:#2e7d32">Jour</b> · restrictions à 22 h (dans ${B.d})`;
     o._t_bruit=`<div class="tt"><div class="tts ${B.nuit?"no":"ok"}">${B.nuit?"Nuit : restrictions":"Jour : pas de restriction"}</div>${tr("Jets ch. 3",B.nuit?"marge ≥ 10":"libre",B.nuit?"":"")}${tr("Turbopropulseurs",B.nuit?"marge ≥ 8":"libre")}${tr("Essais moteurs",B.nuit?"interdits":"possibles",B.nuit?"dim":"")}${tr("Piste préf. 23–6 h",B.pref?(B.calm===false?"non (vent)":"arr 13 · dép 31"):"—",B.pref&&B.calm!==false?"hit":"")}<div class="ttn">${B.nuit?`jusqu'à 6 h (dans ${B.d})`:`nuit à 22 h (dans ${B.d})`}</div></div>`}catch(e){}
   try{const L=gpLive("an124");if(L){const S=an124Sel(),r=L.routes[S.poste][S.rwy];const T=L.tile||{};o._t_an124=`<div class="tt"><div class="tts">${esc(T.head||"")} · ${S.rwy}${S.man?"":" (vent)"}</div>${tr("Arr. "+S.poste,esc(r[0].split(" ").slice(-3).join("·")))}${tr("Dép. "+S.poste,esc(r[1].split(" ").slice(0,3).join("·")))}${(T.rows||[]).map(x=>tr(esc(x[0]),esc(x[1]),x[2]||"")).join("")}${lvpInForce()&&T.lvp?tr("LVP",esc(T.lvp),"hit"):""}<div class="ttn">${esc(T.foot||"")}</div></div>`;o.an124="Check-list d'accueil"}}catch(e){}
+  try{const L=gpLive("a380");if(L){const T=L.tile||{};o._t_a380=`<div class="tt"><div class="tts">${esc(T.head||"")}</div>${(T.rows||[]).map(x=>tr(esc(x[0]),esc(x[1]),x[2]||"")).join("")}<div class="ttn">${esc(T.foot||"")}</div></div>`;o.a380="Accueil exceptionnel"}}catch(e){}
   try{const L=gpLive("b77w");if(L){const T=L.tile||{};o._t_b77w=`<div class="tt"><div class="tts">${esc(T.head||"")}</div>${(T.rows||[]).map(x=>tr(esc(x[0]),esc(x[1]),x[2]||"")).join("")}<div class="ttn">${esc(T.foot||"")}</div></div>`;o.b77w="Check-list d'accueil"}}catch(e){}
   try{const L=essaisLive(),Q=qfuProb(),lh=parisMin()/60;if(L){const ok=lh>=6&&lh<22,p=Q&&!Q.calm?Q.q:"";
     o._t_essais=`<div class="tt"><div class="tts ${ok?"ok":"no"}">${ok?"Possibles maintenant":"Interdits jusqu'à 6 h"}</div>${tr("Ralenti &gt; 5 min",esc(L.ralenti.replace("postes ","")))}${tr(`QFU 31${p==="31"?" ✓":""}`,esc(L.q31.replace("taxiway ","")),p==="31"?"hit":p?"dim":"")}${tr(`QFU 13${p==="13"?" ✓":""}`,esc(L.q13.replace("taxiway ","").replace(" ou piste 13R/31L entre E2 et E3"," ou piste E2–E3")),p==="13"?"hit":p?"dim":"")}<div class="ttn">${p?`QFU ${p} probable (vent)`:"QFU : selon la tour"}${ok?"":" · sauf départ &lt; 7 h"}</div></div>`}}catch(e){}
@@ -3494,7 +3498,7 @@ function render(){
     case "pcode":h=pcodeView();break;
     case "asm":h=asmView(q);break;
     case "proc":h=procView(q);break;
-    case "an124":case "b77w":{const p=(PROC.items||[]).find(x=>(tab==="an124"?/An-124/i:/B777-300ER/i).test(x.title));if(p&&!q)PROC.open=p.id;h=procView(q);break}
+    case "an124":case "b77w":case "a380":{const p=(PROC.items||[]).find(x=>(tab==="an124"?/An-124/i:tab==="a380"?/A380/i:/B777-300ER/i).test(x.title));if(p&&!q)PROC.open=p.id;h=procView(q);break}
     case "essais":{const p=(PROC.items||[]).find(x=>/essais moteurs/i.test(x.title));if(p&&!q)PROC.open=p.id;h=procView(q);break}
     case "dl":h=`<div class="info">Codes retard IATA standard (AHM 730), traduction résumée. Ta compagnie peut utiliser des sous-codes propres.</div>`+grouped(DELAY,q,1,"60px");break;
     case "ab":h=grouped(ABBR,q,1,"150px");break;
