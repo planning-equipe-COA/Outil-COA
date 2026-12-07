@@ -759,4 +759,5 @@ L'utilisateur échange en français.
   AMS d'abord, puis MUA.dims ; écart MUA > 0,10 m signalé ⚠. « Postes par code » groupe les postes par typologie (Contact, Large,
   Restreint, Privatif, Autres) et affiche L = longueur max. Fiche avion : « Postes possibles » (`postesFor(envergure)`, comme AMS : filtre
   sur l'envergure seule, longueur max du poste < longueur de l'avion signalée en orange). Contact relevé avec le rapport A321 seulement :
-  manquent les postes au contact qui n'acceptent pas l'A321 (B, D…), à relever avec un rapport gros-porteur.
+  9B et 10D ajoutés (rapport 77W). `live.amsType` { code IATA: [postes] } = liste exacte donnée par AMS pour un type (77W) : la fiche
+  avion l'affiche telle quelle (« AMS · »). AMS n'applique pas que l'envergure (30, 35, 52, 53, 7B écartés pour le 77W) : sinon « Calculé ».
