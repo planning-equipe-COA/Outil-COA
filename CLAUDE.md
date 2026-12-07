@@ -769,3 +769,4 @@ L'utilisateur échange en français.
   `live.amsPartial`). Correspondances IATA de aircraft.json → AMS : 738/73W → 73H, CS3 → 223, CS1 → 221. Nouveaux postes ajoutés aux
   limites (1A, 20A, 20B, 10B, 30A/D, 40A/D, 311–314, 24B, HF3, 64B, 81, PG3–PG6, 4Z). AMS ne filtre pas que sur les limites (20A proposé à l'A320).
   Ajoutés ensuite : AT7, AT4 (AT5 → AT4), E90, E95, 295, E75 (E7W → E75 ; aucun poste au contact dans AMS), CR9, CRK, DH4 (incomplète), 221 complétée.
+  Gros porteurs ajoutés : 332, 333, 359, 788, 789, 772, 763 (+ postes 3B, 5B, 6B, 8B) ; DH4 complétée.
