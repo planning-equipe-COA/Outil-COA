@@ -751,3 +751,6 @@ L'utilisateur échange en français.
   (`an124Card`, piste proposée selon le QFU probable, `coa-an124`). Règles de roulage de l'AIP (AD 2.20) ajoutées à la fiche Plateforme.
   A380 (7 déc.) : fiche « Gros porteurs - Accueil exceptionnel A380 » + 3 plans recadrés des photos (img_a380 hors dépôt), rubrique et
   tuile `a380` (`live.a380`). Page 3/6 de la procédure jamais reçue (deux envois) : à compléter si Raph l'envoie.
+- **Postes de dégivrage signalés** (7 déc. 2026, demandé : ne pas y placer un avion) : liste dans la fiche dégivrage chiffrée
+  (`live.postes` : [poste ou bloc, libellé, 1 = bloc / 2 = variantes de lettre], `live.saison`), `degivOf(poste)`. Badge ❄ cerclé de bleu
+  dans « Postes par code », encadré récapitulatif sous la liste, ligne ❄ sur la carte MUA du poste. À mettre à jour chaque saison.
