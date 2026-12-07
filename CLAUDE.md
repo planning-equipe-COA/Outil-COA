@@ -768,3 +768,4 @@ L'utilisateur échange en français.
 - **Listes AMS par type** (7 déc. 2026, nuit) : `live.amsType` pour 77W, 320, 32N, 321, 32Q, 319, 73H, 7M8, 223, 221 (221 incomplète :
   `live.amsPartial`). Correspondances IATA de aircraft.json → AMS : 738/73W → 73H, CS3 → 223, CS1 → 221. Nouveaux postes ajoutés aux
   limites (1A, 20A, 20B, 10B, 30A/D, 40A/D, 311–314, 24B, HF3, 64B, 81, PG3–PG6, 4Z). AMS ne filtre pas que sur les limites (20A proposé à l'A320).
+  Ajoutés ensuite : AT7, AT4 (AT5 → AT4), E90, E95, 295, E75 (E7W → E75 ; aucun poste au contact dans AMS), CR9, CRK, DH4 (incomplète), 221 complétée.
