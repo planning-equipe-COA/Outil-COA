@@ -740,4 +740,4 @@ L'utilisateur échange en français.
   leurs avions), bouton « Postes MUA pour … » (`data-mfind` → `MUA.finder`).
 - **Exemple de plan de vol** fictif sous les STS/ (`fplExample`, cases 7 à 18, STS/ surligné).
 - **« i » des abréviations** aussi pour SOBT, LVO, RVR, TOBT… (`ABCOMMON` réduit aux sigles évidents ; définitions ajoutées dans `ABX`).
-- **Saisie en majuscules** (7 déc. 2026, demandé) : `UPSEL` (#q, #rlvIn, #agType, #grfIn, #asmIn) converti à la frappe (curseur gardé, pas pendant une composition) + `text-transform`. Jamais pour le code MUA, les clés, mots de passe, numéros et l'annuaire.
+- **Saisie en majuscules** (7 déc. 2026, demandé, puis « tous les champs ») : `UPSEL` = tous les champs texte sauf #muaCode, #adTok, mots de passe, #ctTxt (sauvegarde JSON), champs tel/décimaux ; converti à la frappe (curseur gardé, pas pendant une composition) + `text-transform`. Jamais pour le code MUA, les clés, mots de passe, numéros et l'annuaire.
