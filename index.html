@@ -235,6 +235,7 @@ input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not
 .pchead{margin:0 0 4px;font-size:15px}.pcl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pcb{display:grid;justify-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:#111;color:#ffd400;cursor:pointer}.pcb b{font-size:15px}.pcb i{font-style:normal;font-size:10.5px;color:#ddd}.pcl.part .pcb{background:var(--card);color:var(--fg);border:1px dashed var(--line)}.pcl.part .pcb i{color:var(--mute)}
 .gpc{border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.gpc .apur{margin-bottom:6px}.gpr{display:grid;grid-template-columns:70px 1fr;gap:6px;padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px}.gpr span{color:var(--mute);font-size:13px}.gpw{margin-top:6px;color:#c62828;font-weight:700}
 .pcb.dg{outline:2px solid #1e88e5;outline-offset:1px}.pcb .dgi{color:#64b5f6;font-size:12px}.pcl.part .pcb .dgi{color:#1e88e5}.dgbox{border:1px solid #1e88e5;background:color-mix(in srgb,#1e88e5 8%,var(--card));border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:14px}.mdg{color:#1565c0;font-weight:600;font-size:13px;margin:2px 0}
+.pct{font-size:12.5px;font-weight:700;color:var(--mute);margin:8px 0 2px}.pcb .pdf{color:#ff9800;font-size:10px}.pcb.sm{min-width:40px;padding:3px 5px}.pcb.sm b{font-size:13px}
 .lvp-why{background:var(--bg2,color-mix(in srgb,var(--fg) 5%,transparent));border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:14px;display:grid;gap:4px}
 .rvr-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.rvr-p{border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:8px;padding:2px 7px}.rvr-p.bad{border-color:#c62828;color:#c62828;font-weight:700}
 .lvph-card{border:2px solid #2e7d32;border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.lvph-card.prep{border-color:#e5a000}.lvph-card.lvo,.lvph-card.\33 50,.lvph-card.\31 50{border-color:#c62828}
@@ -2378,6 +2379,8 @@ function acFiche(q){const r=acRow(q);if(!r)return "";const [ia,ic,name]=r,d=ACD[
     ${row("Type",d&&esc(d[0]))}${row("Motorisation",d&&esc(d[1]))}${row("Sièges",d&&esc(d[2])+(d[2]==="fret"?"":" (selon la cabine)"))}${row("Masse max au décollage",d&&esc(d[3]))}
     ${row("Envergure",dm?`${String(dm[1][0]).replace(".",",")} m`:x?`${String(x[2]).replace(".",",")} m`:"")}${row("Longueur",dm?`${String(dm[1][1]).replace(".",",")} m`:"")}
     ${row("Code OACI",x?`${x[0]} (lettre d'envergure)`:"")}${row("Sillage",x?`${x[1]} · ${WAKE[x[1]]||""}`:"")}
+    ${(()=>{try{const ws=dm?dm[1][0]:x?x[2]:null,lg=dm?dm[1][1]:null;if(!ws||!MUA.key||!MUA.dims)return "";const P=postesFor(ws),G={},SLm=standLims();P.forEach(([p,d])=>{(G[d.typ]=G[d.typ]||[]).push(p)});
+      return `<div class="acf-sec"><b>Postes possibles</b> <span class="sub">(${P.length} · envergure ${f2(ws,2)} m${lg?` · longueur ${f2(lg,1)} m`:""})</span>${Object.keys(G).sort((a,b)=>TYPORD[a]-TYPORD[b]).map(t=>`<div class="sub" style="margin-top:4px">${TYPLAB[t]} (${G[t].length})</div><div class="pcl">${G[t].map(p=>{const g=degivOf(p);return `<span class="pcb sm${g?" dg":""}" data-openposte="${esc(p)}"><b>${esc(p)}${g?' <span class="dgi">❄</span>':""}</b>${lg&&SLm[p].lg<lg?`<i class="pdf">L ${f2(SLm[p].lg,1)}</i>`:""}</span>`}).join("")}</div>`).join("")}<p class="sub" style="font-size:12px;margin:4px 0 0">Postes dont l'envergure max accepte l'avion (AMS, MUA)${lg?` ; <b style="color:#ff9800">L</b> = longueur max du poste inférieure à celle de l'avion (${f2(lg,1)} m), à vérifier`:""}. La fiche MUA du poste (types autorisés, RdN) fait foi.</p></div>`}catch(e){return ""}})()}
     ${comp}${mua?`<div style="margin-top:8px">${mua}</div>`:""}
     <p class="sub" style="font-size:12px;margin:6px 0 0">${d?"Valeurs constructeur indicatives (selon version). ":""}${dm?"Dimensions du guide AG. ":""}La documentation de la compagnie fait foi.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mfind]");if(b){MUA.finder=b.dataset.mfind;tab="mua";location.hash="mua";$("#q").value="";render();scrollTo(0,0);return}
@@ -2908,21 +2911,32 @@ const ACODE=[["A",0,15,"moins de 15 m","Cessna, petits avions"],["B",15,24,"15 �
    [poste ou bloc, libellé, 1 = bloc → 25, 25A…]). */
 function degivOf(p){try{const g=(PROC.items||[]).find(x=>x.live&&x.live.postes);if(!g)return null;const P=String(p).toUpperCase();
   const r=g.live.postes.find(([k,,bloc])=>bloc?(P===k||(P.startsWith(k)&&/^[A-Z]$/.test(P.slice(k.length)))):P===k);return r?{txt:r[1],saison:g.live.saison||""}:null}catch(e){return null}}
-function pcodeSplit(L){const D=MUA.dims||{},[,lo,hi]=ACODE.find(x=>x[0]===L),full=[],part=[];
+
+/* Limites des postes (7 déc. 2026) : AMS (rapport ParkingPossible, fiche chiffrée « Limites des postes (AMS) », live.ams
+   { poste: [typologie, envergure m | null = sans limite, longueur m | null] }) en priorité, complétées par MUA.dims (fiches MUA / guide AG).
+   Écart > 0,10 m entre les deux sources : signalé (⚠). */
+function standLims(){const A=(((PROC.items||[]).find(x=>x.live&&x.live.ams)||{}).live||{}).ams||{},M=MUA.dims||{},R={};
+  Object.entries(A).forEach(([p,[t,w,l]])=>{const m=M[p];R[p]={typ:t,ws:w==null?Infinity:w,lg:l==null?Infinity:l,src:"AMS",diff:m&&w!=null&&Math.abs(m.ws-w)>0.1?m.ws:null}});
+  Object.entries(M).forEach(([p,d])=>{if(!R[p])R[p]={typ:"MUA",ws:d.ws,lg:d.lg||Infinity,src:"MUA"}});return R}
+const TYPORD={Contact:0,Large:1,Restreint:2,Privatif:3,MUA:4},TYPLAB={Contact:"Au contact",Large:"Au large",Restreint:"Restreint",Privatif:"Privatif",MUA:"Autres (MUA / guide AG)"};
+const fm=x=>x===Infinity?"sans limite":f2(x,2)+" m";
+function postesFor(ws){return Object.entries(standLims()).filter(([,d])=>d.ws>=ws).sort((a,b)=>TYPORD[a[1].typ]-TYPORD[b[1].typ]||standOrder(a[0],b[0]))}
+function pcodeSplit(L){const D=standLims(),[,lo,hi]=ACODE.find(x=>x[0]===L),full=[],part=[];
   Object.entries(D).forEach(([p,d])=>{if(d.ws>=hi-0.02)full.push([p,d]);else if(d.ws>=lo)part.push([p,d])});
-  full.sort((a,b)=>standOrder(a[0],b[0]));part.sort((a,b)=>b[1].ws-a[1].ws||standOrder(a[0],b[0]));return {full,part}}
+  full.sort((a,b)=>TYPORD[a[1].typ]-TYPORD[b[1].typ]||standOrder(a[0],b[0]));part.sort((a,b)=>b[1].ws-a[1].ws||standOrder(a[0],b[0]));return {full,part}}
 function pcodeView(){if(!MUA.key)return `<div class="info">Ouvre le MUA (code d'accès) pour voir les limites des postes.</div>`;
   if(!MUA.dims)return `<div class="info">Chargement des fiches…</div>`;
-  const L=MUA.pcode||store("coa-pcode")||"C",c=ACODE.find(x=>x[0]===L),{full,part}=pcodeSplit(L),n=Object.keys(MUA.dims).length;
-  const badge=([p,d])=>{const g=degivOf(p);return `<span class="pcb${g?" dg":""}" data-openposte="${esc(p)}"${g?` title="Dégivrage : ${esc(g.txt)}"`:""}><b>${esc(p)}${g?' <span class="dgi">❄</span>':""}</b><i>${f2(d.ws,2)} m</i></span>`};
+  const L=MUA.pcode||store("coa-pcode")||"C",c=ACODE.find(x=>x[0]===L),{full,part}=pcodeSplit(L),SL=standLims(),n=Object.keys(SL).length,nA=Object.values(SL).filter(d=>d.src==="AMS").length;
+  const badge=([p,d])=>{const g=degivOf(p);return `<span class="pcb${g?" dg":""}" data-openposte="${esc(p)}"${g?` title="Dégivrage : ${esc(g.txt)}"`:""}><b>${esc(p)}${g?' <span class="dgi">❄</span>':""}</b><i>${d.ws===Infinity?"∞":f2(d.ws,2)+" m"}${d.lg!==Infinity?` · L ${f2(d.lg,1)}`:""}</i>${d.diff!=null?`<i class="pdf">⚠ MUA ${f2(d.diff,2)}</i>`:""}</span>`};
+  const grp=list=>{const G={};list.forEach(x=>{(G[x[1].typ]=G[x[1].typ]||[]).push(x)});return Object.keys(G).sort((a,b)=>TYPORD[a]-TYPORD[b]).map(t=>`<div class="pct">${TYPLAB[t]} (${G[t].length})</div><div class="pcl${list===part?" part":""}">${G[t].map(badge).join("")}</div>`).join("")};
   
   return `<div class="pcsel">${ACODE.map(x=>`<button class="${x[0]===L?"on":""}" data-pcode="${x[0]}"><b>${x[0]}</b><small>${pcodeSplit(x[0]).full.length}</small></button>`).join("")}</div>
     <div class="pchead"><b>Code ${c[0]}</b> · envergure ${c[3]} <span class="sub">(${esc(c[4])})</span></div>
-    <h2>Tout le code ${c[0]} (${full.length})</h2>${full.length?`<div class="pcl">${full.map(badge).join("")}</div>`:`<p class="sub">Aucun poste.</p>`}
-    ${part.length?`<h2>Selon l'envergure exacte (${part.length})</h2><p class="sub" style="margin-top:0">Limite du poste entre ${c[1]} et ${c[2]} m : vérifier l'envergure de l'avion.</p><div class="pcl part">${part.map(badge).join("")}</div>`:""}
+    <h2>Tout le code ${c[0]} (${full.length})</h2>${full.length?grp(full):`<p class="sub">Aucun poste.</p>`}
+    ${part.length?`<h2>Selon l'envergure exacte (${part.length})</h2><p class="sub" style="margin-top:0">Limite du poste entre ${c[1]} et ${c[2]} m : vérifier l'envergure de l'avion.</p>${grp(part)}`:""}
     ${(()=>{const g=(PROC.items||[]).find(x=>x.live&&x.live.postes);if(!g)return "";const G={};g.live.postes.forEach(([k,t,bl])=>{(G[t]=G[t]||[]).push(bl===1?"bloc "+k:k)});
       return `<div class="dgbox"><b>❄ Postes de dégivrage</b> <span class="sub">(${esc(g.live.saison||"")})</span> : éviter d'y placer un avion pendant les opérations. Marqués ❄ ci-dessus.<div class="sub" style="margin-top:3px">${Object.entries(G).map(([t,l])=>`${esc(t)}${l.length>1||!/^bloc/.test(l[0])?" : "+esc(l.join(", ")):""}`).join("<br>")}</div></div>`})()}
-    <p class="sub" style="font-size:12px">Limites connues pour ${n} postes (envergure maximale indiquée sous chaque poste). La fiche MUA du poste (types autorisés, longueur, consignes) fait foi.</p>`}
+    <p class="sub" style="font-size:12px">Limites connues pour ${n} postes : ${nA} d'après AMS, les autres d'après les fiches MUA et le guide AG. Sous chaque poste : envergure max · L = longueur max. ⚠ = la fiche MUA donne une autre envergure. La fiche MUA du poste (types autorisés, consignes) fait foi.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pcode]");if(!b)return;MUA.pcode=b.dataset.pcode;store("coa-pcode",b.dataset.pcode);render()});
 function liveTiles(){const o={};
   if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const soon=[...dep,...arr].filter(v=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=now+2*3600e3).length;
