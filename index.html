@@ -230,6 +230,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 .acf-sec{margin-top:8px;font-size:14px}.acf-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.acf-c{border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:13px;cursor:pointer}.acf-c i{font-style:normal;color:var(--mute);font-size:11.5px}
 .fpld>div{border-bottom:1px dashed var(--line);padding:6px 0}.fpld .fpc{display:inline-block;min-width:58px;font-size:12px;font-weight:700;color:var(--acc)}.fpld code{font-weight:700;overflow-wrap:anywhere}.fpld p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
 .fpl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:color-mix(in srgb,var(--fg) 5%,transparent);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:pre;line-height:1.5}.fpl mark{background:color-mix(in srgb,#e5a000 30%,transparent);color:inherit;border-radius:3px}
+#q,#rlvIn,#agType,#grfIn,#asmIn{text-transform:uppercase}#q::placeholder,#rlvIn::placeholder,#agType::placeholder,#grfIn::placeholder,#asmIn::placeholder{text-transform:none}
 .lvp-why{background:var(--bg2,color-mix(in srgb,var(--fg) 5%,transparent));border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:14px;display:grid;gap:4px}
 .rvr-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.rvr-p{border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:8px;padding:2px 7px}.rvr-p.bad{border-color:#c62828;color:#c62828;font-weight:700}
 .lvph-card{border:2px solid #2e7d32;border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.lvph-card.prep{border-color:#e5a000}.lvph-card.lvo,.lvph-card.\33 50,.lvph-card.\31 50{border-color:#c62828}
@@ -1400,7 +1401,7 @@ function agFinder(){const p=(PROC.items||[]).find(x=>(x.finder||[]).length);if(!
     <div class="apur">${b("k","avion","Avion")}${b("k","heli","Hélico")}</div>
     ${AGS.k==="avion"?`<div class="apur">${b("w","lt","Moins de 20 t")}${b("w","gt","20 t et plus")}</div>`:""}
     <div class="apur">${b("d","qt","Quick-turn")}${b("d","esc","Escale")}${b("d","ns","Night-stop")}${AGS.k==="avion"?b("d","lg","Longue durée"):""}</div>
-    ${1?`<label class="apul">${AGS.k==="heli"?"Type d'hélico":"Type d'avion"} <input id="agType" list="agTypes" placeholder="ex. Falcon 900" value="${esc(AGS.type)}" style="flex:1;min-width:150px" autocomplete="off"><datalist id="agTypes">${[...TY.map(t=>t[0]),...Object.keys(DM)].map(t=>`<option value="${esc(t)}">`).join("")}</datalist></label>`:""}
+    ${1?`<label class="apul">${AGS.k==="heli"?"Type d'hélico":"Type d'avion"} <input id="agType" autocapitalize="characters" list="agTypes" placeholder="ex. Falcon 900" value="${esc(AGS.type)}" style="flex:1;min-width:150px" autocomplete="off"><datalist id="agTypes">${[...TY.map(t=>t[0]),...Object.keys(DM)].map(t=>`<option value="${esc(t)}">`).join("")}</datalist></label>`:""}
     ${T||(dk&&!AGS.env)?"":`<label class="apul">${AGS.k==="heli"?"Diamètre rotor":"Envergure de l'avion"} <input id="agEnv" inputmode="decimal" placeholder="ex. 19,4" value="${esc(AGS.env)}" style="width:90px"> m <span class="sub" style="font-size:12px">(facultatif, limites du MUA)</span></label>`}
     <div class="apur">${b("ev",AGS.ev?0:1,AGS.ev?"EVASAN ✓":"EVASAN")}${b("nuit",AGS.nuit?0:1,AGS.nuit?"Mouvement de nuit ✓":"Mouvement de nuit")}</div></div>
     <p class="sub" style="margin:0 0 6px">${AGS.d==="qt"?`Quick-turn : 2 h avion, 1 h hélico. `:""}${AGS.k==="heli"?"Toujours garder un poste hélico libre pour le SAMU.":AGS.w==="gt"?"Plus de 20 t : 4Z, 1Z et bloc 90 réservés à ces avions.":"Tractage sur demande obligatoire, même sans pilotes."}</p>
@@ -1840,7 +1841,7 @@ function releveCard(full){const o=releveData(),S=o.S,row=(c,t,b,go)=>`<div class
   else rows.push(row("mid","Vols","liste pas encore chargée : ouvre « Vols du jour »","vols"));
   const notes=`<div class="rlvn"><b>Mes notes</b>${o.notes.length?o.notes.map((n,i)=>`<div class="rlvi"><span>${zHM(n.at)}Z</span><div>${esc(n.txt)}</div><button data-rlv-del="${n.at}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="sub" style="margin:4px 0">Rien pour l'instant (AOG, poste inutilisable, info importante…).</p>`}
     <div class="rlvchips">${["AOG","Poste HS","Info"].map(c=>`<button data-rlv-chip="${c}">${c}</button>`).join("")}</div>
-    <div class="rlvadd"><input id="rlvIn" placeholder="Ex. AOG F-HBNH poste 5B, attente pièce" autocomplete="off"><button class="btn p" data-rlv-add>Ajouter</button></div>
+    <div class="rlvadd"><input id="rlvIn" autocapitalize="characters" placeholder="Ex. AOG F-HBNH poste 5B, attente pièce" autocomplete="off"><button class="btn p" data-rlv-add>Ajouter</button></div>
     <p class="sub" style="margin:4px 0 0">Gardé sur ce téléphone seulement, effacé après 72 h.</p></div>`;
   return `<div class="card rlv${full?"":" compact"}"><div class="rlvh"${full?"":' data-go="releve" role="button"'}><span>${esc(full?S.label:S.label.replace("Point de situation · vacation de ","Situation · vacation ").replace("Point de situation · vacation ","Situation · "))}</span><small>à ${zHM(Date.now())}Z${full?"":" ›"}</small></div>${rows.join("")}${full?notes:o.notes.length?`<div class="rlvr mid" data-go="releve"><b>Mes notes (${o.notes.length})</b><span>${esc(o.notes.map(n=>n.txt).join(" · "))}</span></div>`:""}
 </div>`}
@@ -3419,6 +3420,12 @@ function urgBar(){let b=document.getElementById("urgBar");const L=urgItems(),sig
   if(b.dataset.html===txt)return;b.dataset.html=txt;b.dataset.sig=sig;b.dataset.ugo=L[0].go;
   b.innerHTML=`<span class="ui" aria-hidden="true">!</span><div class="um"><div class="ut"><span>${txt}</span><span aria-hidden="true">${txt}</span></div></div><button class="ux" aria-label="Masquer le bandeau">✕</button>`;
   const t=b.querySelector(".ut");t.style.animationDuration=Math.max(12,txt.length/4)+"s"}
+
+/* Saisie en majuscules (7 déc. 2026, demandé) : recherche, notes du point de situation, type AG, décodeurs GRF / ASM.
+   Pas pour les codes d'accès, clés, numéros et textes de l'annuaire. Le curseur reste en place ; rien pendant une composition (accents). */
+const UPSEL="#q,#rlvIn,#agType,#grfIn,#asmIn";
+document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches(UPSEL)||e.isComposing)return;const v=t.value,u=v.toLocaleUpperCase("fr-FR");if(v===u)return;
+  const a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(x){}},true);
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===tab));
   $("#menuCur").textContent=tabName(tab);try{urgBar()}catch(e){}
