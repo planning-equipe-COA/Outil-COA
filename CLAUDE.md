@@ -761,3 +761,7 @@ L'utilisateur échange en français.
   sur l'envergure seule, longueur max du poste < longueur de l'avion signalée en orange). Contact relevé avec le rapport A321 seulement :
   9B et 10D ajoutés (rapport 77W). `live.amsType` { code IATA: [postes] } = liste exacte donnée par AMS pour un type (77W) : la fiche
   avion l'affiche telle quelle (« AMS · »). AMS n'applique pas que l'envergure (30, 35, 52, 53, 7B écartés pour le 77W) : sinon « Calculé ».
+- **Météo des escales renforcée** (7 déc. 2026, demandé pendant des déroutements Paris) : `wxpEval` lit aussi la RVR (< 800 m = « LVP
+  probables »), le brouillard givrant et VV ; phénomènes d'abord. `wxpWatch()` = terrains à surveiller. Accueil : alerte « Météo des
+  escales » (terrains en rouge, nombre de vols, heure). Vols : carte ouverte d'office s'il y a du rouge, ligne « météo : … » sous la ville
+  de chaque vol concerné ; tuile Vols : code en rouge + ligne Météo. Données : relais ?wx= (aviationweather.gov), vols du jour ±6 h.

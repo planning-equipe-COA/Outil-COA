@@ -236,6 +236,7 @@ input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not
 .gpc{border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.gpc .apur{margin-bottom:6px}.gpr{display:grid;grid-template-columns:70px 1fr;gap:6px;padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px}.gpr span{color:var(--mute);font-size:13px}.gpw{margin-top:6px;color:#c62828;font-weight:700}
 .pcb.dg{outline:2px solid #1e88e5;outline-offset:1px}.pcb .dgi{color:#64b5f6;font-size:12px}.pcl.part .pcb .dgi{color:#1e88e5}.dgbox{border:1px solid #1e88e5;background:color-mix(in srgb,#1e88e5 8%,var(--card));border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:14px}.mdg{color:#1565c0;font-weight:600;font-size:13px;margin:2px 0}
 .pct{font-size:12.5px;font-weight:700;color:var(--mute);margin:8px 0 2px}.pcb .pdf{color:#ff9800;font-size:10px}.pcb.sm{min-width:40px;padding:3px 5px}.pcb.sm b{font-size:13px}
+.vwx{display:block;font-size:12.5px;font-weight:600;margin-top:1px}.vwx.danger{color:#c62828}.vwx.warn{color:#b26a00}
 .lvp-why{background:var(--bg2,color-mix(in srgb,var(--fg) 5%,transparent));border-radius:10px;padding:8px 10px;margin:4px 0 8px;font-size:14px;display:grid;gap:4px}
 .rvr-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.rvr-p{border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);border-radius:8px;padding:2px 7px}.rvr-p.bad{border-color:#c62828;color:#c62828;font-weight:700}
 .lvph-card{border:2px solid #2e7d32;border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.lvph-card.prep{border-color:#e5a000}.lvph-card.lvo,.lvph-card.\33 50,.lvph-card.\31 50{border-color:#c62828}
@@ -2709,7 +2710,7 @@ function volRow(v,arr,q,ico){const h=v.t.slice(11,16),z=volZ(v.t),hd=MRS_HANDLER
   return `<div class="vcard vrow${open?" open":""}${volDone(v)?" done":""}" data-vk="${esc(volKey(v))}" data-varr="${arr?1:0}" role="button" tabindex="0" style="--vst:${stCls}${v.cls==="annulee"?";opacity:.8":""}">
     <div class="vc-top"><div class="vc-time">${ico?`<span class="vc-ico">${ico}</span>`:""}<b>${esc(z)}<span class="vz">Z</span></b><small>${esc(h)} L</small></div>
       <div class="vc-main"><div class="vc-l1"><b class="vc-n">${hl(v.n,q)}</b>${v.st?`<span class="vc-st">${esc(stZ(v))}${dl&&dl>=15?` (+${dl} min)`:""}</span>`:""}</div>
-        <div class="vc-city">${hl(v.ville,q)} <span class="u-ext">${esc(v.code)}</span></div></div>
+        <div class="vc-city">${hl(v.ville,q)} <span class="u-ext">${esc(v.code)}</span>${(()=>{try{const ap=apOf(v.code),o=ap&&WXP.data&&(WXP.data.st||{})[ap[1]];if(!o||volDone(v))return "";const e=wxpEval(o);return e.lvl?`<span class="vwx ${e.lvl}">météo : ${esc(e.txt.split(", prévu")[0].split(", ").slice(0,2).join(", "))}</span>`:""}catch(x){return ""}})()}</div></div>
       <span class="vc-chev">${open?"▴":"▾"}</span></div>
     <div class="vc-meta">${isFollowed(v)?`<span class="vc-chip vc-follow" title="Vol suivi : notification à chaque changement">Suivi</span>`:""}${v.cargo?`<span class="vc-chip vc-cargo" title="Vol cargo (absent du tableau passagers)">Cargo</span>`:v.hors?`<span class="vc-chip vc-hors" title="Vol commercial absent du tableau de l'aéroport (AeroDataBox) : positionnement, vol de remplacement… ou éventuel déroutement, à vérifier">Hors tableau</span>`:""}${v.ag&&!v.cargo&&!v.hors?`<span class="vc-chip vc-ag" title="Aviation générale ou vol hors tableau de l'aéroport (AeroDataBox)">AG</span>`:""}${where?`<span class="vc-chip vc-where">${hl(where,q)}</span>`:""}${(()=>{if(volDone(v)||v.cls==="annulee")return "";const pv=arr&&posWanted(v,arr)?(posLoad(v),posVerdict(v)):null,unk=/retard|delay/i.test(v.st)&&dl==null;let c="";if(pv&&pv.stop)c=`<span class="vc-chip vpos ${pv.cls}">${esc(pv.short)}</span>`;else if(unk)c=`<span class="vc-chip vpos mid">retard, heure non connue</span>${pv?`<span class="vc-chip vpos ${pv.cls}">${esc(pv.short)}</span>`:""}`;else c=`<span class="vc-chip vcd" data-cd="${volMs(v.t)+(dl||0)*60e3}">${cdText(volMs(v.t)+(dl||0)*60e3)}</span>${pv?`<span class="vc-chip vpos ${pv.cls}">${esc(pv.short)}</span>`:""}`;return c})()}${volLink(v,arr)}<span class="vc-cie">${hl(v.cie,q)}${hd?" · "+hl(hd,q):""}</span>${v.reg?`<span class="vc-chip">${hl(fmtReg(v.reg),q)}${v.type?" · "+esc(v.type):""}</span>`:""}</div>
     ${arr?"":riskHtml(v)}${open?volDetail(v,arr):""}</div>`}
@@ -2771,7 +2772,7 @@ async function wxpLoad(){const ids=wxpIds();if(!ids.length||!NOTAM_URL)return;co
   if(WXP.loading||(WXP.key===key&&Date.now()-WXP.at<10*60e3)||(WXP.failAt&&Date.now()-WXP.failAt<2*60e3))return;
   WXP.loading=true;try{const r=await fetch(NOTAM_URL+"?wx="+key);const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||r.status);Object.assign(WXP,{key,data:j,at:Date.now(),err:"",failAt:0})}
   catch(e){WXP.failAt=Date.now();WXP.err="Météo des escales indisponible ("+(/Failed to fetch|NetworkError|Load failed/i.test(String(e.message))?"pas de réseau":"relais pas encore mis à jour")+")."}
-  WXP.loading=false;if(tab==="vols")render()}
+  WXP.loading=false;if(tab==="vols"||tab==="home")render()}
 /* phénomènes du TAF dont la période recoupe [from, to] (heures UTC du TAF ; PROB = « possible ») */
 function tafHaz(taf,from,to){if(!taf)return [];const now=new Date(from),Y=now.getUTCFullYear(),M=now.getUTCMonth(),D0=now.getUTCDate();
   const at=(dd,hh)=>{let m=M;if(+dd<D0-15)m++;else if(+dd>D0+15)m--;return Date.UTC(Y,m,+dd,+hh)};
@@ -2789,15 +2790,17 @@ function wxpEval(o){const t=[];let lvl="";const up=l=>{if(l==="danger"||!lvl)lvl
   const raw=o.metar.replace(/^(METAR|SPECI)\s+\w{4}\s+\d{6}Z\s+(AUTO\s+)?/,"").split(/\s+(?:TEMPO|BECMG|NOSIG)\b/)[0];
   const vm=/\bCAVOK\b/.test(raw)?9999:(raw.match(/(?:^|\s)(\d{4})(?:NDV)?(?=\s)/)||[])[1];const vis=vm!=null?+vm:typeof o.vis==="number"?Math.round(o.vis*1609):null;
   if(vis!=null&&vis<1500){up(vis<600?"danger":"warn");t.push("visibilité "+(vis<1000?vis+" m":(vis/1000).toFixed(1).replace(".",",")+" km"))}
+  {const R=[...raw.matchAll(/\bR\d{2}[LRC]?\/([PM]?)(\d{4})/g)].map(x=>+x[2]);if(R.length){const mn=Math.min(...R),mx=Math.max(...R);if(mn<800){up("danger");t.push(`RVR ${mn}${mx>mn?"–"+mx:""} m : LVP probables`)}else if(mn<1500){up("warn");t.push(`RVR ${mn}${mx>mn?"–"+mx:""} m`)}}}
+  if(/\bVV(\/\/\/|00\d)/.test(raw)&&!t.some(x=>/plafond/.test(x)))(up("danger"),t.push("ciel invisible (VV)"));
   const ceil=Math.min(...[...raw.matchAll(/\b(BKN|OVC|VV)(\d{3})/g)].map(x=>+x[2]*100));if(ceil<=500){up(ceil<=200?"danger":"warn");t.push("plafond "+ceil+" ft")}
   const w=raw.split(/\s+/);const has=re=>w.some(x=>re.test(x));
-  if(has(/^[+-]?(VC)?TS/))(up("danger"),t.push("orage"));if(has(/^(MI|BC|PR|FZ)?FG$/))(up("warn"),t.push("brouillard"));
+  if(has(/^[+-]?(VC)?TS/))(up("danger"),t.push("orage"));if(has(/^FZFG$/))(up("danger"),t.push("brouillard givrant"));else if(has(/^(MI|BC|PR)?FG$/))(up("warn"),t.push("brouillard"));
   if(has(/^[+-]?(SH|BL|DR)?SN|^[+-]?FZ(RA|DZ)|^[+-]?PL/))(up("danger"),t.push("neige / pluie verglaçante"));
   const wm=raw.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);if(wm&&(+wm[2]>=30||+(wm[3]||0)>=40)){up("warn");t.push(`vent ${+wm[2]} kt${wm[3]?" rafales "+(+wm[3]):""}`)}
   if(o.cat==="LIFR")up("danger");else if(o.cat==="IFR")up("warn");
   if(!t.length&&(o.cat==="LIFR"||o.cat==="IFR"))t.push(o.cat==="LIFR"?"conditions très dégradées":"conditions IFR (visibilité ou plafond bas)");
   const tf=tafHaz(o.taf,Date.now(),Date.now()+6*3600e3);if(tf.length){if(tf.some(x=>!/possible$/.test(x)))up("warn");t.push("prévu au TAF d'ici 6 h : "+tf.join(", "))}
-  return {lvl,txt:t.join(", "),cat:o.cat||""}}
+  const pr=x=>/^(orage|brouillard|neige)/.test(x)?0:/^prévu/.test(x)?2:1;t.sort((a,b)=>pr(a)-pr(b));return {lvl,txt:t.join(", "),cat:o.cat||""}}
 function wxpBlock(dir){if(!VL.data||VL.day!==0)return "";wxpLoad();const ids=wxpIds();if(!ids.length)return "";
   if(!WXP.data)return WXP.err?`<div class="sub" style="margin:8px 0">${esc(WXP.err)}</div>`:"";
   const D=VL.data,now=Date.now(),st=WXP.data.st||{},byIcao={};
@@ -2806,7 +2809,7 @@ function wxpBlock(dir){if(!VL.data||VL.day!==0)return "";wxpLoad();const ids=wxp
   const rows=Object.entries(byIcao).map(([ic,l])=>[ic,l,wxpEval(st[ic])]).filter(x=>x[2].lvl).sort((x,y)=>(x[2].lvl==="danger"?0:1)-(y[2].lvl==="danger"?0:1));
   const n=Object.keys(byIcao).length;
   const nd=rows.filter(x=>x[2].lvl==="danger").length;
-  return `<details class="card wxpd" style="padding:8px 12px;margin:8px 0"><summary><b>Météo des escales</b> <span class="sub">· ${rows.length?`<b style="color:${nd?"#c62828":"#b26a00"}">${rows.length} terrain${rows.length>1?"s":""} à surveiller</b>`:"rien de marquant"} sur ${n}</span></summary>
+  return `<details class="card wxpd"${nd?" open":""} style="padding:8px 12px;margin:8px 0"><summary><b>Météo des escales</b> <span class="sub">· ${rows.length?`<b style="color:${nd?"#c62828":"#b26a00"}">${rows.length} terrain${rows.length>1?"s":""} à surveiller</b>`:"rien de marquant"} sur ${n}</span></summary>
     ${rows.length?rows.map(([ic,l,e])=>{return `<div style="margin-top:6px;color:${e.lvl==="danger"?"#c62828":"#b26a00"}"><b>${esc(l[0][0].code)}</b> ${esc(l[0][0].ville)} <span class="u-ext" style="margin:0">${esc(ic)}${e.cat?" · "+esc(e.cat):""}</span> : ${esc(e.txt)}<div class="sub">${l.slice(0,4).map(([v,a])=>`${a?"↓":"↑"} ${esc(v.n)} ${esc(volZ(v.t))}Z`).join(" · ")}${l.length>4?" …":""}</div></div>`}).join(""):`<div class="sub" style="margin-top:4px">Rien de marquant sur ces terrains (visibilité, plafond, orage, neige, vent).</div>`}
     <details style="margin-top:6px"><summary class="sub">METAR et TAF de tous ces terrains</summary>${Object.keys(byIcao).sort().map(ic=>{const o=st[ic]||{};return `<div class="raw" style="margin-top:4px">${esc(o.metar||ic+" : pas de METAR")}${o.taf?"<br>"+esc(o.taf):""}</div>`}).join("")}<p class="sub">Source : aviationweather.gov (NOAA), relevé <span data-ago="${WXP.at}">il y a ${Math.round((now-WXP.at)/60e3)} min</span>. Aide à la lecture : les METAR et TAF bruts font foi.</p></details></details>`}
 function wxpLine(v){const ap=apOf(v.code);const o=ap&&WXP.data&&(WXP.data.st||{})[ap[1]];if(!o||!o.metar)return "";const e=wxpEval(o);
@@ -2889,7 +2892,11 @@ function volsSearch(q){if(!volsFresh())return null;const c=q.replace(/\s/g,"");i
   const d=VL.data.dep.filter(hit),a=VL.data.arr.filter(v=>v.t.slice(0,10)>=VL.data.today&&hit(v));if(!d.length&&!a.length)return null;
   return `<div class="vlist">${d.map(v=>volRow(v,false,"")).join("")}${a.map(v=>volRow(v,true,"")).join("")}</div>`}
 /* bandeau d'alertes de l'accueil : vols annulés et gros retards (aujourd'hui, à venir) */
-function homeAlerts(){if(!volsFresh())return "";const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const items=[];
+/* terrains à surveiller (vols du jour, ±6 h) : [icao, [[vol, arrivée?]], évaluation], le plus grave d'abord */
+function wxpWatch(){if(!WXP.data||!VL.data)return [];const D=VL.data,now=Date.now(),st=WXP.data.st||{},by={};
+  [...D.arr.map(v=>[v,1]),...D.dep.map(v=>[v,0])].forEach(([v,a])=>{if(v.t.slice(0,10)!==D.today||volDone(v)||v.cls==="annulee")return;const m=volMs(v.t);if(m<now-3600e3||m>now+6*3600e3)return;const ap=apOf(v.code);if(ap&&ap[1])(by[ap[1]]||=[]).push([v,a])});
+  return Object.entries(by).map(([ic,l])=>[ic,l,wxpEval(st[ic])]).filter(x=>x[2].lvl).sort((x,y)=>(x[2].lvl==="danger"?0:1)-(y[2].lvl==="danger"?0:1)||y[1].length-x[1].length)}
+function homeAlerts(){if(!volsFresh())return "";try{wxpLoad()}catch(e){}const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const items=[];
   {const nu=ntImportant().filter(ntUrgent);if(nu.length)items.push(`<div class="wxa danger" data-go="notam"><b>NOTAM en cours</b> : ${nu.slice(0,2).map(n=>`${esc(n.id)} ${esc(String(n.text||"").replace(/\s+/g," ").slice(0,70))}`).join(" · ")}${nu.length>2?" …":""}</div>`)}
   {const dv=trafficAlerts();dv.forEach(x=>items.push(`<div class="wxa danger" data-go="vols"><b>${esc(x.txt)}</b> <span class="sub">(trafic ADS-B, à confirmer avec la tour)</span></div>`))}
   const hl0=volsHealth();if(hl0)items.push(hl0.replace('style="margin:8px 0"','data-go="vols"'));
@@ -2897,6 +2904,7 @@ function homeAlerts(){if(!volsFresh())return "";const now=Date.now(),{dep,arr}=v
   if(canc.length)items.push(`<div class="wxa danger" data-go="vols:annul"><b>${canc.length} vol${canc.length>1?"s":""} annulé${canc.length>1?"s":""}</b> : ${canc.slice(0,4).map(([v,a])=>`${esc(v.n)} ${a?"de":"vers"} ${esc(v.ville)} (${esc(volZ(v.t))}Z)`).join(", ")}${canc.length>4?"…":""}</div>`);
   const dv=arr.filter(v=>volDiverted(v)&&volMs(v.t)>now-3*3600e3);
   if(dv.length)items.push(`<div class="wxa danger" data-go="vols"><b>${dv.length} arrivée${dv.length>1?"s":""} déroutée${dv.length>1?"s":""}</b> : ${dv.slice(0,4).map(v=>`${esc(v.n)} de ${esc(v.ville)} (${esc(volZ(v.t))}Z)`).join(", ")}${dv.length>4?"…":""}</div>`);
+  {const W=wxpWatch().filter(x=>x[2].lvl==="danger");if(W.length)items.push(`<div class="wxa warn" data-go="vols"><b>Météo des escales</b> : ${W.slice(0,3).map(([ic,l,e])=>`${esc(l[0][0].ville)} (${esc(l[0][0].code)}) ${esc(e.txt.split(", prévu")[0])} · ${l.length} vol${l.length>1?"s":""}`).join(" · ")}${W.length>3?" …":""} <span class="sub">(METAR ${hmZ(WXP.at)})</span></div>`)}
   const late=[...dep.map(v=>[v,0]),...arr.map(v=>[v,1])].map(([v,a])=>[v,a,volDelay(v)]).filter(([v,,d])=>d>=30&&volMs(v.t)+d*60e3>now).sort((x,y)=>y[2]-x[2]);
   if(late.length)items.push(`<div class="wxa warn" data-go="vols"><b>Retard${late.length>1?"s":""} de 30 min ou plus</b> : ${late.slice(0,4).map(([v,a,d])=>`${esc(v.n)} ${a?"de":"vers"} ${esc(v.ville)} +${d} min`).join(", ")}${late.length>4?"…":""}</div>`);
   return items.length?`<div class="wxal" style="cursor:pointer">${items.join("")}</div>`:""}
@@ -2967,7 +2975,8 @@ function liveTiles(){const o={};
   try{const P=(PROC.items||[]).find(x=>x.live&&x.live.zones);if(P){const r=givreRisk(),Z=P.live.zones;
     o._t_givre=`<div class="tt"><div class="tts" style="color:${riskCol(r.pct)}">${r.label==="ce matin"?"Ce matin":"Demain matin"} : ${r.pct} % · ${r.lvl}</div>${Z.map(([a,z])=>`<div class="ttz"><span>${esc(a)}</span><b>${esc(z)}</b></div>`).join("")}<div class="ttn">${esc(P.live.early)}</div></div>`}}catch(e){}
   try{if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const nx=[...dep.map(v=>[v,0]),...arr.map(v=>[v,1])].filter(([v])=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-10*60e3).sort((a,b)=>volMs(a[0].t)-volMs(b[0].t)).slice(0,4);
-    if(nx.length)o._t_vols=`<div class="tt"><div class="ttvg">${nx.map(([v,a])=>`<span class="tvz">${volZ(v.t)}</span><i class="tva">${a?"←":"→"}</i><b class="tvn">${esc(v.n)}</b><span class="tvc">${v.cargo?'<i title="cargo">ⓒ</i> ':""}${esc(v.code||"")}</span>`).join("")}</div><div class="ttn">Heures Z${o.vols?" · "+esc(o.vols):""}</div></div>`}}catch(e){}
+    if(nx.length){const WD=new Set(wxpWatch().filter(x=>x[2].lvl==="danger").flatMap(x=>x[1].map(y=>y[0].code)));
+    o._t_vols=`<div class="tt"><div class="ttvg">${nx.map(([v,a])=>`<span class="tvz">${volZ(v.t)}</span><i class="tva">${a?"←":"→"}</i><b class="tvn">${esc(v.n)}</b><span class="tvc"${WD.has(v.code)?' style="color:#c62828;font-weight:700"':""}>${v.cargo?'<i title="cargo">ⓒ</i> ':""}${esc(v.code||"")}</span>`).join("")}</div>${WD.size?tr("Météo",esc([...WD].slice(0,3).join(" · ")),"hit"):""}<div class="ttn">Heures Z${o.vols?" · "+esc(o.vols):""}</div></div>`}}}catch(e){}
   return o}
 const NQG=[["Postes et aires de trafic",/^M[NKP]/],["Voies de circulation",/^MX/],["Pistes",/^M[RSTDUA]/],["Balisage",/^L/],["Radionavigation et ILS",/^[ING]/],
   ["Aérodrome et services",/^[FSC]/],["Procédures",/^P/],["Obstacles",/^O/],["Espace aérien",/^[ARW]/],["Autres",/./]];
