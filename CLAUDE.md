@@ -741,3 +741,6 @@ L'utilisateur échange en français.
 - **Exemple de plan de vol** fictif sous les STS/ (`fplExample`, cases 7 à 18, STS/ surligné).
 - **« i » des abréviations** aussi pour SOBT, LVO, RVR, TOBT… (`ABCOMMON` réduit aux sigles évidents ; définitions ajoutées dans `ABX`).
 - **Saisie en majuscules** (7 déc. 2026, demandé, puis « tous les champs ») : `UPSEL` = tous les champs texte sauf #muaCode, #adTok, mots de passe, #ctTxt (sauvegarde JSON), champs tel/décimaux ; converti à la frappe (curseur gardé, pas pendant une composition) + `text-transform`. Jamais pour le code MUA, les clés, mots de passe, numéros et l'annuaire.
+- **Postes par code** (7 déc. 2026, demandé ; rubrique `pcode`, thème Référentiels après Codes avion, tuile haute `_t_pcode`) :
+  lettres A–F (`ACODE`, bornes OACI) comparées aux limites d'envergure `MUA.dims` (74 postes, fiches MUA + guide AG) : « tout le code »
+  si limite ≥ borne haute − 0,02 m, sinon « selon l'envergure exacte ». Toucher un poste = sa fiche. Lettre gardée (`coa-pcode`).
