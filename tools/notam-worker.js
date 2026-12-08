@@ -31,14 +31,13 @@ function json(body, status, origin, extra) {
 }
 
 /* ---------- autorouter.aero (EAD) ---------- */
-// Jeton OAuth (valable 1 h) gardé en cache 50 min : autorouter demande de ne pas en redemander sans arrêt.
+// Jeton OAuth (valable 1 h) partagé par TOUTES les localisations Cloudflare via KV (env.PUSH, clé ar-token, 50 min).
+// Le cache local (caches.default) n'est propre qu'à un centre de données : chaque centre redemandait un jeton,
+// d'où « too many active access tokens (limit 20) » (8 déc. 2026, NOTAM du soir absents). Échec gardé 20 min (KV aussi).
 async function arToken(env) {
-  const cache = caches.default, key = new Request('https://notam-cache.local/ar-token');
-  const hit = await cache.match(key);
-  if (hit) return (await hit.json()).t;
-  const failKey = new Request('https://notam-cache.local/ar-fail');
-  const fail = await cache.match(failKey);
-  if (fail) throw new Error((await fail.json()).msg + ' (nouvel essai dans moins de 20 min)');
+  const kv = env.PUSH;
+  if (kv) { try { const c = JSON.parse(await kv.get('ar-token') || 'null'); if (c && Date.now() - c.at < 50 * 60e3) return c.t; } catch (e) {}
+    try { const f = JSON.parse(await kv.get('ar-fail') || 'null'); if (f && Date.now() - f.at < 20 * 60e3) throw new Error(f.msg + ' (nouvel essai dans moins de 20 min)'); } catch (e) { if (/nouvel essai/.test(e.message)) throw e; } }
   const r = await fetch('https://api.autorouter.aero/v1.0/oauth2/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -46,12 +45,11 @@ async function arToken(env) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) {
-    // échec de connexion gardé 20 min : ne jamais insister (autorouter bloque après plusieurs échecs)
     const msg = 'autorouter connexion ' + r.status + (j.error_description ? ' : ' + j.error_description : '');
-    await cache.put(failKey, new Response(JSON.stringify({ msg }), { headers: { 'Cache-Control': 'max-age=1200' } }));
+    if (kv) await kv.put('ar-fail', JSON.stringify({ at: Date.now(), msg }), { expirationTtl: 1200 });
     throw new Error(msg);
   }
-  await cache.put(key, new Response(JSON.stringify({ t: j.access_token }), { headers: { 'Cache-Control': 'max-age=3000' } }));
+  if (kv) await kv.put('ar-token', JSON.stringify({ at: Date.now(), t: j.access_token }), { expirationTtl: 3300 });
   return j.access_token;
 }
 const iso = s => (s ? new Date(s * 1000).toISOString() : '');
