@@ -7,6 +7,22 @@
 > + réglages à 390 et 320 px : aucune erreur JavaScript, aucun débordement. Sans Chrome (ex. session iPhone), la partie
 > navigateur est sautée : le dire à Raph et faire relancer le contrôle complet depuis le Mac.
 
+## MÉMO POUR CLAUDE CODE (8 déc. 2026, à faire sur le Mac avec Raph, puis supprimer ce bloc)
+**Redéployer le relais Cloudflare `coa-notam`** avec `tools/notam-worker.js` du dépôt à jour (`git pull` d'abord).
+- Urgent : les NOTAM ne se mettent plus à jour (autorouter : « too many active access tokens (limit 20) »). Le nouveau code
+  garde le jeton autorouter dans KV (`env.PUSH`, clés `ar-token` / `ar-fail`) au lieu du cache local par centre de données.
+  Vérifier que le KV est bien lié sous le nom `PUSH` (il l'est déjà pour les notifications).
+- Déploie aussi ce qui attendait : alertes risque LVP / dégivrage par téléphone (types `lvp` / `ice`, seuil, seulement en service),
+  vols cargos (`withCargo`), route `?pos=` (position d'un avion), calage LVP.
+- Secrets déjà en place dans Cloudflare (AR_EMAIL, AR_PASSWORD…) : ne rien recréer, ne jamais les afficher ni les écrire.
+- Méthode : `npx wrangler deploy` si un wrangler.toml existe pour coa-notam, sinon tableau de bord Cloudflare → Workers →
+  coa-notam → Modifier le code → tout remplacer par le contenu du fichier → Déployer.
+- Après le déploiement, attendre jusqu'à 1 h (expiration des anciens jetons), puis vérifier :
+  `curl -s "https://coa-notam.k8ggjsddnp.workers.dev/?icao=LFML" -H "Origin: https://planning-equipe-coa.github.io"`
+  → doit renvoyer `notams` (dont A8171/26, TWY G2 fermé) sans `error`. Si l'erreur 403 persiste après 1 h, ne pas boucler :
+  attendre encore (autorouter bloque les essais répétés).
+- Puis dans l'appli : rubrique NOTAM « mis à jour il y a … min » sans erreur.
+
 ## OÙ ON EN EST (point du 20 nov. 2026, à lire en premier)
 Appli en ligne et utilisée : https://planning-equipe-coa.github.io/Outil-COA/ — tout ce qui est décrit plus bas est en place,
 testé (Chrome sans affichage, 390 px de large) et publié (push sur `main` = en ligne en ~1 min).
