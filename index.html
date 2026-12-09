@@ -2455,7 +2455,7 @@ function posteCard(p){const S=standLims()[p],sy=synthOf(p),g=degivOf(p),sh=(MUA.
 function paShortcuts(){return `<div class="pash"><span class="glink" role="button" tabindex="0" data-go="pcode">Postes par code</span><span class="glink" role="button" tabindex="0" data-go="agposte">Quel poste AG ?</span><span class="glink" role="button" tabindex="0" data-go="gros">Gros porteurs</span><span class="glink" role="button" tabindex="0" data-go="mua">Fiches MUA</span></div>`}
 function postesView(q){const lock=MUA.key?"":`<div class="info">Ouvre le MUA (code d'accès) pour voir les postes possibles, les limites et la base des immatriculations.</div>`;
   if(!q)return paShortcuts()+lock+`<div class="info">Tape un <b>type</b> (A321, CRJ1000, B77W), une <b>immatriculation</b> (F-HBXA) ou un <b>poste</b> (5B) : dimensions, code, postes possibles, vols du jour.</div>`;
-  if(!MUA.key&&/^(P|POSTE)?\s*\d{1,2}[A-Z]{0,2}\d?$/i.test(q.trim()))return lock+paShortcuts();
+  if(!MUA.key&&/^(P|POSTE)?\s*\d{1,2}[A-Z]{0,2}\d?$/i.test(q.trim())&&!typeOfQuery(q))return lock+paShortcuts();
   let h="";const p=posteOfQuery(q);
   if(p)h+=posteCard(p);
   let T=null,im=null;
@@ -3674,7 +3674,9 @@ function render(){
   }
   /* recherche tapée dans une rubrique (demandé le 26 nov. 2026 : immat. introuvable depuis Temps de vol) : si la rubrique ne trouve
      rien, on montre ce que le reste de l'appli trouve ; sinon seulement les correspondances exactes d'ailleurs (immat., poste, code) */
-  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve"].includes(tab)&&!/class="answer"/.test(h)){const tb=topBox(q);if(tb)h=tb+h}
+  /* un type d'avion tapé (318, A321, CRJX) : la fiche de l'avion avec ses postes possibles est la réponse, pas un passage de fiche
+     qui cite le code (signalé le 9 déc. 2026 : « 318 » donnait « Limites des postes (AMS) ») */
+  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve","postes","gros"].includes(tab)&&!/class="answer"|class="acf"/.test(h)){const tb=(acRow(q)&&acFiche(q))||topBox(q);if(tb)h=tb+h}
   if(q&&!["home","all","calc","eta"].includes(tab)){const empty=/class="info">\s*Aucun|Aucun résultat|Aucun vol|Aucun aéroport/.test(h)||!h.trim();
     let el=globalParts(q).filter(p=>p[1]!==tab);if(!empty)el=el.filter(p=>p[3]>=4);
     if(el.length){el.sort((x,y)=>y[3]-x[3]);h+=`<div class="elsewhere"><div class="elh">${empty?"Trouvé ailleurs dans l'appli":"Aussi trouvé ailleurs"}</div>`+el.slice(0,4).map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" data-gotab="${k}">ouvrir</button></h2>${x}`).join("")+"</div>"}}
