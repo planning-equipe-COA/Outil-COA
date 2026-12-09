@@ -2702,9 +2702,12 @@ function agRows(day,arr){const D=VL.data;if(!D||!Array.isArray(D.ga)||VL.ag===fa
   const dup=f=>board.some(v=>(f.reg&&v.reg&&v.reg===f.reg&&near(v.t,f.t,120))
     ||(dig(v.n)&&dig(v.n)===dig(f.n)&&(v.code===f.iata||!f.iata)&&near(v.t,f.t,90))
     ||(/\d[A-Z]{1,2}$/.test(f.n)&&(pre(v.n)===pre(f.n)||(pre(f.n)==="A5"&&pre(v.n)==="AF"))&&(v.code===f.iata||!f.iata)&&near(v.t,f.t,60)));
-  return D.ga.filter(f=>f.d===(arr?"A":"D")&&f.t.slice(0,10)===day&&!dup(f)).map(f=>{const p=pre(f.n),comm=/^[A-Z0-9]{2} \d/.test(f.n),cargo=f.cargo||AG_CARGO.test(p)||AG_CARGO_N.test(f.op||"")||isCargoNo(f.n,f.cs);
+  /* statut AeroDataBox = photo prise à la lecture (toutes les ~6 h, quota gratuit) : un « En approche » ou « Prévu » dont l'heure est
+     passée depuis longtemps est en fait arrivé / parti (signalé le 9 déc. 2026 : WT3513, AGH01A « En approche » déjà repartis) */
+  const now=Date.now(),stale=f=>!/^(Arrived|Departed|Canceled|CanceledUncertain|Diverted)$/.test(f.st)&&now>volMs(f.rt||f.t)+(f.d==="A"?20:30)*60e3;
+  return D.ga.filter(f=>f.d===(arr?"A":"D")&&f.t.slice(0,10)===day&&!dup(f)).map(f=>stale(f)?{...f,st:f.d==="A"?"Arrived":"Departed",est:1}:f).map(f=>{const p=pre(f.n),comm=/^[A-Z0-9]{2} \d/.test(f.n),cargo=f.cargo||AG_CARGO.test(p)||AG_CARGO_N.test(f.op||"")||isCargoNo(f.n,f.cs);
     return {n:comm?f.n:(f.cs||f.n),al:comm?p:"",cie:f.op||"Aviation générale",t:f.t,ville:/^unknown$/i.test(f.ville||"")?"":f.ville,code:f.iata||f.icao,
-    st:AG_ST[f.st]||"",cls:/^(Arrived|Departed)$/.test(f.st)?"vol-take-off":/^Canceled/.test(f.st)?"annulee":"",reg:f.reg,type:f.model,ag:1,porte:"",tapis:"",term:"",
+    st:(AG_ST[f.st]||"")+(f.est?" (estimé)":""),cls:/^(Arrived|Departed)$/.test(f.st)?"vol-take-off":/^Canceled/.test(f.st)?"annulee":"",reg:f.reg,type:f.model,ag:1,porte:"",tapis:"",term:"",
     cargo,hors:comm&&!cargo,div:false}})}
 /* cargo réguliers de MRS (liste de Raph du 30 nov. 2026, chiffrée dans la fiche AG : champ cargo) ; 5O 772 = 5O 5772 (même fin) */
 function cargoList(){const p=(PROC.items||[]).find(x=>(x.cargo||[]).length);return p?p.cargo:[]}
