@@ -37,7 +37,7 @@ function json(body, status, origin, extra) {
 async function arToken(env) {
   const kv = env.PUSH;
   if (kv) { try { const c = JSON.parse(await kv.get('ar-token') || 'null'); if (c && Date.now() - c.at < 50 * 60e3) return c.t; } catch (e) {}
-    try { const f = JSON.parse(await kv.get('ar-fail') || 'null'); if (f && Date.now() - f.at < 20 * 60e3) throw new Error(f.msg + ' (nouvel essai dans moins de 20 min)'); } catch (e) { if (/nouvel essai/.test(e.message)) throw e; } }
+    try { const f = JSON.parse(await kv.get('ar-fail') || 'null'), w = f && /too many/i.test(f.msg) ? 70 : 20; if (f && Date.now() - f.at < w * 60e3) throw new Error(f.msg + ` (nouvel essai dans moins de ${w} min)`); } catch (e) { if (/nouvel essai/.test(e.message)) throw e; } }
   const r = await fetch('https://api.autorouter.aero/v1.0/oauth2/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -46,7 +46,9 @@ async function arToken(env) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) {
     const msg = 'autorouter connexion ' + r.status + (j.error_description ? ' : ' + j.error_description : '');
-    if (kv) await kv.put('ar-fail', JSON.stringify({ at: Date.now(), msg }), { expirationTtl: 1200 });
+    /* « too many active access tokens » : pause de 70 min (> durée d'un jeton, 1 h) pour laisser le compteur redescendre à zéro
+       au lieu de réessayer toutes les 20 min (9 déc. 2026 : refus toujours là plusieurs heures après le passage au KV) */
+    if (kv) await kv.put('ar-fail', JSON.stringify({ at: Date.now(), msg }), { expirationTtl: /too many/i.test(msg) ? 4200 : 1200 });
     throw new Error(msg);
   }
   if (kv) await kv.put('ar-token', JSON.stringify({ at: Date.now(), t: j.access_token }), { expirationTtl: 3300 });
