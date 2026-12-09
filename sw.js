@@ -2,7 +2,7 @@
 // était longue, le réseau d'abord attendait index.html, airports.json et airlines.json à chaque lancement). Si index.html a changé,
 // la page reçoit {type:'maj'} et propose « Nouvelle version · Afficher ». Sans copie (1re ouverture) : réseau, puis copie.
 // Changer CACHE purge l'ancienne copie.
-const CACHE = 'coa-outils-v172';
+const CACHE = 'coa-outils-v173';
 const FILES = ['./', 'index.html', 'airports.json', 'airlines.json', 'aircraft.json', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('coa-outils') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
