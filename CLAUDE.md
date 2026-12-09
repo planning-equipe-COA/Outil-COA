@@ -794,3 +794,10 @@ L'utilisateur échange en français.
   (le code OACI garde la version passagers) ; envergures B733, B734, B762 dans `ACX`. AT7 renvoyé : identique, rien changé.
   Puis avions de ligne : 290, 318, 31N, 739, 7M9, 752, 339, 388 (4 postes), 736 → 60 types en tout (`B736` ajouté à `ACX`).
 - **NOTAM supprimés** (8 déc. 2026, demandé) : `ntGoneTrack` compare chaque nouvelle liste à la précédente ; historique local `coa-notam-gone` (7 jours) : expiré, remplacé / annulé par (NOTAMR/NOTAMC qui le cite), ou retiré. Section repliée « Supprimés ou expirés » en bas de la rubrique NOTAM (barrés).
+- **Revue complète du 9/12/2026 (session Mac)** : test d'usage (36 rubriques, 171 boutons touchés, recherches de tous types,
+  décodeurs ASM / MVT / créneau / GRF) : aucune erreur JavaScript. Corrigé : NOTAM « supprimés » (garde-fou liste vide, voir plus
+  haut) ; recherche : noms français des villes (`CITY_FR` d'après la commune OurAirports, `IATA_FR` d'après le code : Londres →
+  LHR/LGW/STN…, Bruxelles → BRU/CRL), à score égal aéroports desservis depuis MRS (`MRS_CODES`) puis taille (L > M > S) ;
+  familles d'avions (`famAlias` : B777 → B772/B77W…, B737, A330, A350…) ; « Bruit et nuit » dans la recherche globale (EPNdB,
+  bruit, couvre-feu, NADP…). Relais NOTAM redéployé (jeton autorouter dans KV) : vérification 1 h après (anciens jetons).
+
