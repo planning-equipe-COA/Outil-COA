@@ -811,3 +811,9 @@ L'utilisateur échange en français.
   B737-800, 737 MAX 8, E190, ATR 72-600, Falcon, Challenger…) ; `plFind(type AeroDataBox)` relie les vols du jour à leurs codes :
   la recherche Vols trouve un vol par code IATA / OACI de son type, et « Tout » liste « Vols du jour en <type> ».
 
+
+## Postes & avions (9 déc. 2026, proposé et validé)
+- Rubrique `postes` en tête des Référentiels, tuile haute (`_t_postes` dans liveTiles : faux champ + raccourcis). À l'entrée, le champ #q prend le focus et un placeholder dédié.
+- `postesView(q)` : poste (`posteOfQuery` → `posteCard` : typologie AMS, limites, départ/neutralise, dégivrage, types étudiés de la synthèse MUA cliquables `data-pafind`, bouton fiche MUA) ; sinon type (`typeOfQuery` → `acFiche` + `volsOfType`) ; sinon immat exacte (base chiffrée → type) ; sinon immat partielle + table avions. MUA fermé : bandeau « ouvre le MUA ».
+- Rubrique `gros` (« Gros porteurs ») remplace les tuiles an124/b77w/a380 : cartes résumé + « Ouvrir la check-list ». Les trois rubriques restent dans TABS et dans `THEMES_HID` (titre, raccourcis, épingles) mais sont retirées des dispositions d'accueil enregistrées (`HIDK`).
+- Raccourcis `data-go` : utiliser des `span role="button"` (le handler ignore les `<button>` non-tuile).

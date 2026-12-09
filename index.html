@@ -235,6 +235,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 .fpl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:color-mix(in srgb,var(--fg) 5%,transparent);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:pre;line-height:1.5}.fpl mark{background:color-mix(in srgb,#e5a000 30%,transparent);color:inherit;border-radius:3px}
 input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not(#adTok),input[type="search"],textarea:not(#ctTxt){text-transform:uppercase}input::placeholder,textarea::placeholder{text-transform:none}
 .pcsel{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 10px}.pcsel button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;display:grid;font:inherit;color:inherit}.pcsel button b{font-size:20px}.pcsel button small{color:var(--mute);font-size:11px}.pcsel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pcsel button.on small{color:#fff}
+.pash{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pash .glink{font-size:13px;padding:6px 10px;cursor:pointer}.pa-fake{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--mute);font-size:13px;background:var(--bg)}.pa-tch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pa-tch .glink{font-size:11.5px;margin:0}.pa-im{padding:10px 12px}
 .pchead{margin:0 0 4px;font-size:15px}.pcl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pcb{display:grid;justify-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:#111;color:#ffd400;cursor:pointer}.pcb b{font-size:15px}.pcb i{font-style:normal;font-size:10.5px;color:#ddd}.pcl.part .pcb{background:var(--card);color:var(--fg);border:1px dashed var(--line)}.pcl.part .pcb i{color:var(--mute)}
 .gpc{border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.gpc .apur{margin-bottom:6px}.gpr{display:grid;grid-template-columns:70px 1fr;gap:6px;padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px}.gpr span{color:var(--mute);font-size:13px}.gpw{margin-top:6px;color:#c62828;font-weight:700}
 .pcb.dg{outline:2px solid #1e88e5;outline-offset:1px}.pcb .dgi{color:#64b5f6;font-size:12px}.pcl.part .pcb .dgi{color:#1e88e5}.dgbox{border:1px solid #1e88e5;background:color-mix(in srgb,#1e88e5 8%,var(--card));border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:14px}.mdg{color:#1565c0;font-weight:600;font-size:13px;margin:2px 0}
@@ -1884,7 +1885,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["postes","Postes & avions"],["gros","Gros porteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1893,15 +1894,18 @@ function hl(text,q){const t=esc(text);if(!q)return t;const n=norm(text);const i=
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
-const THEMES=[["Référentiels",[["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
+const THEMES=[["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
   ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","Décoder un message","ASM, SSM, MVT, SAM / SRM / SLC…"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"],["grf","État de piste (GRF)","RWYCC 0 à 6, SNOWTAM"],["sslia","Catégories SSLIA","Niveau incendie requis par avion"],["imp","Codes IMP (cargo)","RFL, RCM, AVI, PER, lithium…"],["sts","STS/ plan de vol","MEDEVAC, HOSP, HEAD, SAR…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
+const THEMES_HID=[["Gros porteurs",[["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"]]]],HIDK=new Set(["an124","b77w","a380"]);
 /* explicatif affiché en haut de chaque rubrique (masqué pendant une recherche) */
 const HELP={
  proc:"<b>Procédures et plans.</b> Rangés par thème, protégés par le code du MUA. Tape un mot (LVP, APU, 21, flyco) pour chercher dans le titre et le texte. Touche une fiche : l'essentiel « À retenir » en haut, les plans s'ouvrent en grand comme les fiches MUA.",
+ postes:"<b>Postes & avions.</b> Un seul champ : un type (A321, CRJ1000, B77W) donne dimensions, code, postes possibles par typologie (AMS / MUA) et vols du jour ; une immatriculation donne l'avion puis son type ; un poste (5B) donne ses limites, les types étudiés et sa fiche MUA.",
+ gros:"<b>Gros porteurs.</b> An-124, B777-300ER et A380 réunis : l'essentiel de chaque accueil, puis la check-list complète (fiches chiffrées).",
  pcode:"<b>Postes par code d'envergure.</b> Choisis la lettre (A à F) : les postes dont la limite d'envergure connue (fiches MUA, guide AG) accepte tout ce code, puis ceux qui ne l'acceptent que selon l'envergure exacte de l'avion. Touche un poste pour ouvrir sa fiche.",
  codes:"<b>Codes avion : ne pas les confondre.</b> Plusieurs classements utilisent des lettres (envergure A à F, RECAT-EU A à F, catégorie d'approche A à E, sillage L/M/H/J). Cette page les met côte à côte. Pour les postes et les voies de circulation, c'est la <b>lettre d'envergure</b> qui compte. Tape un type (A321, B777) pour le retrouver.",
  mua:"<b>Fiches MUA des postes de stationnement.</b> Tape un poste (5B), un type d'avion (A321) ou utilise « Quel poste pour cet avion ? ». Chaque fiche donne les avions autorisés, les consignes et le plan. La fiche la plus récente est toujours celle affichée. Accès par code.",
@@ -1939,22 +1943,22 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={postes:"Postes",gros:"Gros port.",a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 /* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
 const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
 function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
 let HOME_ALL=false;
 function layGet(){try{return JSON.parse(store(LAY_KEY)||"null")||{}}catch(e){return {}}}
 function laySet(o){store(LAY_KEY,JSON.stringify(o))}
-const RUB=Object.fromEntries(THEMES.flatMap(([t,it])=>it.map(r=>[r[0],{r,t}])));
+const RUB=Object.fromEntries([...THEMES,...THEMES_HID].flatMap(([t,it])=>it.map(r=>[r[0],{r,t}])));
 function myThemes(){const L=layGet(),base=THEMES.filter(([t])=>t!=="Recherche globale");if(!L.th)return base;
-  const used=new Set(),out=L.th.map(([t,ks])=>[t,ks.filter(k=>RUB[k]&&k!=="home"&&k!=="all"&&!used.has(k)&&used.add(k)).map(k=>RUB[k].r)]);
+  const used=new Set(),out=L.th.map(([t,ks])=>[t,ks.filter(k=>RUB[k]&&!HIDK.has(k)&&k!=="home"&&k!=="all"&&!used.has(k)&&used.add(k)).map(k=>RUB[k].r)]);
   base.forEach(([t,it])=>it.forEach(r=>{if(!used.has(r[0])){let th=out.find(([n])=>n===t);if(!th)out.push(th=[t,[]]);th[1].push(r)}})); // rubriques ajoutées depuis
   return out}
 const myHidden=()=>new Set(layGet().hide||[]);
 function myBnav(){let b;try{b=JSON.parse(store("coa-bnav")||"null")}catch(e){}b=(Array.isArray(b)&&b.length===3&&b.every(k=>RUB[k]))?b:BDEF;
   const ic=Object.fromEntries(BNAV.map(x=>[x[0],x[2]]));return [BNAV[0],...b.map(k=>[k,BSHORT[k]||tabName(k),ic[k]||null]),BNAV[BNAV.length-1]]}
-const tabName=k=>{for(const [,it] of THEMES)for(const [kk,l] of it)if(kk===k)return l;return ""};
+const tabName=k=>{for(const [,it] of [...THEMES,...THEMES_HID])for(const [kk,l] of it)if(kk===k)return l;return ""};
 function openMenu(){const hid=myHidden();$("#menuList").innerHTML=[...myThemes().map(([t,it])=>[t,it.filter(([k])=>!hid.has(k))]).filter(([,it])=>it.length),THEMES.find(([t])=>t==="Recherche globale")].map(([t,it])=>`<div class="mtheme">${t}</div>`+it.map(([k,l,d])=>`<button class="mitem${k===tab?" on":""}" data-k="${k}">${l}<small>${d}</small></button>`).join("")).join("");$("#menu").classList.remove("hide")}
 $("#menuBtn").onclick=openMenu;
 /* barre d'onglets en bas (passe design du 22 nov. 2026) : 4 rubriques les plus utilisées + « Rubriques » (menu par thème) */
@@ -2005,6 +2009,8 @@ const TI={
  al:'<path d="M3 14.5 21 8l-1.5-3L12 8 7 3.5 5 4l3 5.5-4 1.5-2-1.5L1 10z"/><path d="M4 20h16"/>',
  proc:'<path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>',
  codes:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+ postes:'<path d="M3 21h18M5 21V9l7-5 7 5v12"/><circle cx="12" cy="13" r="2.5"/><path d="M14 15l3 3"/>',
+ gros:'<path d="M2 13l8-2 4-7h2l-1.5 7 6 0.5 1.5-2h1l-.5 3.5.5 3.5h-1l-1.5-2-6 .5L16 22h-2l-4-7-8-2z"/>',
  pcode:'<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>',
  asm:'<path d="M3.5 6h17v12h-17z"/><path d="M3.5 6 12 12.5 20.5 6"/>',
  pl:'<path d="M21 12.5 13.5 9V4.5a1.5 1.5 0 0 0-3 0V9L3 12.5V15l7.5-2.2V18L8 19.8V21l4-1 4 1v-1.2L13.5 18v-5.2L21 15z"/>',
@@ -2432,6 +2438,36 @@ function acFiche(q){const r=acRow(q);if(!r)return "";const [ia,ic,name]=r,d=ACD[
     <p class="sub" style="font-size:12px;margin:6px 0 0">${d?"Valeurs constructeur indicatives (selon version). ":""}${dm?"Dimensions du guide AG. ":""}La documentation de la compagnie fait foi.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mfind]");if(b){MUA.finder=b.dataset.mfind;tab="mua";location.hash="mua";$("#q").value="";render();scrollTo(0,0);return}
   const c=e.target.closest("[data-acimm]");if(c){$("#q").value=c.dataset.acimm;tab="immat";location.hash="immat";render();scrollTo(0,0)}});
+/* ---------- Postes & avions (9 déc. 2026, proposé et validé) : un seul champ pour un type, une immatriculation ou un poste ---------- */
+function volsOfType(T){if(!T||loaded!==true||!volsFresh()||!VL.data)return [];const D=VL.data;
+  return [...D.dep.map(v=>[v,0]),...D.arr.map(v=>[v,1])].filter(([v])=>v.t.slice(0,10)===D.today&&v.type&&!volDone(v)&&plFind(v.type)===T).sort((x,y)=>volMs(x[0].t)-volMs(y[0].t))}
+function typeOfQuery(q){const c=cmp(q);return c.length>=3&&loaded===true?(PL.find(r=>cmp(r[0])===c||cmp(r[1])===c||plAlias(r).split(" ").some(a=>cmp(a)===c))||acRow(q)):null}
+function posteOfQuery(q){const Q=String(q||"").toUpperCase().replace(/\s+/g,"").replace(/^(POSTE|P)(?=\d)/,"");if(!/^\d{1,2}[A-Z]{0,2}\d?$/.test(Q))return null;
+  const S=MUA.key?standLims():{},inMua=(MUA.sheets||[]).some(s=>muaPostes(s).includes(Q));return S[Q]||inMua||synthOf(Q)?Q:null}
+function posteCard(p){const S=standLims()[p],sy=synthOf(p),g=degivOf(p),sh=(MUA.sheets||[]).find(s=>muaPostes(s).includes(p));
+  const row=(l,v)=>v?`<div class="acf-r"><span>${l}</span><b>${v}</b></div>`:"";
+  const ok=sy&&sy.ok&&sy.ok.length?`<div class="acf-sec"><b>Types étudiés</b> <span class="sub">(synthèse MUA · ${sy.ok.length})</span><div class="acf-chips">${sy.ok.map(t=>`<span class="acf-c" data-pafind="${esc(t)}">${esc(t)}</span>`).join("")}</div></div>`:"";
+  const av=!ok&&sh&&sh.avions&&sh.avions.length?`<div class="acf-sec"><b>Avions cités sur la fiche</b><div class="acf-chips">${sh.avions.slice(0,20).map(a=>`<span class="acf-c">${esc(a.t)}</span>`).join("")}</div></div>`:"";
+  return `<div class="acf"><div class="acf-h"><b>Poste ${esc(p)}</b><span class="code">${S?esc(TYPLAB[S.typ]||S.typ):sy&&sy.zone?esc(sy.zone):""}</span></div>
+    ${S?row("Envergure max",fm(S.ws))+row("Longueur max",fm(S.lg)):""}${sy&&sy.depart?row("Départ",esc(shortDep(sy.depart))):""}${sy&&sy.neutr?row("Neutralise",esc(sy.neutr.replace(/\.$/,""))):""}${g?row("Dégivrage","❄ "+esc(g.txt)):""}
+    ${ok}${av}${sh?`<div style="margin-top:8px"><button class="btn" data-openposte="${esc(p)}">Ouvrir la fiche MUA ${esc(p)}</button></div>`:""}
+    <p class="sub" style="font-size:12px;margin:6px 0 0">${S?(S.src==="AMS"?"Limites AMS":"Limites MUA / guide AG")+". ":""}La fiche MUA fait foi.</p></div>`}
+function paShortcuts(){return `<div class="pash"><span class="glink" role="button" tabindex="0" data-go="pcode">Postes par code</span><span class="glink" role="button" tabindex="0" data-go="agposte">Quel poste AG ?</span><span class="glink" role="button" tabindex="0" data-go="gros">Gros porteurs</span><span class="glink" role="button" tabindex="0" data-go="mua">Fiches MUA</span></div>`}
+function postesView(q){const lock=MUA.key?"":`<div class="info">Ouvre le MUA (code d'accès) pour voir les postes possibles, les limites et la base des immatriculations.</div>`;
+  if(!q)return paShortcuts()+lock+`<div class="info">Tape un <b>type</b> (A321, CRJ1000, B77W), une <b>immatriculation</b> (F-HBXA) ou un <b>poste</b> (5B) : dimensions, code, postes possibles, vols du jour.</div>`;
+  if(!MUA.key&&/^(P|POSTE)?\s*\d{1,2}[A-Z]{0,2}\d?$/i.test(q.trim()))return lock+paShortcuts();
+  let h="";const p=posteOfQuery(q);
+  if(p)h+=posteCard(p);
+  let T=null,im=null;
+  if(!p){T=typeOfQuery(q);
+    if(!T&&MUA.key){if(!IM.rows)immatLoad();const Q=q.toUpperCase().replace(/[\s-]/g,"");im=IM.rows&&Q.length>=4?IM.rows.find(r=>r[0]===Q):null;
+      if(im){const [g,i,n,t,se,m]=im;h+=`<div class="card pa-im"><b class="code">${esc(fmtReg(g))}</b> · ${esc(typeName(t)||t)}<div class="sub">${[esc(n),se?se+" sièges":"",m?"MTOW "+(m/1000).toLocaleString("fr")+" t":""].filter(Boolean).join(" · ")}</div></div>`;T=PL.find(r=>r[0]===t)||null}}}
+  if(T){h+=acFiche(T[1]||T[0]);const L=volsOfType(T);h+=L.length?`<h2>Vols du jour en ${esc(T[2])}</h2><div class="vlist">${L.slice(0,10).map(([v,a])=>volRow(v,!!a,"",a?"↓":"↑")).join("")}</div>`:volsFresh()?`<p class="sub">Aucun vol en ${esc(T[2])} d'ici la fin de la journée.</p>`:""}
+  if(!h){h=(MUA.key&&IM.rows&&immatFind(q).length?immatView(q,8):"")+(loaded===true?plTable(q,12):"");if(!h)h=`<div class="info">Rien pour « ${esc(q)} ». Essaie un code OACI (A321), IATA (321), une immat complète ou un poste.</div>`}
+  return lock+h+paShortcuts()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pafind]");if(!b)return;$("#q").value=b.dataset.pafind;render();scrollTo(0,0)});
+function grosView(q){if(q)return procView(q);const one=(k,t,card)=>`<div class="card"><h2 style="margin-top:0">${t}</h2>${card||'<p class="sub">Fiche protégée : ouvre le MUA (code).</p>'}<span class="btn" role="button" tabindex="0" data-go="${k}">Ouvrir la check-list</span></div>`;
+  return one("an124","Antonov An-124",an124Card())+one("b77w","Boeing 777-300ER",b77wCard())+one("a380","Airbus A380",a380Card())}
 function plTable(q,limit){
   const {total,rows}=q?search(PL,r=>[r[0],r[1]],r=>[r[2],famAlias(r[1]),plAlias(r)],q,limit):{total:PL.length,rows:PL.slice(0,limit)};
   if(!total)return `<div class="info">Aucun type d'avion.</div>`;
@@ -3004,6 +3040,7 @@ function pcodeView(){if(!MUA.key)return `<div class="info">Ouvre le MUA (code d'
     <p class="sub" style="font-size:12px">Limites connues pour ${n} postes : ${nA} d'après AMS, les autres d'après les fiches MUA et le guide AG. Sous chaque poste : envergure max · L = longueur max. ⚠ = la fiche MUA donne une autre envergure. La fiche MUA du poste (types autorisés, consignes) fait foi.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pcode]");if(!b)return;MUA.pcode=b.dataset.pcode;store("coa-pcode",b.dataset.pcode);render()});
 function liveTiles(){const o={};
+  o._t_postes=`<div class="tt"><div class="pa-fake">Type, immat ou poste…</div><div class="ttn">A321 · F-HBXA · 5B</div><div class="pa-tch"><span class="glink" role="button" data-go="pcode">Par code</span><span class="glink" role="button" data-go="agposte">Poste AG</span><span class="glink" role="button" data-go="gros">Gros porteurs</span></div></div>`;
   if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const soon=[...dep,...arr].filter(v=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=now+2*3600e3).length;
     const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
   if(WX.metar){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));o.wx=esc([w.wind&&"Vent "+w.wind.replace(/ \(de .*\)/,""),w.qnh&&"QNH "+w.qnh.replace(" hPa","")].filter(Boolean).join(" · "))}
@@ -3576,14 +3613,17 @@ const UPSEL='input:not([type]):not(#muaCode):not(#adTok):not([inputmode="tel"]):
 document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches(UPSEL)&&!t.hasAttribute("autocapitalize"))t.setAttribute("autocapitalize","characters")});
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches(UPSEL)||e.isComposing)return;const v=t.value,u=v.toLocaleUpperCase("fr-FR");if(v===u)return;
   const a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(x){}},true);
+let PA_LAST="";
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===tab));
   $("#menuCur").textContent=tabName(tab);try{urgBar()}catch(e){}
   try{helpHead(norm($("#q").value.trim()))}catch(e){}
-  {const th=[...myThemes(),...THEMES].find(([,it])=>it.some(([k])=>k===tab)),it=th&&th[1].find(([k])=>k===tab),t=$("h1 .ttl");
+  {const th=[...myThemes(),...THEMES,...THEMES_HID].find(([,it])=>it.some(([k])=>k===tab)),it=th&&th[1].find(([k])=>k===tab),t=$("h1 .ttl");
    if(tab==="home"||!th){t.classList.remove("where");t.textContent="Boîte à outils COA"}
    else{t.classList.add("where");t.innerHTML=`<span class="tback" aria-hidden="true">‹</span><span class="tt"><small>${esc(th[0])}</small><span>${esc(it[1])}</span></span>`;t.title="Revenir à l'accueil"}}
   if(tab!=="ct"){CT.draft=null;if(AD.step!=="busy"){AD.step="";AD.draft=null}}
+  {const qi=$("#q");qi.placeholder=tab==="postes"?"Type (A321), immat (F-HBXA) ou poste (5B)":"Rechercher : 5B, A321, MRS, LFML, AFR, 93, WCHR…";
+   if(tab==="postes"&&PA_LAST!=="postes"&&!qi.value)setTimeout(()=>{try{qi.focus({preventScroll:true})}catch(e){}},60);PA_LAST=tab}
   const q=norm($("#q").value.trim());
   const out=$("#out");
   const needData=["all","ap","al","pl","fl"].includes(tab);
@@ -3595,6 +3635,8 @@ function render(){
     case "pl":h=acFiche(q)+plTable(q,300);break;
     case "codes":h=codesView(q);break;
     case "pcode":h=pcodeView();break;
+    case "postes":h=postesView(q);break;
+    case "gros":h=grosView(q);break;
     case "asm":h=asmView(q);break;
     case "proc":h=procView(q);break;
     case "an124":case "b77w":case "a380":{const p=(PROC.items||[]).find(x=>(tab==="an124"?/An-124/i:tab==="a380"?/A380/i:/B777-300ER/i).test(x.title));if(p&&!q)PROC.open=p.id;h=procView(q);break}
