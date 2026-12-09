@@ -2559,7 +2559,8 @@ try{const c=JSON.parse(store("coa-notam")||"null");if(c){NT.list=c.list;NT.at=c.
 /* NOTAM supprimés (8 déc. 2026, demandé) : historique sur le téléphone (coa-notam-gone, 7 jours) des NOTAM qui ont quitté la liste
    (annulés ou remplacés, NOTAMR / NOTAMC qui les cite si présent) ou dont la fin est passée. */
 function ntGone(){try{return JSON.parse(store("coa-notam-gone")||"{}")}catch(e){return {}}}
-function ntGoneTrack(prev,next){const G=ntGone(),now=Date.now(),ids=new Set(next.map(n=>n.id)),txt=next.map(n=>(n.full||"")+" "+(n.text||"")).join(" ");
+function ntGoneTrack(prev,next){if(prev&&prev.length>=5&&next.length<prev.length*.5)return; /* liste vide ou effondrée (panne de la source) : on ne classe rien en « supprimé » (9 déc. 2026) */
+  const G=ntGone(),now=Date.now(),ids=new Set(next.map(n=>n.id)),txt=next.map(n=>(n.full||"")+" "+(n.text||"")).join(" ");
   (prev||[]).forEach(n=>{if(!n.id||ids.has(n.id)||G[n.id])return;const exp=n.end&&!/PERM/i.test(n.end)&&new Date(n.end).getTime()<=now;
     const by=next.find(m=>new RegExp("NOTAM[RC]\\s+"+n.id.replace("/","\\/")).test((m.full||"")+" "+(m.text||"")));
     G[n.id]={n,at:exp?new Date(n.end).getTime():now,why:exp?"expiré":by?(/NOTAMC/.test(by.full||"")?"annulé par "+by.id:"remplacé par "+by.id):"retiré (annulé ou remplacé)"}});
