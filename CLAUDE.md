@@ -790,4 +790,6 @@ L'utilisateur échange en français.
   PC12, F900, F2TH, FA7X) ; lignes 56X et D2L ajoutées à aircraft.json ; nouvelle typologie AMS « Abris » (hangar HC4…, libellé « Abri
   (hangar) ») ; postes ajoutés aux limites : HC4…, HF2…, 63B/C/E, 65, 72–75. Puis CNJ (= Citation II/Bravo, C550), EP3, G55, G65, CCX (= Global 5000/5500, GL5T), GL7, E35, C68 (+ poste HP5) ; lignes AMS mises EN TÊTE
   d'aircraft.json (acRow prend la 1re ligne d'un code OACI ou IATA) ; GJ5 → G55, GJ6 → G65, ER3 → E35, GJ4 → G45. Puis CL3, G45, L45. Puis 73Q (BBJ, alias BBJ → 73Q, ligne BBJ dans aircraft.json) et DF8 (Falcon 8X). Aviation d'affaires complète.
+  Cargos (9 déc. 2026, « ce que nous avons sur MRS ») : 73K, 73P, 73Y, 75C (75F → 75C), 76X ; lignes ajoutées EN FIN d'aircraft.json
+  (le code OACI garde la version passagers) ; envergures B733, B734, B762 dans `ACX`. AT7 renvoyé : identique, rien changé.
 - **NOTAM supprimés** (8 déc. 2026, demandé) : `ntGoneTrack` compare chaque nouvelle liste à la précédente ; historique local `coa-notam-gone` (7 jours) : expiré, remplacé / annulé par (NOTAMR/NOTAMC qui le cite), ou retiré. Section repliée « Supprimés ou expirés » en bas de la rubrique NOTAM (barrés).

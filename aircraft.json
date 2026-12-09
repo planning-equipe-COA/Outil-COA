@@ -259,5 +259,10 @@
 ["TU5","T154","Tupolev Tu-154"],
 ["T20","T204","Tupolev Tu-204"],
 ["YK4","YK40","Yakovlev Yak-40"],
-["YK2","YK42","Yakovlev Yak-42"]
+["YK2","YK42","Yakovlev Yak-42"],
+["73K","B738","Boeing 737-800 cargo (winglets)"],
+["73P","B734","Boeing 737-400 cargo"],
+["73Y","B733","Boeing 737-300 cargo"],
+["75C","B752","Boeing 757-200 cargo"],
+["76X","B762","Boeing 767-200 cargo"]
 ]
