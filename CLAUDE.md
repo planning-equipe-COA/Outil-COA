@@ -786,4 +786,7 @@ L'utilisateur échange en français.
   limites (1A, 20A, 20B, 10B, 30A/D, 40A/D, 311–314, 24B, HF3, 64B, 81, PG3–PG6, 4Z). AMS ne filtre pas que sur les limites (20A proposé à l'A320).
   Ajoutés ensuite : AT7, AT4 (AT5 → AT4), E90, E95, 295, E75 (E7W → E75 ; aucun poste au contact dans AMS), CR9, CRK, DH4 (incomplète), 221 complétée.
   Gros porteurs ajoutés : 332, 333, 359, 788, 789, 772, 763 (+ postes 3B, 5B, 6B, 8B) ; DH4 complétée.
+  Aviation d'affaires (9 déc. 2026) : CCJ, 56X, H25, PL2, DF9, D2L (D20 → D2L), DF7 ; envergures ajoutées à `ACX` (CL60, C56X, H25B,
+  PC12, F900, F2TH, FA7X) ; lignes 56X et D2L ajoutées à aircraft.json ; nouvelle typologie AMS « Abris » (hangar HC4…, libellé « Abri
+  (hangar) ») ; postes ajoutés aux limites : HC4…, HF2…, 63B/C/E, 65, 72–75. Restent : CNJ, EP3, G55, G65, CCX, GL7, E35, BBJ, C68, CL3, F8X, G45, L45.
 - **NOTAM supprimés** (8 déc. 2026, demandé) : `ntGoneTrack` compare chaque nouvelle liste à la précédente ; historique local `coa-notam-gone` (7 jours) : expiré, remplacé / annulé par (NOTAMR/NOTAMC qui le cite), ou retiré. Section repliée « Supprimés ou expirés » en bas de la rubrique NOTAM (barrés).
