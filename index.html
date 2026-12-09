@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Outils COA">
 <meta name="theme-color" content="#5b3fa8">
-<script>try{var t=localStorage.getItem("coa-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("coa-nav")==="menu")document.documentElement.dataset.nav="menu";var a=localStorage.getItem("coa-acc");if(a)document.documentElement.dataset.acc=a}catch(e){}</script>
+<script>try{var t=localStorage.getItem("coa-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("coa-nav")==="menu")document.documentElement.dataset.nav="menu";var a=localStorage.getItem("coa-acc");if(a)document.documentElement.dataset.acc=a;var x=localStorage.getItem("coa-text");if(x==="l"||x==="xl")document.documentElement.dataset.text=x}catch(e){}</script>
 <style>
 :root{--bg:#f4f3f8;--card:#fff;--ink:#1d1b2e;--mute:#6b6880;--line:#e2e0ec;--acc:#5b3fa8;--acc2:#ece6fb;--ok:#1f8a4c;--warn:#b26a00}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#121019;--card:#1c1a27;--ink:#ecebf3;--mute:#9a97ad;--line:#2d2a3d;--acc:#a58cf0;--acc2:#2a2442;color-scheme:dark}}
@@ -68,6 +68,9 @@ details.wxpd>summary{cursor:pointer}
   .ctab td::before{content:attr(data-l);flex:0 0 36%;color:var(--mute);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
   .ctab td:first-child{font-size:16px;font-weight:800;padding-bottom:5px!important}.ctab td:first-child::before{content:none}
   .ctab tr.ctab-h{background:none;border:0;padding:6px 2px 2px}.ctab tr.ctab-h td::before{content:none}}
+html[data-text="l"] body{zoom:1.12}html[data-text="xl"] body{zoom:1.25}@media print{html[data-text] body{zoom:1}}
+.offl{background:color-mix(in srgb,#e5a000 16%,var(--card));border:1px solid color-mix(in srgb,#e5a000 45%,transparent);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13px;margin:4px 0 10px}
+.tour-n{font-size:12px;font-weight:700;color:var(--acc);margin-bottom:2px}
 .tabhelp{font-size:13px;line-height:1.45;color:var(--mute);border-left:3px solid var(--acc);padding:4px 30px 4px 10px;margin:2px 0 12px;position:relative}
 .helpx{position:absolute;top:0;right:0;border:0;background:none;color:var(--mute);font-size:15px;padding:4px 6px;cursor:pointer}
 .helpq{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);font-weight:800;font-size:12.5px;margin:0 6px;cursor:pointer;padding:0}.helpq[hidden]{display:none}
@@ -616,9 +619,12 @@ html[data-theme=dark] .wxa.danger{background:#3d1a1d;color:#ffb3b3}
   <div style="display:flex;align-items:center"><b style="font-size:16px">Réglages</b><button class="btn" id="setX" style="margin-left:auto">✕</button></div>
   <h2>Affichage</h2>
   <div class="seg" id="themeSeg"><button data-v="auto">Auto</button><button data-v="light">Clair</button><button data-v="dark">Sombre</button></div>
+  <p class="sub" style="margin:10px 0 4px"><b>Taille du texte</b></p>
+  <div class="seg" id="textSeg"><button data-v="n">Normale</button><button data-v="l">Grande</button><button data-v="xl">Très grande</button></div>
   <p class="sub">Auto suit le réglage du téléphone.</p>
   <h2>Notifications</h2>
   <div id="pushBox"><p class="sub">…</p></div>
+  <p><button class="btn" id="tourAgain" style="width:100%">Revoir la présentation de l'appli</button></p>
   <h2>Personnaliser</h2>
   <p class="sub">Couleur, boutons de la barre du bas, ordre des thèmes et des rubriques de l'accueil. Réglé sur ce téléphone seulement.</p>
   <button class="btn p" data-perso style="width:100%">Personnaliser l'appli</button>
@@ -1563,6 +1569,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-helpq]");i
 const ABCOMMON=new Set(["COA","MRS","LFML","AMP","IATA","OACI","ICAO","Z","UTC","SAMU","VIP","PAX","KT","FT","NM"]);
 /* tableaux de 3 colonnes ou plus : en cartes sur téléphone (refonte 5 déc. 2026 ; colonnes étroites et mots coupés avant).
    Chaque cellule reçoit l'intitulé de sa colonne (data-l), affiché à gauche par le CSS sous 520 px. */
+/* hors ligne (9 déc. 2026) : l'appli marche sur sa copie, mais il faut savoir de quand datent les données affichées */
+function offlineBar(){if(navigator.onLine!==false)return "";const hm=t=>t?new Date(t).toISOString().slice(11,16)+" Z":"—";
+  return `<div class="offl">Hors ligne · données de : vols ${hm(VL.at)}, météo ${hm(WX.at)}, NOTAM ${hm(NT.at)}. Elles se mettront à jour au retour du réseau.</div>`}
+addEventListener("online",()=>{render();try{volsLoad(true);wxLoad(true);notamLoad(true)}catch(e){}});addEventListener("offline",()=>render());
 function cardTables(root){root.querySelectorAll("table").forEach(t=>{if(t.classList.contains("fld")||t.classList.contains("ctab"))return;const hr=t.rows[0];if(!hr)return;
   const th=[...hr.cells].filter(c=>c.tagName==="TH");if(th.length<3||th.length!==hr.cells.length||t.rows.length>31)return; /* longues listes (Avions, Compagnies) : tableau compact */const labs=th.map(x=>x.textContent.trim());
   t.classList.add("ctab");[...t.rows].slice(1).forEach(r=>{if(r.cells.length===1)r.classList.add("ctab-h");[...r.cells].forEach((c,i)=>{if(labs[i]&&r.cells.length>1)c.dataset.l=labs[i]})})})}
@@ -1631,7 +1641,7 @@ document.getElementById("perso").addEventListener("change",e=>{const t=e.target,
    et l'appli vérifie s'il existe une nouvelle version. Rien pendant le rangement de l'accueil ni avec un panneau ouvert. */
 (function(){const TH=70;let y0=null,dy=0,busy=false,el=null;
   const ui=()=>el||(el=Object.assign(document.createElement("div"),{id:"ptr",innerHTML:'<span class="ptr-i">↻</span><span class="ptr-t"></span>'}),document.body.append(el),el);
-  const blocked=()=>EDIT||busy||[...document.querySelectorAll("#viewer,#perso,#set,#menu,#daySheet,#vlSheet")].some(x=>x&&!x.classList.contains("hide")&&getComputedStyle(x).display!=="none");
+  const blocked=()=>EDIT||busy||[...document.querySelectorAll("#viewer,#perso,#set,#menu,#daySheet,#vlSheet,#tour")].some(x=>x&&!x.classList.contains("hide")&&getComputedStyle(x).display!=="none");
   const show=(d,txt)=>{const u=ui(),p=Math.min(d,TH*1.6),hd=document.querySelector("header");u.style.top=((hd?hd.offsetHeight:90)+4)+"px";u.style.transform=`translate(-50%,${p-48}px)`;u.style.opacity=Math.min(1,d/TH);
     u.querySelector(".ptr-i").style.transform=`rotate(${d*4}deg)`;u.querySelector(".ptr-t").textContent=txt;u.classList.toggle("ready",d>=TH)};
   const hide=()=>{if(!el)return;el.style.transition="transform .25s, opacity .25s";el.style.transform="translate(-50%,-48px)";el.style.opacity=0;setTimeout(()=>{if(el)el.style.transition=""},260)};
@@ -2051,11 +2061,11 @@ function homeView(){
   if(!EDIT&&layGet().compact){const pins=pinList().map(k=>RUB[k].r);
     {const tl=pins.filter(([k])=>isTall(k));if((pins.length+tl.length)%2&&tl.length)noTall.add(tl[tl.length-1][0]);
      const n=pins.length+pins.filter(([k])=>isTall(k)).length,last=[...pins].reverse().find(([k])=>!isTall(k));if(n%2&&last)wide.add(last[0])}
-    return `<div class="home compact">${releveCard(false)}${(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')}${shiftInfo().auto?"":homeAlerts()}${favsView()}
+    return `<div class="home compact">${releveCard(false)}${(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')}${notamHealth()}${shiftInfo().auto?"":homeAlerts()}${favsView()}
       <h2>Mes rubriques</h2><div class="tiles">${pins.map(tile).join("")}</div>
       <button class="btn" id="homeAll" style="width:100%;margin-top:12px">${HOME_ALL?"Masquer les autres rubriques":"Toutes les rubriques"}</button>${HOME_ALL?themes:""}
       <button class="btn perso-open" data-perso style="margin-top:14px">Accueil compact · changer</button></div>`}
-  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"'):homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}${givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
+  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')+notamHealth():homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}${givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
     (EDIT?"":`<button class="btn perso-open" id="editStart">Ranger l'accueil</button><p class="sub" style="text-align:center;margin-top:0">ou appui long sur une tuile</p>`)+"</div>";
 }
 function homeLayoutFromDom(){const th=myThemes(),L=layGet();
@@ -2121,6 +2131,10 @@ function setSeg(id,v){document.querySelectorAll(`#${id} button`).forEach(b=>b.cl
 function applyTheme(v){if(v==="light"||v==="dark")document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;store("coa-theme",v);setSeg("themeSeg",v)}
 function applyNav(v){if(v==="menu")document.documentElement.dataset.nav="menu";else delete document.documentElement.dataset.nav;store("coa-nav",v);setSeg("navSeg",v)}
 $("#themeSeg").onclick=e=>{const b=e.target.closest("button");if(b)applyTheme(b.dataset.v)};
+/* taille du texte (9 déc. 2026, comme le Planning PCE) : zoom de toute l'appli, réglé sur ce téléphone */
+function applyText(v){if(v==="l"||v==="xl")document.documentElement.dataset.text=v;else delete document.documentElement.dataset.text;store("coa-text",v);setSeg("textSeg",v);render()}
+$("#textSeg").onclick=e=>{const b=e.target.closest("button");if(b)applyText(b.dataset.v)};
+setSeg("textSeg",store("coa-text")||"n");
 $("#navSeg").onclick=e=>{const b=e.target.closest("button");if(b)applyNav(b.dataset.v)};
 setSeg("themeSeg",store("coa-theme")||"auto");setSeg("navSeg",store("coa-nav")||"tabs");
 $("#tabs").onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;location.hash=k;render()}};
@@ -2164,6 +2178,25 @@ const IATA_FR={LHR:"Londres",LGW:"Londres",STN:"Londres",LTN:"Londres",LCY:"Lond
 const mrsServed=()=>MRS_CODES;
 const cityFr=(c,i)=>[CITY_FR[c]||"",IATA_FR[i]||""].join(" ").trim();
 /* familles d'avions (« B777 » ne trouvait rien : types codés B772, B77W…) */
+/* appellations courantes d'un type (9 déc. 2026, demandé : « CRJ1000 », « Q400 », « B737-800 » ne trouvaient rien) : écrites
+   avec espace, tiret et collées, pour la recherche (Avions, Tout) et pour relier les vols du jour (type AeroDataBox) à leurs codes. */
+function plAlias(r){const n=String(r[2]||""),o=[];let m;const v=(a,b)=>o.push(`${a}${b}`,`${a}-${b}`,`${a} ${b}`);
+  if(m=/Regional Jet (\d+)/.exec(n))v("CRJ",m[1]),o.push("Bombardier CRJ"+m[1],"Mitsubishi CRJ"+m[1]);
+  if(m=/Embraer (\d{3})(?: ?-? ?E2)?/.exec(n)){v("E",m[1]);v("ERJ",m[1]);if(/E2/.test(n))o.push(`E${m[1]}-E2`,`E${m[1]}E2`,`E2-${m[1]}`)}
+  if(m=/Embraer (?:ERJ[- ]?)?(1[345]5)/.exec(n))v("ERJ",m[1]);
+  if(m=/DHC-8-(\d)00/.exec(n))o.push(`Q${m[1]}00`,`Dash 8-${m[1]}00`,`Dash8-${m[1]}00`,`DHC8-${m[1]}00`,"Dash 8");
+  if(m=/ATR (\d{2})(?:-(\d{3}))?/.exec(n)){v("ATR",m[1]);if(m[2])o.push(`ATR ${m[1]}-${m[2]}`,`ATR${m[1]}-${m[2]}`,`ATR${m[1]}${m[2]}`)}
+  if(/ATR 72$/.test(n))["500","600"].forEach(x=>o.push(`ATR 72-${x}`,`ATR72-${x}`,`ATR72${x}`));
+  if(m=/Boeing (7\d7)(?:-(\d{1,3}\w*))?/.exec(n)){o.push("B"+m[1]);if(m[2])o.push(`B${m[1]}-${m[2]}`,`B${m[1]}${m[2]}`,`${m[1]}-${m[2]}`)}
+  if(m=/737 MAX (\d+)/.exec(n))o.push(`737 MAX ${m[1]}`,`737MAX${m[1]}`,`B737 MAX ${m[1]}`,`MAX ${m[1]}`,`MAX${m[1]}`);
+  if(m=/Airbus (A\d{3})(neo|-\d{3})?/i.exec(n))o.push(m[1]+(m[2]||""),(m[1]+(m[2]||"")).replace("-",""));
+  if(m=/Challenger (\d{3})/.exec(n))o.push("CL"+m[1],"Challenger "+m[1]);if(m=/Global (\d{4}|Express)/.exec(n))o.push("Global "+m[1],"GLEX");
+  if(m=/Falcon (\w+)/.exec(n))o.push("Falcon "+m[1],"F"+m[1]);if(m=/Citation (\w+)/.exec(n))o.push("Citation "+m[1]);
+  return o.join(" ")}
+/* type d'avion d'un vol (texte AeroDataBox, ex. « Bombardier CRJ1000 ») → ligne de la base (codes IATA / OACI) */
+let PLIDX=null;const cmp=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function plFind(model){if(!model||loaded!==true)return null;if(!PLIDX){PLIDX=[];for(const r of PL){const ks=new Set([cmp(r[2]),...plAlias(r).split(" ").map(cmp).filter(k=>k.length>=4)]);PLIDX.push([r,ks])}}
+  const m=cmp(model);let best=null,bl=0;for(const [r,ks] of PLIDX)for(const k of ks)if(k.length>bl&&(m===k||m.endsWith(k)||m.includes(k))){best=r;bl=k.length}return best}
 const famAlias=icao=>/^B77/.test(icao)?"B777":/^B78/.test(icao)?"B787":/^B3[789]M|^B73/.test(icao)?"B737":/^B74/.test(icao)?"B747":/^B75/.test(icao)?"B757":/^B76/.test(icao)?"B767":/^A33/.test(icao)?"A330":/^A34/.test(icao)?"A340":/^A35/.test(icao)?"A350":/^A38/.test(icao)?"A380":/^A3[12][019]|^A[12][019]N/.test(icao)?"A320 famille":"";
 function search(list,codesF,textsF,q,limit){
   const Q=q.toUpperCase();const res=[];
@@ -2213,11 +2246,15 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-flq]");if(
 function globalParts(q){
   const parts=[];STRICT=true;
   {const v=volsSearch(q);if(v)parts.push(["Vols du jour","vols",v,9])}
+  /* un type d'avion tapé (CRJX, E195, A321, CRJ1000…) : les vols du jour assurés avec ce type (9 déc. 2026) */
+  if(loaded===true&&volsFresh()){const c=cmp(q);const T=c.length>=3&&PL.find(r=>cmp(r[0])===c||cmp(r[1])===c||plAlias(r).split(" ").some(a=>cmp(a)===c));
+    if(T){const D=VL.data,L=[...D.dep.map(v=>[v,0]),...D.arr.map(v=>[v,1])].filter(([v])=>v.t.slice(0,10)===D.today&&v.type&&!volDone(v)&&plFind(v.type)===T).sort((x,y)=>volMs(x[0].t)-volMs(y[0].t));
+      if(L.length)parts.push([`Vols du jour en ${T[2]}`,"vols",`<div class="vlist">${L.slice(0,8).map(([v,a])=>volRow(v,!!a,"",a?"↓":"↑")).join("")}</div>`,8])}}
   const Q=q.toUpperCase();
   if(loaded===true){
     const a=search(AP,r=>[r[0],r[1]],r=>[r[2],r[3],r[4],pfr(r[4]),cityFr(r[3],r[0])],q,8);if(a.total)parts.push(["Aéroports","ap",apTable(q,8),a.best]);
     const b=search(AL,r=>[r[0],r[1]],r=>[r[2],r[3],r[4],pfr(r[4])],q,8);if(b.total)parts.push(["Compagnies","al",alTable(q,8),b.best]);
-    const c=search(PL,r=>[r[0],r[1]],r=>[r[2],famAlias(r[1])],q,8);if(c.total)parts.push(["Avions","pl",plTable(q,8),c.best]);
+    const c=search(PL,r=>[r[0],r[1]],r=>[r[2],famAlias(r[1]),plAlias(r)],q,8);if(c.total)parts.push(["Avions","pl",plTable(q,8),c.best]);
   }
   const dm=DELAY.filter(r=>norm(r.join(" ")).includes(q));if(dm.length)parts.push(["Codes retard","dl",grouped(DELAY,q,1,"60px"),dm.some(r=>r[1]===Q)?3:1]);
   {const x=asmView(q,true);if(x)parts.push(["Messages ASM / SSM","asm",x,[...ASM_ACT,...ASM_WHY].some(r=>norm(r[0])===q)?3:1])}
@@ -2396,7 +2433,7 @@ function acFiche(q){const r=acRow(q);if(!r)return "";const [ia,ic,name]=r,d=ACD[
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mfind]");if(b){MUA.finder=b.dataset.mfind;tab="mua";location.hash="mua";$("#q").value="";render();scrollTo(0,0);return}
   const c=e.target.closest("[data-acimm]");if(c){$("#q").value=c.dataset.acimm;tab="immat";location.hash="immat";render();scrollTo(0,0)}});
 function plTable(q,limit){
-  const {total,rows}=q?search(PL,r=>[r[0],r[1]],r=>[r[2],famAlias(r[1])],q,limit):{total:PL.length,rows:PL.slice(0,limit)};
+  const {total,rows}=q?search(PL,r=>[r[0],r[1]],r=>[r[2],famAlias(r[1]),plAlias(r)],q,limit):{total:PL.length,rows:PL.slice(0,limit)};
   if(!total)return `<div class="info">Aucun type d'avion.</div>`;
   return `<table><tr><th>IATA</th><th>OACI</th><th>Type</th><th>Envergure · sillage</th></tr>${rows.map(r=>{const x=ACX[r[1]];return `<tr><td class="code">${hl(r[0]||"—",q)}</td><td class="code">${hl(r[1]||"—",q)}</td><td style="overflow-wrap:anywhere">${hl(r[2],q)}</td><td>${x?`<span class="tag" title="Lettre de code OACI : envergure">Env. ${x[0]}</span><span class="tag" title="Catégorie de turbulence de sillage OACI">Sillage ${x[1]}</span><div class="sub">${x[2]} m</div>`:'<span class="sub">—</span>'}</td></tr>`}).join("")}</table>${more(total,rows.length)}`;
 }
@@ -2642,7 +2679,7 @@ const agCount=day=>agRows(day,true).length+agRows(day,false).length;
 function volsOf(day){const D=VL.data;if(!D)return {dep:[],arr:[]};const by=(a,b)=>a.t<b.t?-1:a.t>b.t?1:0;
   const cg=v=>{if(v.cargo==null&&isCargoNo(v.n))v.cargo=true;return v};
   return {dep:[...D.dep.filter(v=>v.t.slice(0,10)===day).map(cg),...agRows(day,false)].sort(by),arr:[...D.arr.filter(v=>v.t.slice(0,10)===day).map(cg),...agRows(day,true)].sort(by)}}
-const volMatch=(v,q)=>norm([v.n,v.n.replace(/\s/g,""),v.cie,v.ville,v.code,v.porte&&"porte "+v.porte,v.tapis&&"tapis "+v.tapis,MRS_HANDLER[v.al]||"",v.reg||"",v.reg?fmtReg(v.reg):""].join(" ")).includes(q);
+const volMatch=(v,q)=>{const P=v.type?plFind(v.type):null;return norm([v.n,v.n.replace(/\s/g,""),v.cie,v.ville,v.code,v.porte&&"porte "+v.porte,v.tapis&&"tapis "+v.tapis,MRS_HANDLER[v.al]||"",v.reg||"",v.reg?fmtReg(v.reg):"",v.type||"",P?P[0]+" "+(P[1]||"")+" "+famAlias(P[1]||""):""].join(" ")).includes(q)};
 /* assistants cités dans MRS_HANDLER (« Passage Air France · coordo Aviapartner » → Air France, Aviapartner) */
 const handlerNames=h=>["Aviapartner","Alyzia","Air France","Onet"].filter(n=>String(h||"").includes(n));
 /* départs prévus par poste (porte au contact) : calculé une fois par liste de vols et annuaire */
@@ -2915,7 +2952,8 @@ function volsSearch(q){if(!volsFresh())return null;const c=q.replace(/\s/g,"");i
 function wxpWatch(){if(!WXP.data||!VL.data)return [];const D=VL.data,now=Date.now(),st=WXP.data.st||{},by={};
   [...D.arr.map(v=>[v,1]),...D.dep.map(v=>[v,0])].forEach(([v,a])=>{if(v.t.slice(0,10)!==D.today||volDone(v)||v.cls==="annulee")return;const m=volMs(v.t);if(m<now-3600e3||m>now+6*3600e3)return;const ap=apOf(v.code);if(ap&&ap[1])(by[ap[1]]||=[]).push([v,a])});
   return Object.entries(by).map(([ic,l])=>[ic,l,wxpEval(st[ic])]).filter(x=>x[2].lvl).sort((x,y)=>(x[2].lvl==="danger"?0:1)-(y[2].lvl==="danger"?0:1)||y[1].length-x[1].length)}
-function homeAlerts(){if(!volsFresh())return "";try{wxpLoad()}catch(e){}const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const items=[];
+function homeAlerts(){if(!volsFresh())return notamHealth().replace('style="margin:8px 0"','');try{wxpLoad()}catch(e){}const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const items=[];
+  {const nh=notamHealth();if(nh)items.push(nh.replace('style="margin:8px 0"',''))}
   {const nu=ntImportant().filter(ntUrgent);if(nu.length)items.push(`<div class="wxa danger" data-go="notam"><b>NOTAM en cours</b> : ${nu.slice(0,2).map(n=>`${esc(n.id)} ${esc(String(n.text||"").replace(/\s+/g," ").slice(0,70))}`).join(" · ")}${nu.length>2?" …":""}</div>`)}
   {const dv=trafficAlerts();dv.forEach(x=>items.push(`<div class="wxa danger" data-go="vols"><b>${esc(x.txt)}</b> <span class="sub">(trafic ADS-B, à confirmer avec la tour)</span></div>`))}
   const hl0=volsHealth();if(hl0)items.push(hl0.replace('style="margin:8px 0"','data-go="vols"'));
@@ -3011,9 +3049,15 @@ function ntNowCard(list,now){const imp=new Set(ntImportant().map(n=>n.id));
     const t=String(n.text||"").replace(/\s+/g," ").trim();
     return `<div class="ntn${u?" urg":""}"><div><b>${esc(n.id)}</b>${c?` <span class="u-ext" style="margin:0">${esc(c)}</span>`:""}${u?' <span class="ntu">URGENT</span>':""} <span class="sub">${/PERM/i.test(n.end||"")?"permanent":"jusqu'au "+esc(ntDate(n.end))}</span></div><div class="ntt">${esc(t.length>160?t.slice(0,157)+"…":t)}</div></div>`}).join("")}
     ${others?`<div class="sub" style="margin-top:6px">+ ${others} autre${others>1?"s":""} NOTAM en vigueur (balisage, procédures, obstacles…) dans les groupes ci-dessous.</div>`:""}</div>`}
+/* voyant « NOTAM pas à jour » (9 déc. 2026, après la panne autorouter du 8 : seule une petite mention en fin de ligne la signalait) :
+   bandeau rouge si la source est en erreur ou si la liste a plus de 2 h. */
+function notamHealth(){if(!NOTAM_URL)return "";const now=Date.now(),old=NT.at&&now-NT.at>2*3600e3;if(!NT.err&&!old)return "";if(!NT.err&&!NT.at)return "";
+  const since=NT.at?new Date(NT.at).toISOString().slice(11,16)+" Z":"",why=NT.err?String(NT.err).replace(/^NOTAM indisponibles \(|\)\.?$/g,""):"";
+  return `<div class="wxa danger" data-go="notam" style="margin:8px 0">⚠ <b>NOTAM non mis à jour${since?" depuis "+since:""}</b>${why?" · "+esc(why.slice(0,90)):""}. Les NOTAM affichés peuvent être périmés : vérifier sur SOFIA.</div>`}
 function notamView(q){
   if(!NOTAM_URL)return `<div class="card"><b>NOTAM LFML — pas encore branchés</b><p class="sub">Il faut un petit relais (gratuit) qui garde les identifiants de la source des NOTAM. Les étapes sont prêtes : demande-les dans la conversation avec Claude.</p></div>`;
   if(!NT.list)return NT.err?`<div class="info">${esc(NT.err)}</div>`:`<div class="card">${SKEL(5)}</div>`;
+  const nh=notamHealth();
   const now=Date.now();
   let list=NT.list.filter(n=>!n.end||/PERM/i.test(n.end)||new Date(n.end).getTime()>now);
   /* recherche en français dans des NOTAM en anglais : « grue » trouve CRANE, « fermé » CLSD… */
@@ -3024,7 +3068,7 @@ function notamView(q){
   const groups=NQG.map(([name,re])=>[name,[]]);
   list.forEach(n=>{const subj=(n.q||"").replace(/^Q/,"").slice(0,2);const i=NQG.findIndex(([,re])=>re.test(subj));groups[i<0?groups.length-1:i][1].push(n)});
   const age=Math.round((now-NT.at)/60e3);
-  return `<div class="info">${list.length} NOTAM en vigueur ou à venir pour LFML · mis à jour <span data-ago="${NT.at}">il y a ${age} min</span>${NT.err?" · "+esc(NT.err):""} <button class="refi" id="ntRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button></div>
+  return `${nh}<div class="info">${list.length} NOTAM en vigueur ou à venir pour LFML · mis à jour <span data-ago="${NT.at}">il y a ${age} min</span>${NT.err?" · "+esc(NT.err):""} <button class="refi" id="ntRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button></div>
   ${q?"":ntNowCard(list,now)}
   ${groups.filter(g=>g[1].length).map(([name,ns])=>`<details class="agrp"${q||/^(Postes|Voies|Pistes)/.test(name)?" open":""}><summary>${esc(name)} <span class="cnt">${ns.length}</span></summary><div class="abody">${ns.map(n=>{const c=NQC[(n.q||"").replace(/^Q/,"").slice(2,4)];const started=n.start&&new Date(n.start).getTime()>now;
     return `<div class="u-row" style="display:block;padding:8px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${hl(n.id,q)}</b>${c?`<span class="u-ext" style="margin:0">${esc(c)}</span>`:""}${started?'<span class="u-ext" style="margin:0;color:#b26a00">à venir</span>':""}<span class="sub">${!n.end||/PERM/i.test(n.end)?"depuis le "+esc(ntDate(n.start))+" · permanent":"du "+esc(ntDate(n.start))+" au "+esc(ntDate(n.end))}</span></div>
@@ -3595,7 +3639,7 @@ function render(){
   /* l'animation d'apparition ne joue qu'en changeant de rubrique : les mises à jour (météo, vols, NOTAM qui arrivent) ne font plus
      clignoter la page (signalé le 27 nov. 2026 : 2-3 clignotements à l'ouverture) */
   if(tab===lastTab)out.classList.remove("enter");
-  out.innerHTML=(HELP[tab]&&!q?helpBlock(tab):"")+(q?"":quickView(tab))+h;
+  out.innerHTML=offlineBar()+(HELP[tab]&&!q?helpBlock(tab):"")+(q?"":quickView(tab))+h;
   cardTables(out);
   bnavRender();
   liveTick();
@@ -3641,6 +3685,20 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
   const majChk=async()=>{try{for(const k of await caches.keys())if(k.startsWith("coa-outils")&&await (await caches.open(k)).match("__maj__"))return majBar()}catch(x){}};
   [1500,5000,15000].forEach(t=>setTimeout(majChk,t));document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(majChk,2500)})}
 const SHARE_URL="https://planning-equipe-coa.github.io/Outil-COA/";
+/* présentation au premier lancement (9 déc. 2026 : l'appli sert aussi aux collègues) : 3 écrans, une fois (coa-tour),
+   « Revoir la présentation » dans Réglages. */
+const TOUR=[["Cherche tout ici","La barre du haut trouve un code (MRS, LFML, AFR, A321), un vol (AF7337), un poste, un sigle… ou répond à une question en français (« qui autorise un essai moteur ? »). Le micro permet de dicter."],
+ ["L'accueil, c'est ta vacation","Le point de situation résume ta vacation : annulés, retards, charge heure par heure, météo et risques LVP / dégivrage, NOTAM. Touche une ligne pour le détail. Tire l'écran vers le bas pour actualiser."],
+ ["Des alertes sur ton téléphone","Réglages ⚙ → Notifications : vols annulés ou déroutés, gros retards, NOTAM importants, météo, seulement pendant ton service si tu veux. Dans la fiche d'un vol : « Suivre ce vol ». Réglages → Personnaliser : accueil compact, couleur, taille du texte."]];
+let TOURI=-1;
+function tourShow(i){TOURI=i;let el=$("#tour");if(!el){el=document.createElement("div");el.id="tour";el.className="sheet";el.setAttribute("role","dialog");el.setAttribute("aria-label","Présentation");document.body.append(el);
+    el.onclick=e=>{const b=e.target.closest("[data-tour]");if(e.target===el||b&&b.dataset.tour==="x"){tourEnd();return}if(b)tourShow(TOURI+1)}}
+  if(i>=TOUR.length){tourEnd();return}const [t,d]=TOUR[i];
+  el.innerHTML=`<div class="sheet-panel"><div class="sheet-grab"></div><div class="tour-n">${i+1} / ${TOUR.length}</div><b class="sheet-t">${t}</b><p style="margin:4px 0 14px;line-height:1.5">${d}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-tour="x">Passer</button><button class="btn p" data-tour="n">${i<TOUR.length-1?"Suivant":"C'est parti"}</button></div></div>`;el.classList.add("open")}
+function tourEnd(){const el=$("#tour");if(el)el.classList.remove("open");store("coa-tour","1")}
+if(!store("coa-tour"))setTimeout(()=>{if(!store("coa-tour"))tourShow(0)},1500);
+document.addEventListener("click",e=>{if(e.target.closest("#tourAgain")){closeSet&&closeSet();tourShow(0)}});
 /* notifications (Web Push par le relais : annulations, déroutements, retards ≥ 60 min, source en panne) */
 const PUSH_TYPES=[["annul","Vols annulés"],["derout","Arrivées déroutées"],["retard","Retards de 60 min ou plus"],["src","Source des vols en panne"],["notam","NOTAM importants : pistes, voies, postes, ILS (nouveau ou en vigueur)"],["meteo","Météo LFML : LVP, orage, vent fort (observés ou prévus d'ici 3 h)"],["lvp","Risque LVP sur 12 h, seulement en service"],["ice","Risque dégivrage, seulement en service"]];
 function pushRisk(){try{const r=JSON.parse(store("coa-push-risk")||"null");if(r)return r}catch(e){}return {lvp:70,ice:70}}

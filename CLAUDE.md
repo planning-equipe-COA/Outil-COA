@@ -800,4 +800,14 @@ L'utilisateur échange en français.
   LHR/LGW/STN…, Bruxelles → BRU/CRL), à score égal aéroports desservis depuis MRS (`MRS_CODES`) puis taille (L > M > S) ;
   familles d'avions (`famAlias` : B777 → B772/B77W…, B737, A330, A350…) ; « Bruit et nuit » dans la recherche globale (EPNdB,
   bruit, couvre-feu, NADP…). Relais NOTAM redéployé (jeton autorouter dans KV) : vérification 1 h après (anciens jetons).
+- **9/12/2026 (suite, Raph : « tu peux appliquer les 5 points »)** :
+  1. Voyant NOTAM (`notamHealth`) : bandeau rouge (NOTAM, accueil, accueil compact / point de situation) si erreur de la source ou
+     liste de plus de 2 h. Relais : `nt-ok` (KV) = dernière réussite ; panne > 1 h → notification type `src` (au plus toutes les 3 h).
+  2. Taille du texte (Réglages → Affichage, `#textSeg`, `coa-text`, `html[data-text]` zoom 1,12 / 1,25, appliquée dans le <head>).
+  3. Hors ligne (`offlineBar`) : bandeau avec l'heure des vols, de la météo et des NOTAM ; relecture au retour du réseau.
+  4. Présentation au 1er lancement (`TOUR`, `tourShow`, `coa-tour`), « Revoir la présentation » dans Réglages.
+  5. Chargement d'airports.json : mesuré (269 Ko compressé, chargé en arrière-plan, copie locale ensuite) → rien à gagner, inchangé.
+  Recherche des avions (demandé : CRJX, appellations IATA / OACI) : `plAlias` (CRJ1000 / CRJ-1000 / CRJ 1000, Q400 / Dash 8-400,
+  B737-800, 737 MAX 8, E190, ATR 72-600, Falcon, Challenger…) ; `plFind(type AeroDataBox)` relie les vols du jour à leurs codes :
+  la recherche Vols trouve un vol par code IATA / OACI de son type, et « Tout » liste « Vols du jour en <type> ».
 

@@ -685,7 +685,10 @@ async function pushRun(env) {
   }
   // NOTAM importants et météo LFML (une source en panne n'empêche pas les autres alertes)
   let nl = null, wxo = null;
-  try { nl = await notamsCached(env); if (nl) ev.push(...notamEvents(nl, sent, now)); } catch (e) {}
+  // NOTAM : dernière réussite gardée dans KV (« nt-ok ») ; source en panne depuis plus d'1 h → alerte « src » (au plus toutes les 3 h)
+  try { nl = await notamsCached(env); if (nl) { ev.push(...notamEvents(nl, sent, now)); if (now - (+(await env.PUSH.get('nt-ok')) || 0) > 30 * 60e3) await env.PUSH.put('nt-ok', String(now)); } }
+  catch (e) { try { const ok = +(await env.PUSH.get('nt-ok')) || 0; if (ok && now - ok > 3600e3)
+    ev.push({ k: 'ntsrc|' + Math.floor(now / (3 * 3600e3)), type: 'src', txt: `NOTAM LFML : source en panne depuis ${new Date(ok).toISOString().slice(11, 16)} Z (${String(e.message || e).slice(0, 70)}). Vérifier sur SOFIA.` }); } catch (x) {} }
   try { wxo = ((await wxFetch(['LFML'])).st || {}).LFML; ev.push(...wxEvents(wxo, sent, now)); } catch (e) {}
   // risques LVP / dégivrage : seuil choisi par chaque téléphone, envoyés seulement en service (5 déc. 2026, demandé) → boucle des abonnés
   let RR = null; try { if (wxo) RR = riskCalc({ metar: wxo.metar || '', taf: wxo.taf || '', om: await omCached(env), at: now }); } catch (e) {}
