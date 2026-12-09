@@ -788,5 +788,6 @@ L'utilisateur échange en français.
   Gros porteurs ajoutés : 332, 333, 359, 788, 789, 772, 763 (+ postes 3B, 5B, 6B, 8B) ; DH4 complétée.
   Aviation d'affaires (9 déc. 2026) : CCJ, 56X, H25, PL2, DF9, D2L (D20 → D2L), DF7 ; envergures ajoutées à `ACX` (CL60, C56X, H25B,
   PC12, F900, F2TH, FA7X) ; lignes 56X et D2L ajoutées à aircraft.json ; nouvelle typologie AMS « Abris » (hangar HC4…, libellé « Abri
-  (hangar) ») ; postes ajoutés aux limites : HC4…, HF2…, 63B/C/E, 65, 72–75. Restent : CNJ, EP3, G55, G65, CCX, GL7, E35, BBJ, C68, CL3, F8X, G45, L45.
+  (hangar) ») ; postes ajoutés aux limites : HC4…, HF2…, 63B/C/E, 65, 72–75. Puis CNJ (= Citation II/Bravo, C550), EP3, G55, G65, CCX (= Global 5000/5500, GL5T), GL7, E35, C68 (+ poste HP5) ; lignes AMS mises EN TÊTE
+  d'aircraft.json (acRow prend la 1re ligne d'un code OACI ou IATA) ; GJ5 → G55, GJ6 → G65, ER3 → E35. Restent : BBJ, CL3, F8X, G45, L45.
 - **NOTAM supprimés** (8 déc. 2026, demandé) : `ntGoneTrack` compare chaque nouvelle liste à la précédente ; historique local `coa-notam-gone` (7 jours) : expiré, remplacé / annulé par (NOTAMR/NOTAMC qui le cite), ou retiré. Section repliée « Supprimés ou expirés » en bas de la rubrique NOTAM (barrés).
