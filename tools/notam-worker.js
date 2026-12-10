@@ -31,12 +31,12 @@ function json(body, status, origin, extra) {
 }
 
 /* ---------- autorouter.aero (EAD) ---------- */
-// Jeton OAuth (valable 1 h) partagé par TOUTES les localisations Cloudflare via KV (env.PUSH, clé ar-token, 50 min).
+// Jeton OAuth (durée donnée par expires_in, gardée dans ar-life) partagé par TOUTES les localisations Cloudflare via KV (env.PUSH, clé ar-token, 50 min).
 // Le cache local (caches.default) n'est propre qu'à un centre de données : chaque centre redemandait un jeton,
 // d'où « too many active access tokens (limit 20) » (8 déc. 2026, NOTAM du soir absents). Échec gardé 20 min (KV aussi).
 async function arToken(env) {
   const kv = env.PUSH;
-  if (kv) { try { const c = JSON.parse(await kv.get('ar-token') || 'null'); if (c && Date.now() - c.at < 50 * 60e3) return c.t; } catch (e) {}
+  if (kv) { try { const c = JSON.parse(await kv.get('ar-token') || 'null'); if (c && Date.now() < (c.exp || c.at + 50 * 60e3)) return c.t; } catch (e) {}
     try { const f = JSON.parse(await kv.get('ar-fail') || 'null'), w = f && /too many/i.test(f.msg) ? 70 : 20; if (f && Date.now() - f.at < w * 60e3) throw new Error(f.msg + ` (nouvel essai dans moins de ${w} min)`); } catch (e) { if (/nouvel essai/.test(e.message)) throw e; } }
   const r = await fetch('https://api.autorouter.aero/v1.0/oauth2/token', {
     method: 'POST',
@@ -51,7 +51,11 @@ async function arToken(env) {
     if (kv) await kv.put('ar-fail', JSON.stringify({ at: Date.now(), msg }), { expirationTtl: /too many/i.test(msg) ? 4200 : 1200 });
     throw new Error(msg);
   }
-  if (kv) await kv.put('ar-token', JSON.stringify({ at: Date.now(), t: j.access_token }), { expirationTtl: 3300 });
+  /* Durée réelle du jeton (expires_in) : on le garde jusqu'à 5 min avant sa fin. Avant (10 déc. 2026) on en redemandait un toutes
+     les 50 min ; si autorouter donne des jetons plus longs, ils s'empilaient jusqu'à la limite de 20 → blocage permanent. */
+  const life = Math.max(600, Number(j.expires_in) || 3600), keep = life - 300;
+  if (kv) { await kv.put('ar-token', JSON.stringify({ at: Date.now(), t: j.access_token, exp: Date.now() + keep * 1000 }), { expirationTtl: Math.max(60, keep) });
+    await kv.put('ar-life', JSON.stringify({ at: Date.now(), expires_in: j.expires_in ?? null })).catch(() => {}); }
   return j.access_token;
 }
 const iso = s => (s ? new Date(s * 1000).toISOString() : '');
@@ -63,6 +67,7 @@ async function fetchAutorouter(icao, env) {
   for (let offset = 0; offset < 1000; offset += 100) {
     const url = 'https://api.autorouter.aero/v1.0/notam?' + new URLSearchParams({ itemas: JSON.stringify([icao]), offset: String(offset), limit: '100' });
     const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+    if (r.status === 401 && env.PUSH) await env.PUSH.delete('ar-token').catch(() => {});   // jeton refusé : on en redemandera un
     if (!r.ok) throw new Error('autorouter NOTAM ' + r.status);
     const data = await r.json();
     for (const n of data.rows || []) {

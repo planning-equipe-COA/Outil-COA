@@ -7,21 +7,18 @@
 > + réglages à 390 et 320 px : aucune erreur JavaScript, aucun débordement. Sans Chrome (ex. session iPhone), la partie
 > navigateur est sautée : le dire à Raph et faire relancer le contrôle complet depuis le Mac.
 
-## MÉMO POUR CLAUDE CODE (8 déc. 2026, à faire sur le Mac avec Raph, puis supprimer ce bloc)
-**Redéployer le relais Cloudflare `coa-notam`** avec `tools/notam-worker.js` du dépôt à jour (`git pull` d'abord).
-- Urgent : les NOTAM ne se mettent plus à jour (autorouter : « too many active access tokens (limit 20) »). Le nouveau code
-  garde le jeton autorouter dans KV (`env.PUSH`, clés `ar-token` / `ar-fail`) au lieu du cache local par centre de données.
-  Vérifier que le KV est bien lié sous le nom `PUSH` (il l'est déjà pour les notifications).
-- Déploie aussi ce qui attendait : alertes risque LVP / dégivrage par téléphone (types `lvp` / `ice`, seuil, seulement en service),
-  vols cargos (`withCargo`), route `?pos=` (position d'un avion), calage LVP.
-- Secrets déjà en place dans Cloudflare (AR_EMAIL, AR_PASSWORD…) : ne rien recréer, ne jamais les afficher ni les écrire.
-- Méthode : `npx wrangler deploy` si un wrangler.toml existe pour coa-notam, sinon tableau de bord Cloudflare → Workers →
-  coa-notam → Modifier le code → tout remplacer par le contenu du fichier → Déployer.
-- Après le déploiement, attendre jusqu'à 1 h (expiration des anciens jetons), puis vérifier :
-  `curl -s "https://coa-notam.k8ggjsddnp.workers.dev/?icao=LFML" -H "Origin: https://planning-equipe-coa.github.io"`
-  → doit renvoyer `notams` (dont A8171/26, TWY G2 fermé) sans `error`. Si l'erreur 403 persiste après 1 h, ne pas boucler :
-  attendre encore (autorouter bloque les essais répétés).
-- Puis dans l'appli : rubrique NOTAM « mis à jour il y a … min » sans erreur.
+## MÉMO POUR CLAUDE CODE (10 déc. 2026, à faire sur le Mac avec Raph, puis supprimer ce bloc)
+**NOTAM toujours bloqués** : le 10 déc. à 04 h 48 (heure de Paris), le relais répond encore « autorouter connexion 403 : too many active access tokens
+(limit 20) », plus de 24 h après le passage du jeton dans KV (déployé, la pause de 70 min est visible dans le message).
+Cause probable : les jetons autorouter durent plus d'une heure, et le relais en redemandait un toutes les 50 min, d'où l'empilement.
+**Corrigé dans `tools/notam-worker.js` (commit du 10 déc.) :** le jeton est gardé selon `expires_in` (jusqu'à 5 min avant sa fin),
+sa durée réelle est notée dans KV (`ar-life`), et sur un 401 le jeton est oublié. Testé avec un autorouter simulé.
+1. `git pull`, puis redéployer le worker `coa-notam` (wrangler, ou tableau de bord → Modifier le code → tout remplacer → Déployer).
+   Les secrets sont déjà en place : ne rien recréer, ne jamais les afficher.
+2. Si le 403 continue, Raph écrit au support autorouter (par ticket, comme pour l'accès API) pour faire révoquer les jetons actifs du
+   compte et demander leur durée de vie.
+3. Vérifier par UN SEUL appel (pas en boucle) : `curl -s "https://coa-notam.k8ggjsddnp.workers.dev/?icao=LFML" -H "Origin: https://planning-equipe-coa.github.io"`
+   → `notams` sans `error`. Puis, dans le tableau de bord, lire la valeur KV `ar-life` (durée du jeton) et la noter ici.
 
 ## OÙ ON EN EST (point du 20 nov. 2026, à lire en premier)
 Appli en ligne et utilisée : https://planning-equipe-coa.github.io/Outil-COA/ — tout ce qui est décrit plus bas est en place,
