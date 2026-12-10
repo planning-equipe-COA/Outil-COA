@@ -3091,12 +3091,13 @@ function ntNowCard(list,now){const imp=new Set(ntImportant().map(n=>n.id));
     ${others?`<div class="sub" style="margin-top:6px">+ ${others} autre${others>1?"s":""} NOTAM en vigueur (balisage, procédures, obstacles…) dans les groupes ci-dessous.</div>`:""}</div>`}
 /* voyant « NOTAM pas à jour » (9 déc. 2026, après la panne autorouter du 8 : seule une petite mention en fin de ligne la signalait) :
    bandeau rouge si la source est en erreur ou si la liste a plus de 2 h. */
+const SOFIA_URL="https://sofia-briefing.aviation-civile.gouv.fr/",SOFIA_BTN=`<a class="btn" href="${SOFIA_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;margin:8px 0;text-decoration:none">Ouvrir le briefing officiel du SIA (SOFIA) ↗</a>`;
 function notamHealth(){if(!NOTAM_URL)return "";const now=Date.now(),old=NT.at&&now-NT.at>2*3600e3;if(!NT.err&&!old)return "";if(!NT.err&&!NT.at)return "";
   const since=NT.at?new Date(NT.at).toISOString().slice(11,16)+" Z":"",why=NT.err?String(NT.err).replace(/^NOTAM indisponibles \(|\)\.?$/g,""):"";
-  return `<div class="wxa danger" data-go="notam" style="margin:8px 0">⚠ <b>NOTAM non mis à jour${since?" depuis "+since:""}</b>${why?" · "+esc(why.slice(0,90)):""}. Les NOTAM affichés peuvent être périmés : vérifier sur SOFIA.</div>`}
+  return `<div class="wxa danger" data-go="notam" style="margin:8px 0">⚠ <b>NOTAM non mis à jour${since?" depuis "+since:""}</b>${why?" · "+esc(why.slice(0,90)):""}. Les NOTAM affichés peuvent être périmés : vérifier sur SOFIA.</div>${SOFIA_BTN}`}
 function notamView(q){
   if(!NOTAM_URL)return `<div class="card"><b>NOTAM LFML — pas encore branchés</b><p class="sub">Il faut un petit relais (gratuit) qui garde les identifiants de la source des NOTAM. Les étapes sont prêtes : demande-les dans la conversation avec Claude.</p></div>`;
-  if(!NT.list)return NT.err?`<div class="info">${esc(NT.err)}</div>`:`<div class="card">${SKEL(5)}</div>`;
+  if(!NT.list)return NT.err?`<div class="info">${esc(NT.err)}</div>${SOFIA_BTN}`:`<div class="card">${SKEL(5)}</div>`;
   const nh=notamHealth();
   const now=Date.now();
   let list=NT.list.filter(n=>!n.end||/PERM/i.test(n.end)||new Date(n.end).getTime()>now);
@@ -3116,7 +3117,7 @@ function notamView(q){
   ${(()=>{try{ntGoneTrack([],NT.list);const G=Object.values(ntGone()).filter(g=>!q||norm(g.n.id+" "+g.n.text).includes(q)).sort((a,b)=>b.at-a.at);if(!G.length)return "";
     return `<details class="agrp"><summary>Supprimés ou expirés (7 derniers jours) <span class="cnt">${G.length}</span></summary><div class="abody">${G.map(g=>`<div class="u-row" style="display:block;padding:8px 0;opacity:.8"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="text-decoration:line-through">${esc(g.n.id)}</b><span class="u-ext" style="margin:0;color:#c62828">${esc(g.why)}</span><span class="sub">le ${esc(ntDate(new Date(g.at).toISOString()))}${g.n.start?" · était du "+esc(ntDate(g.n.start))+(g.n.end&&!/PERM/i.test(g.n.end)?" au "+esc(ntDate(g.n.end)):""):""}</span></div>
       <div style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin-top:4px;white-space:pre-wrap">${hl(g.n.text,q)}</div></div>`).join("")}<p class="sub">Relevé par ce téléphone à chaque actualisation : un NOTAM retiré pendant que l'appli était fermée apparaît à la réouverture.</p></div></details>`}catch(e){return ""}})()}
-  <p class="sub">Source : ${esc(NT.src||"relais NOTAM")}. Aide à la consultation uniquement : le briefing officiel du SIA (sofia-briefing.aviation-civile.gouv.fr) fait foi.</p>`;
+  <p class="sub">Source : ${esc(NT.src||"relais NOTAM")}. Aide à la consultation uniquement : le briefing officiel du SIA fait foi.</p>${notamHealth()?"":SOFIA_BTN}`;
 }
 
 /* Favoris : « mua:<poste+fiche> » ou « annu:<groupe>|<libellé> » (localStorage coa-favs) */

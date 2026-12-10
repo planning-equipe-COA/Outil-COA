@@ -353,6 +353,9 @@ L'utilisateur échange en français.
   postes/aires de trafic MN-MK-MP, voies MX, pistes, balisage, radionav, aérodrome, procédures, obstacles, espace aérien),
   état (`NQC` : LC fermé, AS hors service…), NOTAM expirés masqués, « à venir », texte brut. Cache `coa-notam`. **Couverture
   LFML par l'API FAA à confirmer au premier vrai appel.** Le briefing officiel SIA fait foi (écrit dans l'appli).
+- **Bouton SOFIA** (10 déc. 2026, demandé) : `SOFIA_BTN` (lien vers sofia-briefing.aviation-civile.gouv.fr, nouvel onglet) dans la rubrique NOTAM :
+  sous l'alerte « NOTAM non mis à jour », sous une erreur de chargement, sinon en bas de la liste. Contenu SOFIA non intégré : compte
+  personnel et pas d'API publique.
 - **Favoris** (`coa-favs`, ☆/★) sur les cartes MUA et les lignes de l'annuaire ; section « Favoris » sur l'accueil (fiches en
   tuiles, numéros avec Appeler/SMS). Gestionnaire global en phase de capture (`data-fav`).
 
