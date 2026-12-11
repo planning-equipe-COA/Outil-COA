@@ -14,7 +14,7 @@
 Le correctif du 10 déc. (jeton autorouter gardé selon `expires_in`, durée réelle notée dans KV `ar-life`) est **redéployé**, Raph l'a
 confirmé le 11 déc. Le 11 déc. à 12 h 37 (Paris), le relais répond pourtant encore « 403 too many active access tokens (limit 20) ».
 Les jetons distribués avant le correctif durent sans doute longtemps. Le relais ne réessaie qu'une fois toutes les 70 min et ces essais
-ratés ne créent pas de jeton : rien de plus à coder. **Étape en cours :** Raph demande au support autorouter, par ticket, de révoquer
+ratés ne créent pas de jeton : rien de plus à coder. **Ticket envoyé par Raph le 11 déc. 2026** (révocation des jetons + durée de vie) ; attendre la réponse, ne pas interroger le relais avant. Source de secours : le site de recherche NOTAM de la FAA (notams.aim.faa.gov) refuse les accès automatiques (403), ne pas insister. Pour mémoire, Raph demandait au support autorouter, par ticket, de révoquer
 les jetons actifs et d'indiquer leur durée de vie. Ensuite, vérifier par UN SEUL appel (`curl -s "https://coa-notam.k8ggjsddnp.workers.dev/?icao=LFML"
 -H "Origin: https://planning-equipe-coa.github.io"`), lire `ar-life` dans le KV `PUSH` et noter la durée ici.
 
