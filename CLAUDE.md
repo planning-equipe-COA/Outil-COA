@@ -7,6 +7,9 @@
 > + réglages à 390 et 320 px : aucune erreur JavaScript, aucun débordement. Sans Chrome (ex. session iPhone), la partie
 > navigateur est sautée : le dire à Raph et faire relancer le contrôle complet depuis le Mac.
 
+> **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
+> de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
+
 ## MÉMO NOTAM (11 déc. 2026, supprimer ce bloc quand les NOTAM reviennent)
 Le correctif du 10 déc. (jeton autorouter gardé selon `expires_in`, durée réelle notée dans KV `ar-life`) est **redéployé**, Raph l'a
 confirmé le 11 déc. Le 11 déc. à 12 h 37 (Paris), le relais répond pourtant encore « 403 too many active access tokens (limit 20) ».
