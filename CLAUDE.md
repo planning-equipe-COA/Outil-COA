@@ -7,18 +7,13 @@
 > + réglages à 390 et 320 px : aucune erreur JavaScript, aucun débordement. Sans Chrome (ex. session iPhone), la partie
 > navigateur est sautée : le dire à Raph et faire relancer le contrôle complet depuis le Mac.
 
-## MÉMO POUR CLAUDE CODE (10 déc. 2026, à faire sur le Mac avec Raph, puis supprimer ce bloc)
-**NOTAM toujours bloqués** : le 10 déc. à 04 h 48 (heure de Paris), le relais répond encore « autorouter connexion 403 : too many active access tokens
-(limit 20) », plus de 24 h après le passage du jeton dans KV (déployé, la pause de 70 min est visible dans le message).
-Cause probable : les jetons autorouter durent plus d'une heure, et le relais en redemandait un toutes les 50 min, d'où l'empilement.
-**Corrigé dans `tools/notam-worker.js` (commit du 10 déc.) :** le jeton est gardé selon `expires_in` (jusqu'à 5 min avant sa fin),
-sa durée réelle est notée dans KV (`ar-life`), et sur un 401 le jeton est oublié. Testé avec un autorouter simulé.
-1. `git pull`, puis redéployer le worker `coa-notam` (wrangler, ou tableau de bord → Modifier le code → tout remplacer → Déployer).
-   Les secrets sont déjà en place : ne rien recréer, ne jamais les afficher.
-2. Si le 403 continue, Raph écrit au support autorouter (par ticket, comme pour l'accès API) pour faire révoquer les jetons actifs du
-   compte et demander leur durée de vie.
-3. Vérifier par UN SEUL appel (pas en boucle) : `curl -s "https://coa-notam.k8ggjsddnp.workers.dev/?icao=LFML" -H "Origin: https://planning-equipe-coa.github.io"`
-   → `notams` sans `error`. Puis, dans le tableau de bord, lire la valeur KV `ar-life` (durée du jeton) et la noter ici.
+## MÉMO NOTAM (11 déc. 2026, supprimer ce bloc quand les NOTAM reviennent)
+Le correctif du 10 déc. (jeton autorouter gardé selon `expires_in`, durée réelle notée dans KV `ar-life`) est **redéployé**, Raph l'a
+confirmé le 11 déc. Le 11 déc. à 12 h 37 (Paris), le relais répond pourtant encore « 403 too many active access tokens (limit 20) ».
+Les jetons distribués avant le correctif durent sans doute longtemps. Le relais ne réessaie qu'une fois toutes les 70 min et ces essais
+ratés ne créent pas de jeton : rien de plus à coder. **Étape en cours :** Raph demande au support autorouter, par ticket, de révoquer
+les jetons actifs et d'indiquer leur durée de vie. Ensuite, vérifier par UN SEUL appel (`curl -s "https://coa-notam.k8ggjsddnp.workers.dev/?icao=LFML"
+-H "Origin: https://planning-equipe-coa.github.io"`), lire `ar-life` dans le KV `PUSH` et noter la durée ici.
 
 ## OÙ ON EN EST (point du 20 nov. 2026, à lire en premier)
 Appli en ligne et utilisée : https://planning-equipe-coa.github.io/Outil-COA/ — tout ce qui est décrit plus bas est en place,
