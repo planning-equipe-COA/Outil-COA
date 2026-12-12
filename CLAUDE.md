@@ -10,13 +10,13 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## MÉMO NOTAM (11 déc. 2026, supprimer ce bloc quand les NOTAM reviennent)
-Le correctif du 10 déc. (jeton autorouter gardé selon `expires_in`, durée réelle notée dans KV `ar-life`) est **redéployé**, Raph l'a
-confirmé le 11 déc. Le 11 déc. à 12 h 37 (Paris), le relais répond pourtant encore « 403 too many active access tokens (limit 20) ».
-Les jetons distribués avant le correctif durent sans doute longtemps. Le relais ne réessaie qu'une fois toutes les 70 min et ces essais
-ratés ne créent pas de jeton : rien de plus à coder. **Ticket envoyé par Raph le 11 déc. 2026** (révocation des jetons + durée de vie) ; attendre la réponse, ne pas interroger le relais avant. Source de secours : le site de recherche NOTAM de la FAA (notams.aim.faa.gov) refuse les accès automatiques (403), ne pas insister. Pour mémoire, Raph demandait au support autorouter, par ticket, de révoquer
-les jetons actifs et d'indiquer leur durée de vie. Ensuite, vérifier par UN SEUL appel (`curl -s "https://coa-notam.k8ggjsddnp.workers.dev/?icao=LFML"
--H "Origin: https://planning-equipe-coa.github.io"`), lire `ar-life` dans le KV `PUSH` et noter la durée ici.
+## POINT DU 12 DÉC. 2026 (dernière séance)
+- **NOTAM rétablis** le 12 déc. (vérifié par un seul appel à 11 h 14, heure de Paris : 30 NOTAM, aucune erreur), après le ticket au
+  support autorouter et le redéploiement du correctif `expires_in`. Si « too many active access tokens » revient : ne pas boucler,
+  vérifier que le relais réutilise bien son jeton (KV `ar-token`, `ar-life`), puis refaire un ticket autorouter.
+- À noter un jour, depuis le tableau de bord Cloudflare (KV `PUSH`) : la valeur de `ar-life`, c'est-à-dire la durée réelle d'un jeton autorouter.
+- Listes AMS « postes possibles » : 60 types, complètes (dernières pages vides confirmées par Raph).
+- Rien n'attend Raph.
 
 ## OÙ ON EN EST (point du 20 nov. 2026, à lire en premier)
 Appli en ligne et utilisée : https://planning-equipe-coa.github.io/Outil-COA/ — tout ce qui est décrit plus bas est en place,
