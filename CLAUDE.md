@@ -16,6 +16,7 @@
   ligne Q officielle (`n.full`) : badge « N · attention immédiate » quand l'objet contient N, et sous chaque NOTAM la ligne
   « Ligne Q (SIA) : code · trafic (IFR/VFR) · objets N/B/O/M/K avec leur sens · portée ». Carte « En cours maintenant » : objet N en tête.
   Ne pas remettre de règle d'urgence maison sans demande de Raph.
+  Mis en valeur le même jour (demandé) : badge `.ntN` ambre plein « N · attention immédiate », NOTAM concernés avec liseré ambre (`.isN`), sans rouge.
 - NOTAM rétablis depuis le 12 déc. (autorouter). Si « too many active access tokens » revient : ne pas boucler, vérifier la réutilisation
   du jeton (KV `ar-token`, `ar-life`), puis ticket autorouter. À noter un jour : la valeur KV `ar-life` (durée réelle d'un jeton).
 - Rien n'attend Raph.
