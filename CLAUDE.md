@@ -10,12 +10,14 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## POINT DU 12 DÉC. 2026 (dernière séance)
-- **NOTAM rétablis** le 12 déc. (vérifié par un seul appel à 11 h 14, heure de Paris : 30 NOTAM, aucune erreur), après le ticket au
-  support autorouter et le redéploiement du correctif `expires_in`. Si « too many active access tokens » revient : ne pas boucler,
-  vérifier que le relais réutilise bien son jeton (KV `ar-token`, `ar-life`), puis refaire un ticket autorouter.
-- À noter un jour, depuis le tableau de bord Cloudflare (KV `PUSH`) : la valeur de `ar-life`, c'est-à-dire la durée réelle d'un jeton autorouter.
-- Listes AMS « postes possibles » : 60 types, complètes (dernières pages vides confirmées par Raph).
+## POINT DU 14 DÉC. 2026 (dernière séance)
+- **NOTAM : plus d'« URGENT » maison** (demandé par Raph : « on suit le SIA, on reste dans un domaine officiel »). `ntUrgent` renvoie
+  toujours faux (plus de rouge, de bandeau « NOTAM en cours » ni de tuile urgente pour les NOTAM). À la place, `ntQ` / `ntQHtml` lisent la
+  ligne Q officielle (`n.full`) : badge « N · attention immédiate » quand l'objet contient N, et sous chaque NOTAM la ligne
+  « Ligne Q (SIA) : code · trafic (IFR/VFR) · objets N/B/O/M/K avec leur sens · portée ». Carte « En cours maintenant » : objet N en tête.
+  Ne pas remettre de règle d'urgence maison sans demande de Raph.
+- NOTAM rétablis depuis le 12 déc. (autorouter). Si « too many active access tokens » revient : ne pas boucler, vérifier la réutilisation
+  du jeton (KV `ar-token`, `ar-life`), puis ticket autorouter. À noter un jour : la valeur KV `ar-life` (durée réelle d'un jeton).
 - Rien n'attend Raph.
 
 ## OÙ ON EN EST (point du 20 nov. 2026, à lire en premier)

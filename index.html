@@ -1975,9 +1975,19 @@ function bdotSig(k){try{if(k==="lvp"||k==="givre"){const r=k==="lvp"?lvpRisk():g
 const NT_SUBJ=/^(M[RXNKPSTDUA]|I[A-Z])$/,NT_COND=/^(LC|AS|AU|LT|LH|LW|HW)$/;
 function ntImportant(){if(!NT.list)return [];const now=Date.now();return NT.list.filter(n=>{const s=(n.q||"").slice(1,3),c=(n.q||"").slice(3,5);
   const en=/PERM/i.test(n.end||"")?Infinity:(Date.parse(n.end)||Infinity);return NT_SUBJ.test(s)&&NT_COND.test(c)&&en>now})}
-/* urgence NOTAM : piste fermée / indisponible ou ILS hors service, en vigueur maintenant (27 nov. 2026, accord de Raph) */
-const ntUrgent=n=>{const s=(n.q||"").slice(1,3),c=(n.q||"").slice(3,5),st=Date.parse(n.start)||0;
-  return st<=Date.now()&&((/^M[RSTDUA]$/.test(s)&&/^(LC|AU)$/.test(c))||(/^I[A-Z]$/.test(s)&&/^(AS|AU|LC)$/.test(c)))};
+/* plus d'« URGENT » maison (14 déc. 2026, demandé par Raph : « on suit le SIA, on reste dans un domaine officiel »). Le format NOTAM
+   n'a pas de statut urgent ; on affiche à la place les champs officiels de la ligne Q (trafic, objet, portée) avec leur sens (ntQ). */
+const ntUrgent=n=>false;
+const NQ_TRAF={I:"IFR",V:"VFR",IV:"IFR et VFR",K:"liste récapitulative"},
+  NQ_PURP={N:"attention immédiate des exploitants",B:"bulletin prévol (PIB)",O:"important pour les vols IFR",M:"divers (hors PIB, sur demande)",K:"liste récapitulative"},
+  NQ_SCOPE={A:"aérodrome",E:"en route",W:"avertissement de navigation",AE:"aérodrome et en route",AW:"aérodrome et avertissement",K:"liste récapitulative"};
+function ntQ(n){const m=/Q\)\s*[^/]*\/([^/]*)\/([^/]*)\/([^/]*)\/([^/]*)\//.exec(n.full||"");if(!m)return null;
+  const t=m[2].trim(),p=m[3].trim(),sc=m[4].trim();return {code:m[1].trim(),t,p,sc,N:p.includes("N")}}
+/* badge « N » (objet officiel « attention immédiate des exploitants ») + ligne Q décodée */
+function ntQHtml(n){const q=ntQ(n);if(!q)return {badge:"",line:""};
+  const parts=[q.code,NQ_TRAF[q.t]||q.t,...q.p.split("").map(c=>c+" "+(NQ_PURP[c]||"?")),NQ_SCOPE[q.sc]?"portée "+NQ_SCOPE[q.sc]:q.sc].filter(Boolean);
+  return {badge:q.N?'<span class="u-ext" style="margin:0" title="Objet N de la ligne Q : à l\'attention immédiate des exploitants (compagnies, pilotes)">N · attention immédiate</span>':"",
+    line:`<div class="sub" style="margin-top:2px">Ligne Q (SIA) : ${esc(parts.join(" · "))}</div>`}}
 /* vol commercial à l'arrivée absent du tableau de l'aéroport = hors programme, très probablement dérouté vers MRS (urgent : malade
    à bord, problème technique…). Vient d'AeroDataBox (body.ga), donc seulement une fois le relais mis à jour. */
 const divInbound=()=>trafficAlerts().map(x=>({n:x.a.cs||x.a.id,txt:x.txt}));
@@ -3079,15 +3089,15 @@ const NQG=[["Postes et aires de trafic",/^M[NKP]/],["Voies de circulation",/^MX/
   ["Aérodrome et services",/^[FSC]/],["Procédures",/^P/],["Obstacles",/^O/],["Espace aérien",/^[ARW]/],["Autres",/./]];
 const NQC={LC:"fermé",AS:"hors service",AU:"indisponible",CH:"modifié",CA:"activé",CS:"installé",CR:"remplacé",LT:"limité",AH:"horaires modifiés",AW:"retiré",LH:"fermé sauf…",LW:"travaux",HW:"travaux",XX:""};
 function ntDate(d){if(!d||/PERM/i.test(d))return "permanent";const t=new Date(d);return isNaN(t)?d:t.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+"Z"}
-/* en tête de la rubrique NOTAM : ce qui est EN COURS maintenant sur l'aire de mouvement et l'ILS (urgences d'abord), demandé
+/* en tête de la rubrique NOTAM : ce qui est EN COURS maintenant sur l'aire de mouvement et l'ILS (objet N d'abord), demandé
    le 27 nov. 2026 ; le détail complet reste dans les groupes en dessous */
 function ntNowCard(list,now){const imp=new Set(ntImportant().map(n=>n.id));
-  const act=list.filter(n=>imp.has(n.id)&&(Date.parse(n.start)||0)<=now).sort((a,b)=>ntUrgent(b)-ntUrgent(a));
+  const act=list.filter(n=>imp.has(n.id)&&(Date.parse(n.start)||0)<=now).sort((a,b)=>((ntQ(b)||{}).N?1:0)-((ntQ(a)||{}).N?1:0));
   const others=list.filter(n=>!imp.has(n.id)&&(Date.parse(n.start)||0)<=now).length;
   if(!act.length)return `<div class="ntnow ok"><b>Aucun NOTAM important en cours</b> <span class="sub">(pistes, voies, postes, ILS)${others?` · ${others} autre${others>1?"s":""} NOTAM en vigueur ci-dessous`:""}</span></div>`;
   return `<div class="ntnow${act.some(ntUrgent)?" urg":""}"><div class="ntnow-h"><b>En cours maintenant</b> <span class="sub">pistes, voies, postes, ILS · ${act.length}</span></div>${act.map(n=>{const c=NQC[(n.q||"").slice(3,5)],u=ntUrgent(n);
     const t=String(n.text||"").replace(/\s+/g," ").trim();
-    return `<div class="ntn${u?" urg":""}"><div><b>${esc(n.id)}</b>${c?` <span class="u-ext" style="margin:0">${esc(c)}</span>`:""}${u?' <span class="ntu">URGENT</span>':""} <span class="sub">${/PERM/i.test(n.end||"")?"permanent":"jusqu'au "+esc(ntDate(n.end))}</span></div><div class="ntt">${esc(t.length>160?t.slice(0,157)+"…":t)}</div></div>`}).join("")}
+    return `<div class="ntn${u?" urg":""}"><div><b>${esc(n.id)}</b>${c?` <span class="u-ext" style="margin:0">${esc(c)}</span>`:""}${ntQHtml(n).badge?" "+ntQHtml(n).badge:""} <span class="sub">${/PERM/i.test(n.end||"")?"permanent":"jusqu'au "+esc(ntDate(n.end))}</span></div><div class="ntt">${esc(t.length>160?t.slice(0,157)+"…":t)}</div>${ntQHtml(n).line}</div>`}).join("")}
     ${others?`<div class="sub" style="margin-top:6px">+ ${others} autre${others>1?"s":""} NOTAM en vigueur (balisage, procédures, obstacles…) dans les groupes ci-dessous.</div>`:""}</div>`}
 /* voyant « NOTAM pas à jour » (9 déc. 2026, après la panne autorouter du 8 : seule une petite mention en fin de ligne la signalait) :
    bandeau rouge si la source est en erreur ou si la liste a plus de 2 h. */
@@ -3111,8 +3121,8 @@ function notamView(q){
   return `${nh}<div class="info">${list.length} NOTAM en vigueur ou à venir pour LFML · mis à jour <span data-ago="${NT.at}">il y a ${age} min</span>${NT.err?" · "+esc(NT.err):""} <button class="refi" id="ntRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button></div>
   ${q?"":ntNowCard(list,now)}
   ${groups.filter(g=>g[1].length).map(([name,ns])=>`<details class="agrp"${q||/^(Postes|Voies|Pistes)/.test(name)?" open":""}><summary>${esc(name)} <span class="cnt">${ns.length}</span></summary><div class="abody">${ns.map(n=>{const c=NQC[(n.q||"").replace(/^Q/,"").slice(2,4)];const started=n.start&&new Date(n.start).getTime()>now;
-    return `<div class="u-row" style="display:block;padding:8px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${hl(n.id,q)}</b>${c?`<span class="u-ext" style="margin:0">${esc(c)}</span>`:""}${started?'<span class="u-ext" style="margin:0;color:#b26a00">à venir</span>':""}<span class="sub">${!n.end||/PERM/i.test(n.end)?"depuis le "+esc(ntDate(n.start))+" · permanent":"du "+esc(ntDate(n.start))+" au "+esc(ntDate(n.end))}</span></div>
-    <div style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin-top:4px;white-space:pre-wrap">${hl(n.text,q)}</div></div>`}).join("")}</div></details>`).join("")||'<div class="info">Aucun NOTAM.</div>'}
+    return `<div class="u-row" style="display:block;padding:8px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${hl(n.id,q)}</b>${c?`<span class="u-ext" style="margin:0">${esc(c)}</span>`:""}${started?'<span class="u-ext" style="margin:0;color:#b26a00">à venir</span>':""}${ntQHtml(n).badge}<span class="sub">${!n.end||/PERM/i.test(n.end)?"depuis le "+esc(ntDate(n.start))+" · permanent":"du "+esc(ntDate(n.start))+" au "+esc(ntDate(n.end))}</span></div>
+    <div style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin-top:4px;white-space:pre-wrap">${hl(n.text,q)}</div>${ntQHtml(n).line}</div>`}).join("")}</div></details>`).join("")||'<div class="info">Aucun NOTAM.</div>'}
   ${(()=>{try{ntGoneTrack([],NT.list);const G=Object.values(ntGone()).filter(g=>!q||norm(g.n.id+" "+g.n.text).includes(q)).sort((a,b)=>b.at-a.at);if(!G.length)return "";
     return `<details class="agrp"><summary>Supprimés ou expirés (7 derniers jours) <span class="cnt">${G.length}</span></summary><div class="abody">${G.map(g=>`<div class="u-row" style="display:block;padding:8px 0;opacity:.8"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="text-decoration:line-through">${esc(g.n.id)}</b><span class="u-ext" style="margin:0;color:#c62828">${esc(g.why)}</span><span class="sub">le ${esc(ntDate(new Date(g.at).toISOString()))}${g.n.start?" · était du "+esc(ntDate(g.n.start))+(g.n.end&&!/PERM/i.test(g.n.end)?" au "+esc(ntDate(g.n.end)):""):""}</span></div>
       <div style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin-top:4px;white-space:pre-wrap">${hl(g.n.text,q)}</div></div>`).join("")}<p class="sub">Relevé par ce téléphone à chaque actualisation : un NOTAM retiré pendant que l'appli était fermée apparaît à la réouverture.</p></div></details>`}catch(e){return ""}})()}
