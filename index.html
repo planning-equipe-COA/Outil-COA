@@ -225,6 +225,12 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 #urgBar .ui{flex:none;width:20px;height:20px;border-radius:50%;background:#fff;color:#c62828;display:grid;place-items:center;font-weight:900;animation:urgp 1.4s ease-in-out infinite}
 #urgBar .um{flex:1;overflow:hidden;white-space:nowrap}#urgBar .ut{display:inline-flex;animation:urgs 20s linear infinite}#urgBar .ut span{padding-right:48px}
 #urgBar .ux{flex:none;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;width:28px;height:28px;font:inherit}
+#ntBar{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;background:#263238;color:#fff;border-radius:10px;padding:6px 6px 6px 8px;cursor:pointer;font-size:14px;font-weight:600;overflow:hidden}
+#ntBar .nl{flex:none;font-size:11px;font-weight:800;letter-spacing:.4px;background:#ffb300;color:#3a2600;border-radius:6px;padding:2px 6px}
+#ntBar .um{flex:1;overflow:hidden;white-space:nowrap}#ntBar .ut{display:inline-flex;animation:urgs 30s linear infinite}#ntBar .ut>span{padding-right:56px}
+#ntBar:active .ut{animation-play-state:paused}#ntBar .ni{color:#ffb300;font-weight:800}#ntBar .nn{background:#ffb300;color:#3a2600;border-radius:5px;padding:0 5px;margin-right:4px;font-size:12px}
+#ntBar .ux{flex:none;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;width:28px;height:28px;font:inherit}
+@media (prefers-reduced-motion:reduce){#ntBar .ut{animation:none}#ntBar .ut>span+span{display:none}#ntBar .um{white-space:normal}}
 @keyframes urgs{to{transform:translateX(-50%)}}@keyframes urgp{50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){#urgBar .ut,#urgBar .ui{animation:none}#urgBar .ut span+span{display:none}#urgBar .um{white-space:normal}}
 .cst{font-size:12px;opacity:.75;font-weight:400}.stamp{font-size:12px;color:var(--sub,#777);background:color-mix(in srgb,var(--fg) 6%,transparent);border-radius:6px;padding:1px 6px;display:inline-block}.stamp.old{color:#c62828;font-weight:700}
@@ -2668,7 +2674,7 @@ async function notamLoad(force){
   try{const r=await fetch(NOTAM_URL+"?icao=LFML",{cache:"no-store"});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||r.status);
     ntGoneTrack(NT.list,j.notams||[]);NT.list=j.notams||[];NT.at=Date.now();NT.src=j.source||"";store("coa-notam",JSON.stringify({list:NT.list,at:NT.at,src:NT.src}))}
   catch(e){NT.failAt=Date.now();const m=String(e.message||"réseau");NT.err="NOTAM indisponibles ("+(/not been activated/i.test(m)?"compte autorouter pas encore activé":/too many failed/i.test(m)?"autorouter : trop d'essais, nouvel essai plus tard":/invalid_client|credentials/i.test(m)?"identifiants autorouter refusés":/Failed to fetch|NetworkError|Load failed/i.test(m)?"pas de réseau":m)+")."}
-  NT.loading=false;if(tab==="notam"||tab==="home")render();
+  NT.loading=false;if(tab==="notam"||tab==="home")render();else try{ntBar()}catch(e){}
 }
 /* Vols du jour : tableau public de l'aéroport Marseille Provence, via le même relais Cloudflare que les NOTAM (?vols=1).
    Consultation seulement (pas un GANTT). Heures du site = heures locales Paris. Dernière liste gardée (coa-vols) hors connexion. */
@@ -3611,6 +3617,25 @@ function urgItems(){const L=[];
   try{trafficAlerts().filter(a=>a.k==="sq").forEach(a=>L.push({go:"vols",txt:a.txt}))}catch(e){}
   try{if(WX.metar)wxAlerts().filter(a=>a.when==="Maintenant"&&a.lvl==="danger"&&!/brouillard|visibilit/i.test(a.txt)).forEach(a=>L.push({go:"wx",txt:"Météo LFML : "+a.txt}))}catch(e){}
   return L}
+/* Bandeau NOTAM en cours (15 déc. 2026, demandé) : NOTAM importants EN VIGUEUR (pistes, voies, postes, ILS : ntImportant) qui
+   défilent lentement, abréviations traduites (ntFr), N officiel en ambre, fin de validité. Toucher = rubrique NOTAM ; appui = pause ;
+   ✕ = masqué jusqu'à ce que la liste change (coa-ntbar-off). Absent dans la rubrique NOTAM elle-même. */
+function ntFr(t){return String(t||"").replace(/\s+/g," ").trim().replace(/\s*\.$/,"")
+  .replace(/\bNOT AVBL\b/g,"indisponible").replace(/\bAVBL\b/g,"disponible").replace(/\b(CLSD|CLOSED)\b/g,"fermé").replace(/\bU\/S\b/g,"hors service")
+  .replace(/\bTAXIWAYS\b|\bTWYS\b/g,"voies").replace(/\b(TWY|TAXIWAY)\b/g,"voie").replace(/\bRWYS?\b|\bRUNWAYS?\b/g,"piste").replace(/\bACFT STANDS?\b|\bSTANDS?\b/g,"poste")
+  .replace(/\bAPRON\b/g,"aire de trafic").replace(/\bMANDATORY USE OF\b/g,"utilisation obligatoire du").replace(/\bDUE TO\b/g,"cause").replace(/\bAND\b/g,"et").replace(/\bWIP\b/g,"travaux")}
+function ntBarItems(){const now=Date.now();return ntImportant().filter(n=>(Date.parse(n.start)||0)<=now)
+  .sort((a,b)=>((ntQ(b)||{}).N?1:0)-((ntQ(a)||{}).N?1:0)||(Date.parse(a.end)||9e15)-(Date.parse(b.end)||9e15))}
+function ntBar(){let b=document.getElementById("ntBar");const L=tab==="notam"?[]:ntBarItems(),sig=L.map(n=>n.id).join("|");
+  if(!L.length||store("coa-ntbar-off")===sig){if(b)b.remove();return}
+  const it=n=>`${(ntQ(n)||{}).N?'<span class="nn">N</span>':""}<span class="ni">${esc(n.id)}</span> ${esc(ntFr(n.text).slice(0,110))} · ${/PERM/i.test(n.end||"")?"permanent":"jusqu'au "+esc(ntDate(n.end))}`;
+  const txt=L.map(it).join('  <span style="opacity:.5">◆</span>  ');
+  if(!b){b=document.createElement("div");b.id="ntBar";const u=document.getElementById("urgBar"),h=document.querySelector("header");u?u.after(b):h.prepend(b);
+    b.onclick=e=>{if(e.target.closest(".ux")){store("coa-ntbar-off",b.dataset.sig);b.remove();return}tab="notam";location.hash=tab;$("#q").value="";render();scrollTo(0,0)}}
+  if(b.dataset.html===txt)return;b.dataset.html=txt;b.dataset.sig=sig;
+  b.innerHTML=`<span class="nl">NOTAM</span><div class="um"><div class="ut"><span>${txt}</span><span aria-hidden="true">${txt}</span></div></div><button class="ux" aria-label="Masquer le bandeau NOTAM">✕</button>`;
+  b.setAttribute("aria-label","NOTAM en cours : "+L.map(n=>n.id+" "+ntFr(n.text)).join(" ; "));
+  const plain=L.map(n=>n.id+ntFr(n.text)).join("").length+L.length*30;b.querySelector(".ut").style.animationDuration=Math.max(16,plain/4.5)+"s"}
 function urgBar(){let b=document.getElementById("urgBar");const L=urgItems(),sig=L.map(x=>x.txt.replace(/ · METAR.*$/,"")).join("|");
   if(!L.length||store("coa-urg-off")===sig){if(b)b.remove();return}
   const txt=L.map(x=>esc(x.txt)).join("  ◆  ");
@@ -3631,7 +3656,7 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches
 let PA_LAST="";
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===tab));
-  $("#menuCur").textContent=tabName(tab);try{urgBar()}catch(e){}
+  $("#menuCur").textContent=tabName(tab);try{urgBar()}catch(e){}try{ntBar()}catch(e){}
   try{helpHead(norm($("#q").value.trim()))}catch(e){}
   {const th=[...myThemes(),...THEMES,...THEMES_HID].find(([,it])=>it.some(([k])=>k===tab)),it=th&&th[1].find(([k])=>k===tab),t=$("h1 .ttl");
    if(tab==="home"||!th){t.classList.remove("where");t.textContent="Boîte à outils COA"}

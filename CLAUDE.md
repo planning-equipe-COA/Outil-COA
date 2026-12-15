@@ -10,7 +10,12 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## POINT DU 14 DÉC. 2026 (dernière séance)
+## POINT DU 15 DÉC. 2026 (dernière séance)
+- **Bandeau NOTAM qui défile** (demandé) : `#ntBar` / `ntBar()`, sous le bandeau d'alerte rouge (`#urgBar`), fond ardoise, étiquette ambre
+  « NOTAM ». Contenu : NOTAM importants EN VIGUEUR (`ntImportant` : pistes, voies, postes, ILS fermés / HS…), objet N d'abord puis fin la
+  plus proche ; texte rendu lisible par `ntFr` (RWY → piste, TWY → voie, CLSD → fermé, U/S → hors service…), « N » ambre, « jusqu'au … Z ».
+  Lent (~4,5 caractères/s), pause à l'appui, toucher = rubrique NOTAM, ✕ = masqué jusqu'à ce que la liste change (`coa-ntbar-off`),
+  absent dans la rubrique NOTAM, immobile avec « réduire les animations ». Rafraîchi au chargement des NOTAM.
 - **NOTAM : plus d'« URGENT » maison** (demandé par Raph : « on suit le SIA, on reste dans un domaine officiel »). `ntUrgent` renvoie
   toujours faux (plus de rouge, de bandeau « NOTAM en cours » ni de tuile urgente pour les NOTAM). À la place, `ntQ` / `ntQHtml` lisent la
   ligne Q officielle (`n.full`) : badge « N · attention immédiate » quand l'objet contient N, et sous chaque NOTAM la ligne
