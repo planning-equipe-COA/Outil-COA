@@ -10,7 +10,17 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## POINT DU 15 DÉC. 2026 (dernière séance)
+## POINT DU 16 DÉC. 2026 (dernière séance)
+- **Éléments clés des NOTAM mis en évidence** (demandé) : `NT_KEYRE` / `ntKey` surlignent pistes, voies, ILS, postes et PAPI (texte brut
+  anglais et texte traduit `ntFr`) dans la carte « En cours maintenant », les groupes (sauf pendant une recherche) et le bandeau `#ntBar`.
+  Appliqué à tous les NOTAM, pas seulement à ceux qui ont l'objet N.
+- Question de Raph sur A8270/26 (TWY G4 G5 C5 fermées, sans N) : l'objet N/B/O est fixé par le SIA, l'appli ne le change pas (choix
+  « domaine officiel » du 14 déc.).
+- **E7W** : liste AMS reçue (47 postes, env. 28,60 m, long. 31,68 m) → `amsType.E7W` ; l'ancien alias E7W → E75 est retiré. Nouveau
+  champ chiffré `live.amsDim` { type: [envergure, longueur] } : quand il existe, la fiche affiche ces dimensions AMS au lieu de la table
+  GANTT (E7W y était à 26 m). `ACX` : E75L 28,6 m, E75S 26 m. Remarque : la recherche « E75 » seul n'affiche pas de fiche avion
+  (comportement antérieur, non corrigé).
+## POINT DU 15 DÉC. 2026
 - **Bandeau NOTAM qui défile** (demandé) : `#ntBar` / `ntBar()`, sous le bandeau d'alerte rouge (`#urgBar`), fond ardoise, étiquette ambre
   « NOTAM ». Contenu : NOTAM importants EN VIGUEUR (`ntImportant` : pistes, voies, postes, ILS fermés / HS…), objet N d'abord puis fin la
   plus proche ; texte rendu lisible par `ntFr` (RWY → piste, TWY → voie, CLSD → fermé, U/S → hors service…), « N » ambre, « jusqu'au … Z ».
