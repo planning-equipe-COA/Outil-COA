@@ -606,6 +606,7 @@ html[data-theme=dark] .wxa.danger{background:#3d1a1d;color:#ffb3b3}
 .ntN{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ffb300;color:#3a2600;letter-spacing:.2px}
 .isN{border-left:4px solid #ffb300;padding-left:10px!important;background:rgba(255,179,0,.08)}
 .ntk{background:#ffe08a;color:#3a2600;border-radius:4px;padding:0 3px;font-weight:800}#ntBar .ntk{background:none;color:#ffd54f;padding:0}
+.wxa.info{background:#e3f0fc;color:#0d4a80}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .wxa.info{background:#14283d;color:#9ccbf5}}html[data-theme=dark] .wxa.info{background:#14283d;color:#9ccbf5}
 </style>
 </head>
 <body>
@@ -2608,6 +2609,10 @@ function wxPhen(tokens){const out=[];
     else if(/SN|PL/.test(t))out.push(["warn","neige"]);
     else if(/^FG$|^(MI|BC|PR)?FG$/.test(t))out.push(["warn","brouillard"]);
     else if(/SQ|FC/.test(t))out.push(["danger","grains"]);
+    /* pluie, averses, bruine (19 déc. 2026, demandé : la pluie n'apparaissait pas) : intensité - faible, + forte */
+    else if(/^[+-]?(VC)?(SH|RA|DZ)/.test(t)&&/RA|DZ|SH/.test(t)){const i=t[0]==="-"?" faible":t[0]==="+"?" forte":"",
+      w=/VCSH/.test(t)?"averses au voisinage":/SH/.test(t)?"averses"+(/RA/.test(t)||t.endsWith("SH")?" de pluie":""):/DZ/.test(t)&&!/RA/.test(t)?"bruine":"pluie";
+      out.push([t[0]==="+"?"warn":"info",w+(/VCSH/.test(t)?"":w.startsWith("averses")&&i?i+"s":i)])}
     else if(/^\+/.test(t))out.push(["warn","forte précipitation"]);
     if(/CB$/.test(t))out.push(["warn","cumulonimbus"]);
     m=t.match(/^(BKN|OVC|VV)(\d{3})/);if(m&&+m[2]<3)out.push(["warn",`plafond ${+m[2]*100} ft`]);
@@ -2620,18 +2625,18 @@ function tafPeriod(g){const z=(d,h)=>`${+d} à ${h} h`;
 function wxAlerts(){const res=[];
   if(WX.metar){/* observation et tendance (TEMPO / BECMG des 2 h suivantes) séparées */
     const [obs,...tr]=WX.metar.split(/\s+(?=(?:TEMPO|BECMG|NOSIG)\b)/);
-    const add=(txt,when)=>{const ph=wxPhen(txt.split(/\s+/));if(ph.length)res.push({lvl:ph.some(p=>p[0]==="danger")?"danger":"warn",when,txt:ph.map(p=>p[1]).join(", ")})};
+    const add=(txt,when)=>{const ph=wxPhen(txt.split(/\s+/));if(ph.length)res.push({lvl:ph.some(p=>p[0]==="danger")?"danger":ph.some(p=>p[0]==="warn")?"warn":"info",when,txt:ph.map(p=>p[1]).join(", ")})};
     add(obs,"Maintenant");tr.forEach(g=>add(g,/^TEMPO/.test(g)?"Tendance 2 h · par moments":"Tendance 2 h · devenant"))}
   if(WX.taf){const body=WX.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?LFML\s+\d{6}Z\s+/,"");
     const parts=body.split(/(?<!PROB\d{2})\s+(?=(?:BECMG|TEMPO|PROB\d{2}|FM\d{6})\b)/);
     parts.forEach((g,i)=>{const toks=g.split(/\s+/);const ph=wxPhen(toks);if(!ph.length)return;
       const kind=i===0?"Prévu":/^PROB(\d{2})/.test(g)?`Possible (${g.match(/^PROB(\d{2})/)[1]} %)`:/^TEMPO/.test(g)?"Par moments":/^BECMG/.test(g)?"Devenant":"Prévu";
-      res.push({lvl:ph.some(p=>p[0]==="danger")?"danger":"warn",when:`TAF · ${kind} ${tafPeriod(g)}`.trim(),txt:ph.map(p=>p[1]).join(", ")})})}
+      res.push({lvl:ph.some(p=>p[0]==="danger")?"danger":ph.some(p=>p[0]==="warn")?"warn":"info",when:`TAF · ${kind} ${tafPeriod(g)}`.trim(),txt:ph.map(p=>p[1]).join(", ")})})}
   return res;
 }
 function wxAlertBox(full){const a=wxAlerts();if(!a.length)return "";
   if(!full){/* accueil : une seule ligne (les phénomènes, sans doublon, et jusqu'à quand le TAF les annonce) */
-    const ph=[...new Set(a.flatMap(x=>x.txt.split(", ")))],lvl=a.some(x=>x.lvl==="danger")?"danger":"warn";
+    const ph=[...new Set(a.flatMap(x=>x.txt.split(", ")))],lvl=a.some(x=>x.lvl==="danger")?"danger":a.some(x=>x.lvl==="warn")?"warn":"info";
     const now=a.some(x=>x.when==="Maintenant")?"en ce moment":a.some(x=>/^Tendance/.test(x.when))?"dans les 2 h":"prévu";
     return `<div class="wxal"><div class="wxa ${lvl} wx1"><span class="wxi" aria-hidden="true">⚠︎</span><span><b>${esc(ph.join(", ").replace(/^./,c=>c.toUpperCase()))}</b> · ${now}${now==="en ce moment"&&metarMs(WX.metar)?` <span class="cst">(METAR ${hmZ(metarMs(WX.metar))}, <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>)</span>`:""}${a.length>1?` <span class="wxn">+${a.length-1} autre${a.length>2?"s":""} période${a.length>2?"s":""}</span>`:""}</span></div></div>`}
   return `<div class="wxal">${a.map(x=>`<div class="wxa ${x.lvl}"><b>${esc(x.when)}</b> : ${esc(x.txt)}</div>`).join("")}<div class="sub" style="margin-top:4px">Lu dans le METAR et le TAF : aide seulement, ne remplace pas les MAA de Météo-France.</div></div>`}

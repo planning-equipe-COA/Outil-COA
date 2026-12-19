@@ -10,7 +10,12 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## POINT DU 16 DÉC. 2026 (dernière séance)
+## POINT DU 19 DÉC. 2026 (dernière séance)
+- **Pluie dans les alertes météo** (demandé) : `wxPhen` signale maintenant pluie, averses, bruine, averses au voisinage (RA, SHRA, DZ,
+  VCSH, intensité - faible / + forte) dans le METAR, sa tendance et le TAF. Nouveau niveau « info » (encadré bleu `.wxa.info`) pour la
+  pluie ordinaire ; « + » (forte) reste en jaune. Le 19 déc. à 09 h 30 Z, le METAR officiel ne signalait pas encore de pluie (RA absent) :
+  l'appli n'affiche que ce que dit le METAR.
+## POINT DU 16 DÉC. 2026
 - **Éléments clés des NOTAM mis en évidence** (demandé) : `NT_KEYRE` / `ntKey` surlignent pistes, voies, ILS, postes et PAPI (texte brut
   anglais et texte traduit `ntFr`) dans la carte « En cours maintenant », les groupes (sauf pendant une recherche) et le bandeau `#ntBar`.
   Appliqué à tous les NOTAM, pas seulement à ceux qui ont l'objet N.
