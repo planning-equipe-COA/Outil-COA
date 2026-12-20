@@ -11,6 +11,10 @@
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
 ## POINT DU 20 DÉC. 2026 (dernière séance)
+- **Tuile « Tour »** (demandé le même jour, remplace le libellé « Départs (SID) », clé `sid` gardée pour les dispositions
+  enregistrées) : `towerView` = Fréquences (`freqView`, aussi dans Météo) + Téléphones (`towerPhones` : entrées de l'annuaire chiffré
+  dont le libellé contient tour / TWR / vigie / contrôle / DSNA / approche…, `TWR_RE`, plus « Mes numéros » nommés « Tour » ; MUA fermé
+  = message) + les SID. Aucun numéro en clair dans le dépôt. Si l'annuaire n'a pas la tour : Raph l'ajoute (responsable ou Mes numéros).
 - **Rubrique « Départs (SID) »** (demandé ; thème Plateforme MRS, tuile `sid`, `sidView`, données `SID`) : NASIK, LUC, MAMES, VATIR, FJR,
   TINOT, SOSUR (Sud-Est), MTL, LERGA, ETREK (Nord), MADRA (conv.) avec suffixes publiés et piste (S = 13, N = 31, U = variante, B = conv.),
   direction et route quand elles ont été lues dans les codages AIP (sinon « voir carte »). Recherche : nom de SID ou point de la route
