@@ -11,6 +11,11 @@
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
 ## POINT DU 20 DÉC. 2026 (dernière séance)
+- **Rubrique « Départs (SID) »** (demandé ; thème Plateforme MRS, tuile `sid`, `sidView`, données `SID`) : NASIK, LUC, MAMES, VATIR, FJR,
+  TINOT, SOSUR (Sud-Est), MTL, LERGA, ETREK (Nord), MADRA (conv.) avec suffixes publiés et piste (S = 13, N = 31, U = variante, B = conv.),
+  direction et route quand elles ont été lues dans les codages AIP (sinon « voir carte »). Recherche : nom de SID ou point de la route
+  (« NASIK », « DIVKO »), ou « SID ». Données publiques (AIP) ; à revérifier à chaque AIRAC ; compléter TINOT, SOSUR, MADRA et les routes
+  « voir carte » si Raph envoie les cartes.
 - **Saisies limitées dans toute l'appli** (demandé) : `FILT_ID` / `filtKind` / `filtVal`, écouteur `input` en capture (avant les calculs)
   + `maxlength` posé au focus. Heures hh:mm (cUtc, cLoc, cEed, cD1, cD2, cA1) et durées (cEft, cA2) : 4 chiffres au plus, un « : »
   (2 chiffres après). Code escale (cEap) : lettres seules, 3 ou 4 (IATA/OACI), en majuscules. Tous les champs `inputmode=decimal` :
