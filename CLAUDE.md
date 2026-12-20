@@ -15,6 +15,9 @@
   lisibles par WebFetch) : TINOT et SOSUR (sud, mer ; flèche commune « TINOT · SOSUR » à 176° sur le schéma), routes piste 13 de NASIK,
   LUC, VATIR, FJR, route piste 31 de LERGA, suffixes 6N ajoutés à MTL, LERGA, ETREK. Reste « voir carte » : MADRA (conventionnel, pas de
   tableau de codage). Lecture d'un PDF en partie brouillée : à recouper avec la carte si un doute apparaît.
+- **Cartes SID officielles dans la tuile Tour** (soir, demandé : « je ne vois pas les cartes ») : `sidCharts` / `SID_CHARTS` / `aipChart(nom)`,
+  7 liens vers les PDF de l'eAIP du cycle en vigueur (RNAV Nord / Sud-Est et conventionnels, pistes 13 et 31), placés en tête de la partie
+  SID. Noms de fichiers relevés au cycle 2612 : si un lien tombe après un AIRAC, vérifier les noms dans AD 2 LFML (page eAIP FR-AD-2.LFML-fr-FR.html).
 - **Widget iPhone « Tableau COA »** (widget de l'app Claude, pas de la PWA ; source hors dépôt, dossier `widget-coa/` exclu de git) :
   METAR LFML (api.met.no), vols du jour (`?vols=1`) et NOTAM (`?icao=LFML`) du relais. **Ces deux routes du relais doivent rester
   ouvertes sans contrôle d'origine**, sinon le widget perd vols et NOTAM. Un lien de widget ne peut pas ouvrir la PWA (Safari) : pas de tuiles.

@@ -2536,9 +2536,18 @@ function towerPhones(){
   const mine=getContacts().filter(u=>TWR_RE.test(norm(u.label))).map(u=>u.label);
   const mh=mine.length?ctMine(norm(mine[0])).split('<p><button class="btn p" id="ctEdit"')[0]:"";
   return h||mh?h+mh:`<div class="info">Aucun numéro de la tour dans l'annuaire COA. Ajoute-le dans Contacts MRS → « Mes numéros » (nom « Tour ») : il apparaîtra ici.</div>`}
+/* Cartes SID officielles (20 déc. 2026, demandé) : liens vers les PDF de l'eAIP du cycle AIRAC en vigueur (même calcul que le plan
+   des postes de la rubrique Aérodrome). Noms relevés dans AD 2 LFML (AIRAC 26/11/2026) : à revérifier si le SIA les renomme. */
+const SID_CHARTS=[["Piste 13 · RNAV Nord","SID_RWY13_RNAV_NORD"],["Piste 13 · RNAV Sud-Est","SID_RWY13_RNAV_SUD_EST"],["Piste 13 · conventionnels Nord","SID_RWY13_CONV_NORD"],
+  ["Piste 13 · conventionnels Sud-Est","SID_RWY13_CONV_SUD_EST"],["Piste 31 · RNAV Nord","SID_RWY31_RNAV_NORD"],["Piste 31 · RNAV Sud-Est","SID_RWY31_RNAV_SUD_EST"],["Piste 31 · conventionnels Sud-Est","SID_RWY31_CONV_SUD_EST"]];
+function aipChart(name){const c=airacCycles(1)[0],d=c.date,M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],dd=String(d.getUTCDate()).padStart(2,"0"),yy=d.getUTCFullYear(),mm=String(d.getUTCMonth()+1).padStart(2,"0");
+  return {id:c.id,url:`https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_${dd}_${M[d.getUTCMonth()]}_${yy}/FRANCE/AIRAC-${yy}-${mm}-${dd}/html/eAIP/Cartes/LFML/AD_2_LFML_${name}.pdf`}}
+function sidCharts(){const id=aipChart("x").id;
+  return `<div class="card"><h2>Cartes SID officielles</h2><p class="sub" style="margin:0 0 6px">AIP France, cycle AIRAC ${id} en vigueur (PDF du SIA, ouvert dans Safari).</p>
+  ${SID_CHARTS.map(([l,n])=>`<a class="glink" style="display:block;margin:6px 0;font-size:14px;padding:8px 10px" href="${aipChart(n).url}" target="_blank" rel="noopener">${l} ↗</a>`).join("")}</div>`}
 function towerView(q){const N=norm(q||"").replace(/\s+/g,"");
   if(N.length>=3)return sidView(q);
-  return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${sidView("")}`}
+  return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${sidCharts()}${sidView("")}`}
 /* Schéma des SID (20 déc. 2026, demandé) : MRS au centre, pistes 13/31, une flèche par point de sortie dans sa direction
    approximative (cap vrai lu dans les codages AIP, écartés de quelques degrés pour la lisibilité). Pas à l'échelle. */
 const SID_AZ=[["MTL",0,"n"],["ETREK",22,"n"],["LERGA",338,"n"],["NASIK",80,"e"],["LUC",100,"e"],["TINOT · SOSUR",176,"s"],["VATIR",200,"s"],["MAMES",222,"s"],["FJR",298,"w"]];
