@@ -11,6 +11,13 @@
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
 ## POINT DU 20 DÉC. 2026 (dernière séance)
+- **SID complétés** (après-midi) depuis les tableaux de codage de l'eAIP (AIRAC 26/11/2026, `Cartes/LFML/AD_2_LFML_DATA_SID_RWY{13,31}_RNAV_{NORD,SUD_EST}_CODE_01.pdf`,
+  lisibles par WebFetch) : TINOT et SOSUR (sud, mer ; flèche commune « TINOT · SOSUR » à 176° sur le schéma), routes piste 13 de NASIK,
+  LUC, VATIR, FJR, route piste 31 de LERGA, suffixes 6N ajoutés à MTL, LERGA, ETREK. Reste « voir carte » : MADRA (conventionnel, pas de
+  tableau de codage). Lecture d'un PDF en partie brouillée : à recouper avec la carte si un doute apparaît.
+- **Widget iPhone « Tableau COA »** (widget de l'app Claude, pas de la PWA ; source hors dépôt, dossier `widget-coa/` exclu de git) :
+  METAR LFML (api.met.no), vols du jour (`?vols=1`) et NOTAM (`?icao=LFML`) du relais. **Ces deux routes du relais doivent rester
+  ouvertes sans contrôle d'origine**, sinon le widget perd vols et NOTAM. Un lien de widget ne peut pas ouvrir la PWA (Safari) : pas de tuiles.
 - **Tuile « Tour »** (demandé le même jour, remplace le libellé « Départs (SID) », clé `sid` gardée pour les dispositions
   enregistrées) : `towerView` = Fréquences (`freqView`, aussi dans Météo) + Téléphones (`towerPhones` : entrées de l'annuaire chiffré
   dont le libellé contient tour / TWR / vigie / contrôle / DSNA / approche…, `TWR_RE`, plus « Mes numéros » nommés « Tour » ; MUA fermé

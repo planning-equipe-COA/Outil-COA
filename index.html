@@ -2514,16 +2514,16 @@ function grouped(list,q,codeIdx,label){
    chaque AIRAC. Champs : point de sortie, famille, suffixes publiés [suffixe, piste], direction (cap vrai approx. des derniers
    segments, "" si non lue), route [piste 13, piste 31] ("" si non lue). ---------- */
 const SID=[
- ["NASIK","Sud-Est",[["6S","13"],["6N","31"],["6U","31"]],"est","13 : voir carte","31 : MTG ou ALM, puis TRETS, puis NASIK"],
- ["LUC","Sud-Est",[["6S","13"],["6N","31"],["6U","31"],["6B","13 conv."]],"est","13 : voir carte","31 : ALM, puis TRETS, puis LUC"],
+ ["NASIK","Sud-Est",[["6S","13"],["6N","31"],["6U","31"]],"est","13 : virage à gauche 076°, ML364, puis TRETS, puis NASIK","31 : MTG ou ALM, puis TRETS, puis NASIK"],
+ ["LUC","Sud-Est",[["6S","13"],["6N","31"],["6U","31"],["6B","13 conv."]],"est","13 : virage à gauche 076°, ML364, puis TRETS, puis LUC","31 : ALM, puis TRETS, puis LUC"],
  ["MAMES","Sud-Est",[["6S","13"],["6N","31"]],"sud-sud-ouest (mer)","13 : PESHU (route 145), puis NATEG, DIVKO, MAMES","31 : MTG, puis NATEG, DIVKO, MAMES"],
- ["VATIR","Sud-Est",[["6S","13"],["6N","31"]],"sud-sud-ouest (mer)","13 : voir carte","31 : MTG, puis NATEG, DIVKO, VATIR"],
- ["FJR","Sud-Est",[["6S","13"],["6N","31"]],"ouest","13 : voir carte","31 : MTG, puis BULTO, SALIN, MARRI, FJR"],
- ["TINOT","Sud-Est",[["6S","13"],["6N","31"]],"","13 : voir carte","31 : voir carte"],
- ["SOSUR","Sud-Est",[["6S","13"],["6N","31"]],"","13 : voir carte","31 : voir carte"],
- ["MTL","Nord",[["6S","13"],["6U","13"],["6B","13 conv."]],"nord","13 : virage à gauche 077°, puis SAURG, puis MTL","31 : ETOMA, puis AVN, puis MTL"],
- ["LERGA","Nord",[["6S","13"]],"nord","13 : 077°, puis VENTA, DOLIV, SAURG, KURIR, OTROT, LERGA","31 : voir carte"],
- ["ETREK","Nord",[["6S","13"]],"nord","13 : … KURIR, puis route 336° vers ETREK","31 : ETOMA, AVN, ARDEG, ETREK"],
+ ["VATIR","Sud-Est",[["6S","13"],["6N","31"]],"sud-sud-ouest (mer)","13 : PESHU (route 145), puis NATEG, DIVKO, VATIR","31 : MTG, puis NATEG, DIVKO, VATIR"],
+ ["FJR","Sud-Est",[["6S","13"],["6N","31"]],"ouest","13 : PESHU (route 145), puis NATEG, SALIN, MARRI, FJR","31 : MTG, puis BULTO, SALIN, MARRI, FJR"],
+ ["TINOT","Sud-Est",[["6S","13"],["6N","31"]],"sud (mer)","13 : route 145, ML384, puis CALAN, LUMIX, TINOT","31 : MTG, puis NATEG, CALAN, LUMIX, TINOT"],
+ ["SOSUR","Sud-Est",[["6S","13"],["6N","31"]],"sud (mer)","13 : route 145, ML384, puis CALAN, LUMIX, SOSUR","31 : MTG, puis NATEG, ML386, SOSUR"],
+ ["MTL","Nord",[["6S","13"],["6U","13"],["6N","31"],["6B","13 conv."]],"nord","13 : virage à gauche 077°, puis SAURG, puis MTL","31 : ETOMA, puis AVN, puis MTL"],
+ ["LERGA","Nord",[["6S","13"],["6N","31"]],"nord","13 : 077°, puis VENTA, DOLIV, SAURG, KURIR, OTROT, LERGA","31 : ETOMA, AVN, ARDEG, LATAM, LERGA"],
+ ["ETREK","Nord",[["6S","13"],["6N","31"]],"nord","13 : … KURIR, puis route 336° vers ETREK","31 : ETOMA, AVN, ARDEG, ETREK"],
  ["MADRA","Sud-Est",[["6B","13 conv."]],"","13 : à 400 ft, virage à droite, radiale 145","31 : voir carte"]];
 const sidPts=r=>(r[4]+" "+r[5]).toUpperCase().match(/\b[A-Z]{3,5}\b/g)||[];
 /* Rubrique « Tour » (20 déc. 2026, demandé : « une tuile Tour avec les téléphones et les fréquences ») : fréquences AIP (FREQ),
@@ -2541,7 +2541,7 @@ function towerView(q){const N=norm(q||"").replace(/\s+/g,"");
   return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${sidView("")}`}
 /* Schéma des SID (20 déc. 2026, demandé) : MRS au centre, pistes 13/31, une flèche par point de sortie dans sa direction
    approximative (cap vrai lu dans les codages AIP, écartés de quelques degrés pour la lisibilité). Pas à l'échelle. */
-const SID_AZ=[["MTL",0,"n"],["ETREK",22,"n"],["LERGA",338,"n"],["NASIK",80,"e"],["LUC",100,"e"],["VATIR",200,"s"],["MAMES",222,"s"],["FJR",298,"w"]];
+const SID_AZ=[["MTL",0,"n"],["ETREK",22,"n"],["LERGA",338,"n"],["NASIK",80,"e"],["LUC",100,"e"],["TINOT · SOSUR",176,"s"],["VATIR",200,"s"],["MAMES",222,"s"],["FJR",298,"w"]];
 function sidSchema(){const W=360,H=300,cx=180,cy=150,R=112,col={n:"#7e57c2",e:"#1e88e5",s:"#00897b",w:"#f4511e"};
   const pt=(a,r)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
   const rw=a=>pt(a,26),[x1,y1]=rw(134),[x2,y2]=rw(314);
@@ -2549,7 +2549,7 @@ function sidSchema(){const W=360,H=300,cx=180,cy=150,R=112,col={n:"#7e57c2",e:"#
     return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${col[k]}" stroke-width="2.6" marker-end="url(#sidA${k})"/>
     <text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="13" font-weight="800" fill="${col[k]}">${n}</text>`}).join("");
   const mk=Object.entries(col).map(([k,c])=>`<marker id="sidA${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schéma des départs : nord MTL, ETREK, LERGA ; est NASIK, LUC ; sud-sud-ouest (mer) MAMES, VATIR ; ouest FJR" style="width:100%;max-width:420px;display:block;margin:6px auto 2px;color:var(--fg,currentColor)">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schéma des départs : nord MTL, ETREK, LERGA ; est NASIK, LUC ; sud (mer) TINOT, SOSUR ; sud-sud-ouest (mer) MAMES, VATIR ; ouest FJR" style="width:100%;max-width:420px;display:block;margin:6px auto 2px;color:var(--fg,currentColor)">
    <defs>${mk}</defs>
    <path d="M0 ${H} L0 232 Q90 214 150 222 T260 236 Q310 230 ${W} 214 L${W} ${H}Z" fill="#1e88e5" opacity=".10"/>
    <text x="${W-8}" y="${H-10}" text-anchor="end" font-size="11" fill="currentColor" opacity=".55">Mer Méditerranée</text>
@@ -2561,7 +2561,7 @@ function sidSchema(){const W=360,H=300,cx=180,cy=150,R=112,col={n:"#7e57c2",e:"#
    <text x="${(x2-18).toFixed(1)}" y="${(y2-4).toFixed(1)}" font-size="10" fill="currentColor" opacity=".7">31</text>
    <circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/><text x="${cx-14}" y="${cy+22}" text-anchor="end" font-size="12" font-weight="800" fill="currentColor">MRS</text>
   </svg>
-  <p class="sub" style="text-align:center;margin:0 0 8px">Schéma indicatif, pas à l'échelle. TINOT, SOSUR, MADRA : direction non lue (voir carte).</p>`}
+  <p class="sub" style="text-align:center;margin:0 0 8px">Schéma indicatif, pas à l'échelle. MADRA : direction non lue (voir carte).</p>`}
 function sidView(q){const N=norm(q||"").replace(/\s+/g,"").toUpperCase().replace(/\d.*$/,""),
   L=N.length>=3?SID.filter(r=>r[0].startsWith(N)||sidPts(r).includes(N)):SID;
   const card=r=>`<div class="u-row" style="display:block;padding:9px 0"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:17px">${hl(r[0],q)}</b>
