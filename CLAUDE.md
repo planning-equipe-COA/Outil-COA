@@ -16,6 +16,8 @@
   direction et route quand elles ont été lues dans les codages AIP (sinon « voir carte »). Recherche : nom de SID ou point de la route
   (« NASIK », « DIVKO »), ou « SID ». Données publiques (AIP) ; à revérifier à chaque AIRAC ; compléter TINOT, SOSUR, MADRA et les routes
   « voir carte » si Raph envoie les cartes.
+  Schéma SVG en tête (`sidSchema`, `SID_AZ` : nom, cap vrai approx., famille) : MRS, pistes 13/31, flèches colorées par direction,
+  mer en bas ; masqué pendant une recherche. Pas à l'échelle (écrit dessous).
 - **Saisies limitées dans toute l'appli** (demandé) : `FILT_ID` / `filtKind` / `filtVal`, écouteur `input` en capture (avant les calculs)
   + `maxlength` posé au focus. Heures hh:mm (cUtc, cLoc, cEed, cD1, cD2, cA1) et durées (cEft, cA2) : 4 chiffres au plus, un « : »
   (2 chiffres après). Code escale (cEap) : lettres seules, 3 ou 4 (IATA/OACI), en majuscules. Tous les champs `inputmode=decimal` :

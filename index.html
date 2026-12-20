@@ -2525,6 +2525,29 @@ const SID=[
  ["ETREK","Nord",[["6S","13"]],"nord","13 : … KURIR, puis route 336° vers ETREK","31 : ETOMA, AVN, ARDEG, ETREK"],
  ["MADRA","Sud-Est",[["6B","13 conv."]],"","13 : à 400 ft, virage à droite, radiale 145","31 : voir carte"]];
 const sidPts=r=>(r[4]+" "+r[5]).toUpperCase().match(/\b[A-Z]{3,5}\b/g)||[];
+/* Schéma des SID (20 déc. 2026, demandé) : MRS au centre, pistes 13/31, une flèche par point de sortie dans sa direction
+   approximative (cap vrai lu dans les codages AIP, écartés de quelques degrés pour la lisibilité). Pas à l'échelle. */
+const SID_AZ=[["MTL",0,"n"],["ETREK",22,"n"],["LERGA",338,"n"],["NASIK",80,"e"],["LUC",100,"e"],["VATIR",200,"s"],["MAMES",222,"s"],["FJR",298,"w"]];
+function sidSchema(){const W=360,H=300,cx=180,cy=150,R=112,col={n:"#7e57c2",e:"#1e88e5",s:"#00897b",w:"#f4511e"};
+  const pt=(a,r)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+  const rw=a=>pt(a,26),[x1,y1]=rw(134),[x2,y2]=rw(314);
+  const arrows=SID_AZ.map(([n,a,k])=>{const [ax,ay]=pt(a,34),[bx,by]=pt(a,R),[lx,ly]=pt(a,R+20),anc=Math.abs(lx-cx)<14?"middle":lx>cx?"start":"end";
+    return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${col[k]}" stroke-width="2.6" marker-end="url(#sidA${k})"/>
+    <text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="13" font-weight="800" fill="${col[k]}">${n}</text>`}).join("");
+  const mk=Object.entries(col).map(([k,c])=>`<marker id="sidA${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schéma des départs : nord MTL, ETREK, LERGA ; est NASIK, LUC ; sud-sud-ouest (mer) MAMES, VATIR ; ouest FJR" style="width:100%;max-width:420px;display:block;margin:6px auto 2px;color:var(--fg,currentColor)">
+   <defs>${mk}</defs>
+   <path d="M0 ${H} L0 232 Q90 214 150 222 T260 236 Q310 230 ${W} 214 L${W} ${H}Z" fill="#1e88e5" opacity=".10"/>
+   <text x="${W-8}" y="${H-10}" text-anchor="end" font-size="11" fill="currentColor" opacity=".55">Mer Méditerranée</text>
+   <text x="12" y="20" font-size="12" font-weight="800" fill="currentColor" opacity=".7">N ↑</text>
+   <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="3 5"/>
+   ${arrows}
+   <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="currentColor" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+   <text x="${(x1+6).toFixed(1)}" y="${(y1+12).toFixed(1)}" font-size="10" fill="currentColor" opacity=".7">13</text>
+   <text x="${(x2-18).toFixed(1)}" y="${(y2-4).toFixed(1)}" font-size="10" fill="currentColor" opacity=".7">31</text>
+   <circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/><text x="${cx-14}" y="${cy+22}" text-anchor="end" font-size="12" font-weight="800" fill="currentColor">MRS</text>
+  </svg>
+  <p class="sub" style="text-align:center;margin:0 0 8px">Schéma indicatif, pas à l'échelle. TINOT, SOSUR, MADRA : direction non lue (voir carte).</p>`}
 function sidView(q){const N=norm(q||"").replace(/\s+/g,"").toUpperCase().replace(/\d.*$/,""),
   L=N.length>=3?SID.filter(r=>r[0].startsWith(N)||sidPts(r).includes(N)):SID;
   const card=r=>`<div class="u-row" style="display:block;padding:9px 0"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:17px">${hl(r[0],q)}</b>
@@ -2533,6 +2556,7 @@ function sidView(q){const N=norm(q||"").replace(/\s+/g,"").toUpperCase().replace
     <div class="sub" style="margin-top:3px">${hl(r[4],q)}<br>${hl(r[5],q)}</div></div>`;
   return `<div class="wx"><div class="wxh"><b>Départs normalisés LFML</b><span class="sub">AIP · AD 2 LFML SID</span></div>
   <p class="sub" style="margin:4px 0 8px">Le nom de la clairance = <b>point de sortie</b> + <b>numéro de version</b> + <b>lettre</b>. Lettre : <b>S</b> piste 13, <b>N</b> piste 31 (RNAV, guidage GPS) ; <b>U</b> variante publiée (ex. zone militaire active) ; <b>B</b> départ conventionnel (balises radio). Ex. « NASIK 6 November » = départ vers NASIK, piste 31.</p>
+  ${N.length>=3?"":sidSchema()}
   ${N.length>=3&&!L.length?`<div class="info">${esc(q)} : pas un départ connu de l'appli. Ce peut être un point de route ou une arrivée (STAR).</div>`:""}
   ${L.map(card).join("")}
   <p class="sub" style="margin-top:10px">La nuit (23 h – 6 h locales, faible trafic, vent calme), les départs vers le nord en piste 31 suivent leur SID puis sont guidés vers DOLIV ou SAURG. Directions approximatives, lues sur les codages AIP. Le n° de version change avec l'AIRAC : la clairance du contrôle fait foi.</p></div>`}
