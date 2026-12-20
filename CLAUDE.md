@@ -10,7 +10,13 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## POINT DU 19 DÉC. 2026 (dernière séance)
+## POINT DU 20 DÉC. 2026 (dernière séance)
+- **Saisies limitées dans toute l'appli** (demandé) : `FILT_ID` / `filtKind` / `filtVal`, écouteur `input` en capture (avant les calculs)
+  + `maxlength` posé au focus. Heures hh:mm (cUtc, cLoc, cEed, cD1, cD2, cA1) et durées (cEft, cA2) : 4 chiffres au plus, un « : »
+  (2 chiffres après). Code escale (cEap) : lettres seules, 3 ou 4 (IATA/OACI), en majuscules. Tous les champs `inputmode=decimal` :
+  chiffres + une virgule, 6 caractères. `inputmode=tel` : chiffres, espaces, +, points, 20 caractères. Recherche, codes et clés non filtrés.
+  Pour un nouveau champ heure ou code : l'ajouter à `FILT_ID`.
+## POINT DU 19 DÉC. 2026
 - **Pluie dans les alertes météo** (demandé) : `wxPhen` signale maintenant pluie, averses, bruine, averses au voisinage (RA, SHRA, DZ,
   VCSH, intensité - faible / + forte) dans le METAR, sa tendance et le TAF. Nouveau niveau « info » (encadré bleu `.wxa.info`) pour la
   pluie ordinaire ; « + » (forte) reste en jaune. Le 19 déc. à 09 h 30 Z, le METAR officiel ne signalait pas encore de pluie (RA absent) :

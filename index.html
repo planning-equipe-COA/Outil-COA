@@ -3664,6 +3664,19 @@ function urgBar(){let b=document.getElementById("urgBar");const L=urgItems(),sig
    Pas pour les codes d'accès, clés, numéros et textes de l'annuaire. Le curseur reste en place ; rien pendant une composition (accents). */
 /* 7 déc. 2026 : tous les champs texte (demandé), sauf ce qui casserait : codes et mots de passe (#muaCode, password), clé GitHub (#adTok),
    collage de sauvegarde JSON (#ctTxt), champs numériques / téléphone / heure. */
+/* Saisies limitées (20 déc. 2026, demandé : « plus de 6 chiffres dans ED (Z) ») : heures hh:mm = 4 chiffres et « : » ; durées idem ;
+   codes escale = 3 ou 4 lettres (IATA / OACI) ; nombres décimaux = chiffres + une virgule (6 caractères) ; téléphones = chiffres, espaces,
+   +, points (20 caractères). En capture : passe avant les calculs. */
+const FILT_ID={cUtc:"hm",cLoc:"hm",cEed:"hm",cD1:"hm",cD2:"hm",cA1:"hm",cEft:"dur",cA2:"dur",cEap:"apt"};
+function filtKind(t){return FILT_ID[t.id]||(t.type==="search"?"":t.inputMode==="decimal"?"dec":t.inputMode==="tel"?"tel":"")}
+function filtVal(k,v){if(k==="hm"||k==="dur"){let d=0,c=0,a=0,o="";for(const ch of v){if(/\d/.test(ch)&&d<4&&(!c||a<2)){d++;if(c)a++;o+=ch}else if(ch===":"&&!c&&d>0&&d<=2){c=1;o+=ch}}return o}
+  if(k==="apt")return v.replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,4);
+  if(k==="dec"){let sep=0,o="";for(const ch of v){if(/\d/.test(ch))o+=ch;else if(/[.,]/.test(ch)&&!sep){sep=1;o+=ch}}return o.slice(0,6)}
+  if(k==="tel")return v.replace(/[^\d +.]/g,"").slice(0,20);return v}
+document.addEventListener("input",e=>{const t=e.target;if(!t||t.tagName!=="INPUT"||e.isComposing)return;const k=filtKind(t);if(!k)return;
+  const v=t.value,n=filtVal(k,v);if(n===v)return;const pos=t.selectionStart??v.length,left=filtVal(k,v.slice(0,pos)).length;
+  t.value=n;try{t.setSelectionRange(Math.min(left,n.length),Math.min(left,n.length))}catch(_){}},true);
+document.addEventListener("focusin",e=>{const t=e.target;if(!t||t.tagName!=="INPUT")return;const k=filtKind(t),m={hm:5,dur:5,apt:4,dec:6,tel:20}[k];if(m&&t.maxLength<0)t.maxLength=m});
 const UPSEL='input:not([type]):not(#muaCode):not(#adTok):not([inputmode="tel"]):not([inputmode="decimal"]):not([inputmode="numeric"]),input[type="text"]:not(#muaCode):not(#adTok):not([inputmode="tel"]),input[type="search"],textarea:not(#ctTxt)';
 document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches(UPSEL)&&!t.hasAttribute("autocapitalize"))t.setAttribute("autocapitalize","characters")});
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches(UPSEL)||e.isComposing)return;const v=t.value,u=v.toLocaleUpperCase("fr-FR");if(v===u)return;
