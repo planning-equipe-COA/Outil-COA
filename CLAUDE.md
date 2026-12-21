@@ -10,7 +10,16 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## POINT DU 21 DÉC. 2026 (dernière séance)
+## POINT DU 21 DÉC. 2026, soir (Mac, relecture du travail iPhone)
+- Contrôle complet depuis le Mac : 40 rubriques à 390 / 320 px sans erreur ni débordement, 156 boutons touchés, 0 erreur JS.
+- **Corrigé** : recherche globale, une saisie qui commence par un chiffre (7700, 1080) sortait TOUS les SID (préfixe vide après
+  `replace(/\d.*$/,"")`) avant le squawk → `sidHit(q)` (préfixe de 3 lettres au moins, ou point de route exact), utilisé aussi par `towerView`.
+- **Corrigé** : dans la Tour, une recherche qui n'est pas un SID (« vigie ») affichait « pas un départ connu » : vue Tour complète.
+- **Ajouté** : chips « Aller à » Tour (tour, twr, vigie, clairance, sid) et Cartes AIP (carte, aip, airac, star, iac, ils, sup) dans `INTENTS`
+  (« carte » ne va plus vers Plans) ; partie « Cartes AIP » (STAR / IAC-ILS-RNP / ADC-GMC-APDC / SID) et « SUP AIP » dans `globalParts`.
+- **Corrigé** : filtre `dec` : un « - » en tête est accepté (marge acoustique cumulée négative possible dans Bruit).
+
+## POINT DU 21 DÉC. 2026 (séance iPhone)
 - **Cartes SID dans l'appli** (Raph a envoyé les 7 PDF du SIA, cycle 2612, cartes du 29 OCT 2026) : images WebP 200 dpi dans `sid/`
   (~1,4 Mo, données publiques, en clair), ouvertes dans la visionneuse (`procPage` accepte maintenant des pages `{url, w, h}`, `sidPack`,
   boutons `data-sidc`), lien « PDF ↗ » du cycle en vigueur à côté de chaque carte. Hors connexion : `sidPrefetch` les charge à la 1re

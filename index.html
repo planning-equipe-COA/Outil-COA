@@ -1251,7 +1251,7 @@ const INTENTS=[[["bruit","epndb","acoustique","acoustiques","couvre","nadp","inv
  [["lvp","lvo","brouillard","visibilite","rvr"],"lvp","LVP"],[["degivrage","givre","antigivrage","verglas","neige"],"givre","Dégivrage"],
  [["essai","essais","moteur","moteurs"],"essais","Essais moteurs"],[["ag","jet","prive","helico","evasan","nightstop","night-stop"],"agposte","Quel poste AG ?"],
  [["annule","annules","deroute","deroutes","retard","retards","situation"],"releve","Point de situation"],[["eta","estimee"],"eta","ETA depuis une ED"],
- [["vol","vols","arrivee","arrivees","depart","departs"],"vols","Vols du jour"],[["immat","immatriculation"],"immat","Immatriculations"],[["plan","plans","carte"],"proc","Plans"]];
+ [["vol","vols","arrivee","arrivees","depart","departs"],"vols","Vols du jour"],[["immat","immatriculation"],"immat","Immatriculations"],[["plan","plans"],"proc","Plans"],[["tour","twr","vigie","clairance","sid"],"sid","Tour"],[["carte","cartes","aip","airac","star","iac","ils","sup"],"cartes","Cartes AIP"]];
 let FIDX=null,FIDXsrc=null;
 function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;
   if(a.length>b.length)i++;else if(b.length>a.length)j++;else{if(a[i+1]===b[j]&&a[i]===b[j+1]){i+=2;j+=2;continue}i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
@@ -2297,8 +2297,10 @@ function globalParts(q){
   if(IM.rows){const r=immatFind(q);if(r.length)parts.push(["Immatriculations","immat",immatView(q,5),r[0][0]===q.toUpperCase().replace(/[\s-]/g,"")?5:1])}
   if(/\b(bruit|epndb|acoustique|couvre[- ]feu|nadp|moindre bruit|marge|chapitre 3|restriction de nuit|vol de nuit|inverseur)/.test(norm(q)))parts.push(["Bruit et nuit","bruit",`<p class="sub" style="margin:0 0 6px">Restrictions de nuit de MRS (22 h – 6 h), marge acoustique (EPNdB), procédures moindre bruit, vérification d'un vol de nuit.</p><button class="glink" data-gotab="bruit">Ouvrir Bruit et nuit</button>`,5]);
   {const H=opsCodeHit(q);if(H)parts.push([H[0],H[1],H[2]||`<button class="glink" data-gotab="${H[1]}">Ouvrir</button>`,6])}
-  {const N=norm(q).replace(/\s+/g,"").toUpperCase(),hit=SID.filter(r=>N.length>=3&&(r[0].startsWith(N.replace(/\d.*$/,""))||sidPts(r).includes(N)));
-   if(hit.length||/(^|\s)sid(\s|$)|depart normalise/.test(norm(q)))parts.push(["Tour · départs (SID)","sid",sidView(hit.length?q:""),5])}
+  /* 21 déc. 2026 : une recherche qui commence par un chiffre (7700, 1080) donnait un préfixe vide → tous les SID ; voir sidHit */
+  {const hit=sidHit(q);if(hit.length||/(^|\s)sid(\s|$)|depart normalise/.test(norm(q)))parts.push(["Tour · départs (SID)","sid",sidView(hit.length?q:""),5])}
+  {const n=norm(q),G=/\bstar\b/.test(n)?"star":/\b(iac|ils|rnp|approches?)\b/.test(n)?"iac":/\b(adc|apdc|gmc|carte d.aerodrome)\b/.test(n)?"ad":/\bsid\b/.test(n)?"sid":/\b(cartes?|aip)\b/.test(n)&&!/sup/.test(n)?"sid":"";
+   if(G)parts.push(["Cartes AIP","cartes",aipCard(G),6]);if(/\b(sup ?aip|aip ?sup|airac)\b/.test(n))parts.push(["SUP AIP","cartes",supCard(),7])}
   {const Q=String(q).replace(/\s/g,"");if(/^\d{4}$/.test(Q)&&SQK.some(r=>r[0]===Q)||/squawk|transpondeur/.test(norm(q)))parts.push(["Codes transpondeur","squawk",squawkView(/^\d{4}$/.test(Q)?Q:""),5])}
   {const f=ficheResults(q,6);if(f)parts.push([answerBox(q).html?"Autres passages des fiches":"Procédures et fiches","proc",answerBox(q).html?f.replace(/^<div class="mcard fres"[\s\S]*?<\/div><\/div>/,""):f,ficheSearch(q,1)[0]?.sc>=14?4:2])}
   if(MUA.sheets){const m=muaMatch(q);if(m.length)parts.push(["MUA · fiches de postes","mua",muaView(q,4),m.some(x=>muaPostes(x).includes(q.toUpperCase().replace(/\s+/g,"")))?4:2])}
@@ -2529,6 +2531,7 @@ const SID=[
  ["ETREK","Nord",[["6S","13"],["6N","31"]],"nord","13 : … KURIR, puis route 336° vers ETREK","31 : ETOMA, AVN, ARDEG, ETREK"],
  ["MADRA","Sud-Est",[["6B","13 conv."]],"sud (mer), puis direct","13 : montée initiale (carte CONV INI), route 176° jusqu'à MADRA (8,9 NM MRM), puis route directe en montée jusqu'à l'altitude de sécurité en route","31 : pas de départ MADRA"],
  ["MTG","Sud-Est",[["6C","31 conv."]],"omnidirectionnel","13 : pas de départ MTG","31 : montée initiale (carte CONV INI) jusqu'à MTG, puis route directe en montée jusqu'à l'altitude de sécurité en route"]];
+const sidHit=q=>{const N=norm(q||"").replace(/\s+/g,"").toUpperCase(),P=N.replace(/\d.*$/,"");return SID.filter(r=>(P.length>=3&&r[0].startsWith(P))||(N.length>=3&&sidPts(r).includes(N)))};
 const sidPts=r=>(r[4]+" "+r[5]).toUpperCase().match(/\b[A-Z]{3,5}\b/g)||[];
 /* Rubrique « Tour » (20 déc. 2026, demandé : « une tuile Tour avec les téléphones et les fréquences ») : fréquences AIP (FREQ),
    numéros de la tour lus dans l'annuaire chiffré (MUA.annu, jamais en clair dans le dépôt) + « Mes numéros », puis les SID. */
@@ -2596,8 +2599,7 @@ function airacLines(){const out=[],c=airacCycles(2),pk=d=>new Date(d).toLocaleDa
   else if(pk(c[1].date)===tom)out.push(`<div class="wxa info" data-go="cartes"><b>Nouveau cycle AIRAC ${c[1].id} demain</b> : ${what}.</div>`);
   const L=supList()||[],now=Date.now();L.filter(x=>x.s>now&&x.s-now<7*864e5).forEach(x=>out.push(`<div class="wxa info" data-go="cartes"><b>SUP AIP ${esc(x.num)} à partir du ${new Date(x.s).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</b> : ${x.fr}</div>`));
   return out.join("")}
-function towerView(q){const N=norm(q||"").replace(/\s+/g,"");
-  if(N.length>=3)return sidView(q);
+function towerView(q){if(sidHit(q).length)return sidView(q);
   return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${aipCard("sid","Cartes SID officielles")}${sidView("")}<h3 class="sech">Arrivées (STAR)</h3>${aipCard("star","Cartes STAR officielles")}`}
 /* Schéma des SID (20 déc. 2026, demandé) : MRS au centre, pistes 13/31, une flèche par point de sortie dans sa direction
    approximative (cap vrai lu dans les codages AIP, écartés de quelques degrés pour la lisibilité). Pas à l'échelle. */
@@ -3807,7 +3809,7 @@ function hmOk(o,k){const i=o.indexOf(":");if(i>=0){const h=o.slice(0,i),m=o.slic
   if(n===3)return +o.slice(1)<60||(+o.slice(0,2)<24&&+o[2]<=5);return +o.slice(0,2)<24&&+o.slice(2)<60}
 function filtVal(k,v){if(k==="hm"||k==="dur"){let d=0,c=0,a=0,o="";for(const ch of v){if(/\d/.test(ch)&&d<4&&(!c||a<2)&&hmOk(o+ch,k)){d++;if(c)a++;o+=ch}else if(ch===":"&&!c&&d>0&&d<=2&&+o<24){c=1;o+=ch}}return o}
   if(k==="apt")return v.replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,4);
-  if(k==="dec"){let sep=0,o="";for(const ch of v){if(/\d/.test(ch))o+=ch;else if(/[.,]/.test(ch)&&!sep){sep=1;o+=ch}}return o.slice(0,6)}
+  if(k==="dec"){let sep=0,o="";for(const ch of v){if(ch==="-"&&!o)o="-";else if(/\d/.test(ch))o+=ch;else if(/[.,]/.test(ch)&&!sep){sep=1;o+=ch}}return o.slice(0,6)}
   if(k==="tel")return v.replace(/[^\d +.]/g,"").slice(0,20);return v}
 document.addEventListener("input",e=>{const t=e.target;if(!t||t.tagName!=="INPUT"||e.isComposing)return;const k=filtKind(t);if(!k)return;
   const v=t.value,n=filtVal(k,v);if(n===v)return;const pos=t.selectionStart??v.length,left=filtVal(k,v.slice(0,pos)).length;
