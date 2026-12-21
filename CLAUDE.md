@@ -897,3 +897,6 @@ L'utilisateur échange en français.
 - 9 déc. : un type d'avion tapé depuis une rubrique affiche `acFiche` en tête au lieu de la « Réponse rapide » des fiches (« 318 » sortait « Limites des postes (AMS) ») ; pas d'encadré réponse dans `postes`/`gros`. Dans `postes`, « 318 » n'est plus pris pour un poste quand le MUA est fermé.
 - 9 déc. : vols AeroDataBox hors tableau (AG, cargo) : le statut est une photo de la lecture (cache relais ~6 h). Dans `agRows`, un statut non final dont l'heure (rt||t) est passée de 20 min (arrivée) / 30 min (départ) devient « Arrivé / Décollé (estimé) » et sort de la tuile.
 - 9 déc. (soir) : NOTAM toujours en 403 « too many active access tokens » malgré le jeton KV. Le relais fait désormais une pause de 70 min (au lieu de 20) après ce refus précis. Si ça persiste : un autre usage du compte autorouter crée des jetons (EFB, autre script ?) ou demander à autorouter (support) de purger les jetons.
+- 21 déc. (soir) : iPad testé (mini 744×1133 et 1133×744, iPad 820×1180 et 1180×820) : aucun débordement, aucune erreur ; contenu limité à
+  1000 px en paysage, tuiles sur 4 colonnes, barre du bas centrée. Manifeste sans `orientation` : rotation libre. Corrigé : « 0 %averses »
+  dans la situation compacte (séparateur `.rsep` visible seulement en mode compact, où les `<br>` sont masqués).

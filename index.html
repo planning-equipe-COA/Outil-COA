@@ -178,7 +178,7 @@ mark{background:#ffe58a;color:#000;border-radius:2px}
 .chg-x{display:flex;gap:3px;padding:2px 2px 0}.chg-x span{flex:1;text-align:center;font-size:10.5px;color:var(--mute);min-width:0;overflow:hidden}.chg-x span.nt{color:#c62828;font-weight:800}
 .chg-l{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:3px}.chg-l b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 .rlv.compact .rlvr{padding:6px 10px;margin:4px 0}.rlv.compact .rlvr>span:not(.chgs-mini){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--mute)}
-.rlv.compact .rlvr>span br{display:none}.rlv.compact .rlvh{cursor:pointer}.rlvchg{flex-direction:row!important;align-items:center;gap:8px}.rlvchg .chgs-mini{margin-left:auto;display:flex}
+.rlv.compact .rlvr>span br{display:none}.rlvr .rsep{display:none;font-style:normal}.rlv.compact .rlvr .rsep{display:inline}.rlv.compact .rlvh{cursor:pointer}.rlvchg{flex-direction:row!important;align-items:center;gap:8px}.rlvchg .chgs-mini{margin-left:auto;display:flex}
 .rlvr{display:flex;flex-direction:column;padding:7px 10px;border-radius:10px;margin:5px 0;border-left:4px solid;cursor:pointer;font-size:14px;line-height:1.4}
 .rlvr.ok{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 8%,var(--card))}.rlvr.mid{border-color:#e5a000;background:color-mix(in srgb,#e5a000 11%,var(--card))}.rlvr.no{border-color:#c62828;background:color-mix(in srgb,#c62828 9%,var(--card))}
 .aginfo{background:var(--acc2);border-radius:10px;padding:8px 10px;font-size:13.5px;margin:4px 0 8px}.agcond{font-size:12.5px;font-weight:700;color:#b26a00}
@@ -1871,7 +1871,7 @@ function releveText(){const o=releveData(),L=[`${o.S.label.toUpperCase()} · ${z
   return L.join("\n")}
 function releveCard(full){const o=releveData(),S=o.S,row=(c,t,b,go)=>`<div class="rlvr ${c}"${go?` data-go="${go}"`:""}><b>${t}</b><span>${b}</span></div>`,rows=[];
   if(o.lvp){const c=Math.max(o.lvp.pct,o.ice.pct)>=70?"no":Math.max(o.lvp.pct,o.ice.pct)>=40?"mid":"ok";
-    rows.push(row(c,"Météo",`LVP 12 h <b style="color:${riskCol(o.lvp.pct)}">${o.lvp.pct} %</b> · dégivrage ${o.ice.label} <b style="color:${riskCol(o.ice.pct)}">${o.ice.pct} %</b>${o.wxa.length?"<br>"+esc(o.wxa.map(a=>a.txt).join(" ; ")):""}`,"wx"))}
+    rows.push(row(c,"Météo",`LVP 12 h <b style="color:${riskCol(o.lvp.pct)}">${o.lvp.pct} %</b> · dégivrage ${o.ice.label} <b style="color:${riskCol(o.ice.pct)}">${o.ice.pct} %</b>${o.wxa.length?'<br><i class="rsep"> · </i>'+esc(o.wxa.map(a=>a.txt).join(" ; ")):""}`,"wx"))}
   if(o.traffic.length)rows.push(row("no","Trafic inattendu",esc(o.traffic.map(x=>x.txt).join(" · ")),"vols"));
   const sens=l=>{const a=l.filter(x=>x[1]).length,d=l.length-a;return [a?`${a} arrivée${a>1?"s":""}`:"",d?`${d} départ${d>1?"s":""}`:""].filter(Boolean).join(", ")};
   if(o.div.length)rows.push(row("no",`${o.div.length} dérouté${o.div.length>1?"s":""}`,esc(o.div.map(([v])=>`↓ ${v.n} de ${v.ville} (${volZ(v.t)}Z)`).join(", ")),"vols:div"));
