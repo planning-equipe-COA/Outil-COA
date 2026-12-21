@@ -17,6 +17,14 @@
   ouverture de la tuile Tour (sw.js les garde). **À chaque nouveau cycle AIRAC** (24 déc. 2026, puis tous les 28 j) : avertissement jaune
   automatique (`SID_IMG_CYCLE` ≠ cycle en vigueur) ; si le SIA a changé les SID, redemander les PDF à Raph, refaire les images
   (`pdftoppm -r 200` puis WebP q82), mettre à jour `SID_IMG_CYCLE` / `SID_IMG_DATE`.
+- **Rubrique « Cartes AIP »** (`cartes`, thème Plateforme MRS, `cartesView`) : `AIP_GROUPS` (SID + montées initiales, STAR, IAC, aérodrome
+  ADC/GMC/APDC ; noms relevés dans la page eAIP AD 2 LFML au cycle 2612), `aipCard(groupe)` : image dans l'appli si le nom est dans `AIP_IMG`
+  (dossier `aip/`, ex `sid/`), sinon lien PDF du cycle en vigueur. Tour : cartes SID + STAR ; Aérodrome : cartes d'aérodrome. **Ajouter des
+  images** : PDF envoyé par Raph → `pdftoppm -r 200` → WebP q82 dans `aip/NOM.webp` (NOM = nom AIP sans AD_2_LFML_) + entrée `AIP_IMG`.
+- **SUP AIP automatiques** (`supList` / `supCard`) : lus dans les NOTAM de LFML (NOTAM de déclenchement, Q en …TT ou « AIP SUP nnn/aa »),
+  texte rendu un peu plus lisible (`SUP_FR`), lien vers la liste de contrôle officielle du SIA. Remplace le texte figé « 014/26 » d'Aérodrome.
+  Au 21 déc. : SUP AIP 245/26, remplacement de l'ILS 13L + chaussée + marquage D6, du 4 janv. au 31 déc. 2027.
+- **Rappel AIRAC sur l'accueil** (`airacLines`, dans `homeAlerts`) : la veille et le jour du nouveau cycle, + SUP AIP qui commence dans 7 jours.
 - Lus sur les cartes : **MADRA 6B** (piste 13 conv. : route 176° jusqu'à MADRA, 8,9 NM MRM, puis direct jusqu'à l'altitude de sécurité),
   **NASIK 6C / LUC 6C** (piste 31 conv. via VELLO, ALM, TRETS) et **MTG 6C** (piste 31 conv., omnidirectionnel à partir de MTG) ajoutés.
 - Rien n'attend Raph, sauf relancer `node tools/check.mjs` depuis le Mac (partie navigateur sautée ici ; testé avec playwright).

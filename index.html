@@ -1897,7 +1897,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["postes","Postes & avions"],["gros","Gros porteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["sid","Tour"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["postes","Postes & avions"],["gros","Gros porteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["cartes","Cartes AIP"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["sid","Tour"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1908,13 +1908,14 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
-  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["sid","Tour","Fréquences, téléphones, départs (SID)"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
+  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["cartes","Cartes AIP","SID, STAR, approches, aérodrome, SUP AIP"],["sid","Tour","Fréquences, téléphones, départs (SID)"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","Décoder un message","ASM, SSM, MVT, SAM / SRM / SLC…"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"],["grf","État de piste (GRF)","RWYCC 0 à 6, SNOWTAM"],["sslia","Catégories SSLIA","Niveau incendie requis par avion"],["imp","Codes IMP (cargo)","RFL, RCM, AVI, PER, lithium…"],["sts","STS/ plan de vol","MEDEVAC, HOSP, HEAD, SAR…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
 const THEMES_HID=[["Gros porteurs",[["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"]]]],HIDK=new Set(["an124","b77w","a380"]);
 /* explicatif affiché en haut de chaque rubrique (masqué pendant une recherche) */
 const HELP={
+ cartes:"<b>Cartes officielles de l'AIP</b> pour LFML : départs (SID), arrivées (STAR), approches (IAC), cartes d'aérodrome, et SUP AIP repérés dans les NOTAM. Les cartes en images s'ouvrent dans l'appli, les autres dans Safari (PDF du SIA du cycle en vigueur).",
  proc:"<b>Procédures et plans.</b> Rangés par thème, protégés par le code du MUA. Tape un mot (LVP, APU, 21, flyco) pour chercher dans le titre et le texte. Touche une fiche : l'essentiel « À retenir » en haut, les plans s'ouvrent en grand comme les fiches MUA.",
  postes:"<b>Postes & avions.</b> Un seul champ : un type (A321, CRJ1000, B77W) donne dimensions, code, postes possibles par typologie (AMS / MUA) et vols du jour ; une immatriculation donne l'avion puis son type ; un poste (5B) donne ses limites, les types étudiés et sa fiche MUA.",
  gros:"<b>Gros porteurs.</b> An-124, B777-300ER et A380 réunis : l'essentiel de chaque accueil, puis la check-list complète (fiches chiffrées).",
@@ -1956,7 +1957,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={postes:"Postes",gros:"Gros port.",a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",sid:"Tour",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={cartes:"Cartes AIP",postes:"Postes",gros:"Gros port.",a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",sid:"Tour",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 /* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
 const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
 function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
@@ -2025,6 +2026,7 @@ $("#bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b
 $("h1 .ttl").onclick=()=>{if(tab==='home')return;tab="home";$("#q").value="";location.hash="home";render();scrollTo(0,0)};
 $("#homeBtn").onclick=()=>{tab="home";$("#q").value="";location.hash="home";render();scrollTo(0,0)};
 const TI={
+ cartes:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
  all:'<path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/>',
  mua:'<path d="M4 4h16v16H4zM4 10h16M10 10v10"/><path d="M14 14h3v3h-3z"/>',
  ct:'<path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11.5 11.5 0 0 0 5.5 5.5l1.4-2.3 4.6 1.8V18a2.5 2.5 0 0 1-2.5 2.5A15.5 15.5 0 0 1 2.5 6 2.5 2.5 0 0 1 5 3.5z"/>',
@@ -2540,24 +2542,63 @@ function towerPhones(){
   return h||mh?h+mh:`<div class="info">Aucun numéro de la tour dans l'annuaire COA. Ajoute-le dans Contacts MRS → « Mes numéros » (nom « Tour ») : il apparaîtra ici.</div>`}
 /* Cartes SID officielles (20 déc. 2026, demandé) : liens vers les PDF de l'eAIP du cycle AIRAC en vigueur (même calcul que le plan
    des postes de la rubrique Aérodrome). Noms relevés dans AD 2 LFML (AIRAC 26/11/2026) : à revérifier si le SIA les renomme. */
-const SID_CHARTS=[["Piste 13 · RNAV Nord","SID_RWY13_RNAV_NORD"],["Piste 13 · RNAV Sud-Est","SID_RWY13_RNAV_SUD_EST"],["Piste 13 · conventionnels Nord","SID_RWY13_CONV_NORD"],
-  ["Piste 13 · conventionnels Sud-Est","SID_RWY13_CONV_SUD_EST"],["Piste 31 · RNAV Nord","SID_RWY31_RNAV_NORD"],["Piste 31 · RNAV Sud-Est","SID_RWY31_RNAV_SUD_EST"],["Piste 31 · conventionnels Sud-Est","SID_RWY31_CONV_SUD_EST"]];
+/* Cartes de l'AIP (21 déc. 2026, demandé) : SID, STAR, approches (IAC), aérodrome. Noms de fichiers relevés dans AD 2 LFML (AIRAC 2612).
+   Chaque carte a un lien « PDF ↗ » vers l'eAIP du cycle en vigueur (aipChart). Celles dont Raph a envoyé le PDF sont aussi des images
+   (dossier aip/, AIP_IMG : nom → date de la carte), ouvertes dans la visionneuse (procPage, pages {url}) et gardées hors connexion
+   (aipPrefetch à la 1re ouverture). AIP_IMG_CYCLE : cycle des images ; au cycle suivant, avertissement jaune jusqu'au remplacement. */
+const AIP_GROUPS={
+  sid:["Départs (SID)",[["Piste 13 · RNAV Nord","SID_RWY13_RNAV_NORD"],["Piste 13 · RNAV Sud-Est","SID_RWY13_RNAV_SUD_EST"],["Piste 13 · conventionnels Nord","SID_RWY13_CONV_NORD"],
+    ["Piste 13 · conventionnels Sud-Est","SID_RWY13_CONV_SUD_EST"],["Piste 31 · RNAV Nord","SID_RWY31_RNAV_NORD"],["Piste 31 · RNAV Sud-Est","SID_RWY31_RNAV_SUD_EST"],["Piste 31 · conventionnels Sud-Est","SID_RWY31_CONV_SUD_EST"],
+    ["Piste 13 · montées initiales RNAV","SID_RWY13_RNAV_INI_03"],["Piste 13 · montées initiales conventionnelles","SID_RWY13_CONV_INI"],["Piste 31 · montées initiales RNAV (1/2)","SID_RWY31_RNAV_INI_01"],
+    ["Piste 31 · montées initiales RNAV (2/2)","SID_RWY31_RNAV_INI_02"],["Piste 31 · montées initiales conventionnelles","SID_RWY31_CONV_INI"]]],
+  star:["Arrivées (STAR)",[["Piste 13 · RNAV Nord (ARDEG, MTL)","STAR_RWY13_RNAV_NORD_ARDEG_MTL"],["Piste 13 · RNAV Nord (LERGA, BALSI, MTL)","STAR_RWY13_RNAV_NORD_LERGA_BALSI_MTL"],
+    ["Piste 31 · RNAV Nord","STAR_RWY31_RNAV_NORD"],["Toutes pistes · RNAV Sud","STAR_RWY_ALL_RNAV_SUD"],["Toutes pistes · conventionnelles (MTL)","STAR_RWY_ALL_CONV_MTL"]]],
+  iac:["Approches (IAC)",[["ILS 31R (ILS Z / LOC Z)","IAC_RWY31R_FNA_ILS_Z_LOC_Z"],["ILS 13L (ILS Z / LOC Z)","IAC_RWY13L_FNA_ILS_Z_LOC_Z"],["ILS 13R (ILS Z / LOC Z)","IAC_RWY13R_FNA_ILS_Z_LOC_Z"],
+    ["RNP 31R Y","IAC_RWY31R_FNA_RNP_Y"],["RNP 31R Z","IAC_RWY31R_FNA_RNP_Z"],["RNP 31L Z","IAC_RWY31L_FNA_RNP_Z"],["RNP 13L Z","IAC_RWY13L_FNA_RNP_Z"],["RNP 13R Z","IAC_RWY13R_FNA_RNP_Z"],
+    ["RNP AR 31R X","IAC_RWY31R_FNA_RNP_X_AR"],["RNP AR 31L X","IAC_RWY31L_FNA_RNP_X_AR"],["Approche à vue 31L (VPT)","IAC_RWY31L_VPT"],
+    ["Initiales piste 13 · RNAV Nord","IAC_RWY13L-13R_INA_RNAV_NORD"],["Initiales piste 13 · RNAV Sud-Est","IAC_RWY13L-13R_INA_RNAV_SUD_EST"],["Initiales piste 13 · RNAV Sud-Ouest","IAC_RWY13L-13R_INA_RNAV_SUD_OUEST"],
+    ["Initiales piste 31 · RNAV Nord","IAC_RWY31_INA_RNAV_NORD"],["Initiales piste 31 · RNAV Sud","IAC_RWY31_INA_RNAV_SUD"]]],
+  ad:["Aérodrome",[["Carte d'aérodrome (ADC)","ADC_01"],["Mouvements au sol 1/3 (GMC)","GMC_01"],["Mouvements au sol 2/3 (GMC)","GMC_02"],["Mouvements au sol 3/3 (GMC)","GMC_03"],["Plan des postes (APDC)","APDC_01"]]]};
+const AIP_IMG={SID_RWY13_RNAV_NORD:"29/10/2026",SID_RWY13_RNAV_SUD_EST:"29/10/2026",SID_RWY13_CONV_NORD:"29/10/2026",SID_RWY13_CONV_SUD_EST:"29/10/2026",
+  SID_RWY31_RNAV_NORD:"29/10/2026",SID_RWY31_RNAV_SUD_EST:"29/10/2026",SID_RWY31_CONV_SUD_EST:"29/10/2026"},AIP_IMG_CYCLE="2612";
 function aipChart(name){const c=airacCycles(1)[0],d=c.date,M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],dd=String(d.getUTCDate()).padStart(2,"0"),yy=d.getUTCFullYear(),mm=String(d.getUTCMonth()+1).padStart(2,"0");
   return {id:c.id,url:`https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_${dd}_${M[d.getUTCMonth()]}_${yy}/FRANCE/AIRAC-${yy}-${mm}-${dd}/html/eAIP/Cartes/LFML/AD_2_LFML_${name}.pdf`}}
-/* Cartes SID en images dans l'appli (21 déc. 2026, PDF du SIA envoyés par Raph, cycle 2612, cartes du 29 OCT 2026) : dossier sid/,
-   ouvertes dans la visionneuse (procPage, pages {url}), gardées hors connexion par sw.js à la 1re ouverture de la tuile Tour.
-   Au changement de cycle, un avertissement renvoie au PDF officiel tant que les images n'ont pas été remplacées (SID_IMG_CYCLE). */
-const SID_IMG_CYCLE="2612",SID_IMG_DATE="29/10/2026";
-function sidPack(){return {title:"Cartes SID · AIP "+SID_IMG_CYCLE,pages:SID_CHARTS.map(([l,n])=>({url:"sid/"+n+".webp",label:l,w:1654,h:2339}))}}
-let SID_PRE=false;function sidPrefetch(){if(SID_PRE)return;SID_PRE=true;SID_CHARTS.forEach(([,n])=>fetch("sid/"+n+".webp").catch(()=>{}))}
-function sidCharts(){const id=aipChart("x").id,old=id!==SID_IMG_CYCLE;setTimeout(sidPrefetch,1500);
-  return `<div class="card"><h2>Cartes SID officielles</h2><p class="sub" style="margin:0 0 6px">AIP France, cartes du ${SID_IMG_DATE} (cycle ${SID_IMG_CYCLE}). Touche une carte pour l'ouvrir ; ‹ › pour passer à la suivante. Disponibles hors connexion après une première ouverture de la tuile.</p>
-  ${old?`<p class="wxa warn" style="margin:6px 0">Nouveau cycle AIRAC ${id} en vigueur : ces images peuvent être périmées. Vérifie avec le PDF officiel (lien ↗ à droite de chaque carte).</p>`:""}
-  ${SID_CHARTS.map(([l,n],j)=>`<div style="display:flex;gap:6px;align-items:stretch;margin:6px 0"><button class="glink" data-sidc="${j}" style="flex:1;text-align:left;font-size:14px;padding:8px 10px;margin:0">${l}</button><a class="glink" href="${aipChart(n).url}" target="_blank" rel="noopener" aria-label="PDF officiel ${l}" style="font-size:14px;padding:8px 10px;margin:0">PDF ↗</a></div>`).join("")}</div>`}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sidc]");if(!b)return;e.preventDefault();e.stopPropagation();procPage(sidPack(),+b.dataset.sidc)},true);
+function aipPack(g){const [t,L]=AIP_GROUPS[g];return {title:t+" · AIP "+AIP_IMG_CYCLE,pages:L.filter(([,n])=>AIP_IMG[n]).map(([l,n])=>({url:"aip/"+n+".webp",label:l,w:1654,h:2339}))}}
+let AIP_PRE=false;function aipPrefetch(){if(AIP_PRE)return;AIP_PRE=true;Object.keys(AIP_IMG).forEach(n=>fetch("aip/"+n+".webp").catch(()=>{}))}
+function aipCard(g,title){const [t,L]=AIP_GROUPS[g],id=aipChart("x").id,imgs=L.filter(([,n])=>AIP_IMG[n]),old=imgs.length&&id!==AIP_IMG_CYCLE;if(imgs.length)setTimeout(aipPrefetch,1500);
+  const row=([l,n])=>{const k=imgs.findIndex(x=>x[1]===n),pdf=`<a class="glink" href="${aipChart(n).url}" target="_blank" rel="noopener" aria-label="PDF officiel ${esc(l)}" style="font-size:14px;padding:8px 10px;margin:0">PDF ↗</a>`;
+    return `<div style="display:flex;gap:6px;align-items:stretch;margin:6px 0">${k>=0?`<button class="glink" data-aipc="${g}:${k}" style="flex:1;text-align:left;font-size:14px;padding:8px 10px;margin:0">${esc(l)}</button>`
+      :`<a class="glink" href="${aipChart(n).url}" target="_blank" rel="noopener" style="flex:1;font-size:14px;padding:8px 10px;margin:0">${esc(l)} ↗</a>`}${k>=0?pdf:""}</div>`};
+  return `<div class="card"><h2>${title||t}</h2><p class="sub" style="margin:0 0 6px">${imgs.length?`Cartes en images du ${AIP_IMG[imgs[0][1]]} (cycle ${AIP_IMG_CYCLE}) : touche le nom pour l'ouvrir dans l'appli, ‹ › pour la suivante, même hors connexion. `:""}${imgs.length<L.length?`${imgs.length?"Les autres ":"Les cartes "}s'ouvrent dans Safari (PDF du SIA, cycle ${id} en vigueur).`:""}</p>
+  ${old?`<p class="wxa warn" style="margin:6px 0">Nouveau cycle AIRAC ${id} en vigueur : les images peuvent être périmées. Vérifie avec le PDF officiel (lien ↗ de chaque carte).</p>`:""}${L.map(row).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-aipc]");if(!b)return;e.preventDefault();e.stopPropagation();const [g,k]=b.dataset.aipc.split(":");procPage(aipPack(g),+k)},true);
+/* SUP AIP de LFML (21 déc. 2026) : lus dans les NOTAM reçus (« NOTAM de déclenchement » du SIA, code Q en …TT, texte « AIP SUP nnn/aa ») ;
+   liste officielle complète : la liste de contrôle des SUP AIP en vigueur du SIA (SUP_LIST). */
+const SUP_LIST="https://www.sia.aviation-civile.gouv.fr/documents/listing/pdf/sub_category_id/6/";
+function supList(){if(!NT.list)return null;const now=Date.now(),seen=new Set(),out=[];
+  NT.list.filter(n=>(n.q||"").slice(3,5)==="TT"||/\b(AIP SUP|SUP AIP)\b/i.test(n.text||"")).forEach(n=>{const m=String(n.text||"").match(/SUP\s+(\d{1,3}\/\d{2})/i);if(!m||seen.has(m[1]))return;
+    const e=/PERM/i.test(n.end||"")?9e15:Date.parse(n.end)||9e15;if(e<=now)return;seen.add(m[1]);
+    let t=String(n.text).replace(/\s+/g," ").replace(/^.*?SUP\s+\d{1,3}\/\d{2}\.?\s*/i,"").replace(/THIS (AIP )?SUP.*$/i,"").trim();if(t.length>180)t=t.slice(0,178)+"…";
+    out.push({num:m[1],id:n.id,s:Date.parse(n.start)||0,e,fr:esc(supFr(ntFr(t)))})});
+  return out.sort((a,b)=>a.s-b.s)}
+const SUP_FR=[[/\bWORKS? PHASES WILL BE ACTIVATED BY NOTAM\b/g,"phases des travaux activées par NOTAM"],[/\bWORKS? TO REPLACE\b/g,"travaux de remplacement de l'"],[/\bCARRY OUT PAVEMENT RENOVATION WORKS\b/g,"réfection de chaussée"],
+  [/\bINSTALL (ROAD|GROUND) MARKINGS ON\b/g,"marquage au sol sur"],[/\bWORKS\b/g,"travaux"],[/\bCREATION OF\b/g,"création de"],[/\bTEMPORARY RESTRICTED AREAS?\b/g,"zone réglementée temporaire"],[/\bMODIFICATION OF\b/g,"modification de"],[/\bAPRON\b/g,"aire de trafic"]];
+function supFr(t){return SUP_FR.reduce((x,[r,v])=>x.replace(r,v),t).replace(/l' ([AEIOUH])/g,"l'$1")}
+function supCard(){const L=supList(),fd=ms=>new Date(ms).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}),now=Date.now();
+  return `<div class="card"><h2>SUP AIP pour LFML</h2>${L===null?`<p class="sub">Liste en attente des NOTAM.</p>`:!L.length?`<p class="sub" style="margin:0">Aucun SUP AIP signalé dans les NOTAM de LFML.</p>`
+   :L.map(x=>`<div style="margin:8px 0"><b>SUP AIP ${esc(x.num)}</b> <span class="tag${x.s>now?"":" on"}">${x.s>now?"à partir du "+fd(x.s):"en vigueur"}${x.e<9e14?" · jusqu'au "+fd(x.e):""}</span><div style="margin-top:3px">${x.fr}</div><div class="sub">NOTAM ${esc(x.id)}</div></div>`).join("")}
+   <p class="sub" style="margin:6px 0 0">Repérés dans les NOTAM de LFML (le SIA publie un NOTAM pour chaque SUP AIP). Le texte complet est dans le SUP sur le site du SIA.</p><a class="glink" href="${SUP_LIST}" target="_blank" rel="noopener">Liste officielle des SUP AIP en vigueur (SIA) ↗</a></div>`}
+function cartesView(){notamLoad();return aipCard("sid")+aipCard("star")+aipCard("iac")+aipCard("ad")+supCard()}
+/* Rappel du changement de cycle AIRAC (21 déc. 2026, demandé) : la veille et le jour même, sur l'accueil ; + SUP AIP qui commence dans les 7 jours. */
+function airacLines(){const out=[],c=airacCycles(2),pk=d=>new Date(d).toLocaleDateString("fr-CA",{timeZone:"Europe/Paris"}),today=pk(Date.now()),tom=pk(Date.now()+864e5);
+  const what="SID, STAR, fréquences, plan des postes et cartes à vérifier";
+  if(pk(c[0].date)===today)out.push(`<div class="wxa info" data-go="cartes"><b>Nouveau cycle AIRAC ${c[0].id} en vigueur aujourd'hui</b> : ${what}.</div>`);
+  else if(pk(c[1].date)===tom)out.push(`<div class="wxa info" data-go="cartes"><b>Nouveau cycle AIRAC ${c[1].id} demain</b> : ${what}.</div>`);
+  const L=supList()||[],now=Date.now();L.filter(x=>x.s>now&&x.s-now<7*864e5).forEach(x=>out.push(`<div class="wxa info" data-go="cartes"><b>SUP AIP ${esc(x.num)} à partir du ${new Date(x.s).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</b> : ${x.fr}</div>`));
+  return out.join("")}
 function towerView(q){const N=norm(q||"").replace(/\s+/g,"");
   if(N.length>=3)return sidView(q);
-  return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${sidCharts()}${sidView("")}`}
+  return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${aipCard("sid","Cartes SID officielles")}${sidView("")}<h3 class="sech">Arrivées (STAR)</h3>${aipCard("star","Cartes STAR officielles")}`}
 /* Schéma des SID (20 déc. 2026, demandé) : MRS au centre, pistes 13/31, une flèche par point de sortie dans sa direction
    approximative (cap vrai lu dans les codages AIP, écartés de quelques degrés pour la lisibilité). Pas à l'échelle. */
 const SID_AZ=[["MTL",0,"n"],["ETREK",22,"n"],["LERGA",338,"n"],["NASIK",80,"e"],["LUC",100,"e"],["TINOT · SOSUR",176,"s"],["VATIR",200,"s"],["MAMES",222,"s"],["FJR",298,"w"]];
@@ -3104,8 +3145,9 @@ function volsSearch(q){if(!volsFresh())return null;const c=q.replace(/\s/g,"");i
 function wxpWatch(){if(!WXP.data||!VL.data)return [];const D=VL.data,now=Date.now(),st=WXP.data.st||{},by={};
   [...D.arr.map(v=>[v,1]),...D.dep.map(v=>[v,0])].forEach(([v,a])=>{if(v.t.slice(0,10)!==D.today||volDone(v)||v.cls==="annulee")return;const m=volMs(v.t);if(m<now-3600e3||m>now+6*3600e3)return;const ap=apOf(v.code);if(ap&&ap[1])(by[ap[1]]||=[]).push([v,a])});
   return Object.entries(by).map(([ic,l])=>[ic,l,wxpEval(st[ic])]).filter(x=>x[2].lvl).sort((x,y)=>(x[2].lvl==="danger"?0:1)-(y[2].lvl==="danger"?0:1)||y[1].length-x[1].length)}
-function homeAlerts(){if(!volsFresh())return notamHealth().replace('style="margin:8px 0"','');try{wxpLoad()}catch(e){}const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const items=[];
+function homeAlerts(){if(!volsFresh())return notamHealth().replace('style="margin:8px 0"','')+airacLines();try{wxpLoad()}catch(e){}const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const items=[];
   {const nh=notamHealth();if(nh)items.push(nh.replace('style="margin:8px 0"',''))}
+  {const al=airacLines();if(al)items.push(al)}
   {const nu=ntImportant().filter(ntUrgent);if(nu.length)items.push(`<div class="wxa danger" data-go="notam"><b>NOTAM en cours</b> : ${nu.slice(0,2).map(n=>`${esc(n.id)} ${esc(String(n.text||"").replace(/\s+/g," ").slice(0,70))}`).join(" · ")}${nu.length>2?" …":""}</div>`)}
   {const dv=trafficAlerts();dv.forEach(x=>items.push(`<div class="wxa danger" data-go="vols"><b>${esc(x.txt)}</b> <span class="sub">(trafic ADS-B, à confirmer avec la tour)</span></div>`))}
   const hl0=volsHealth();if(hl0)items.push(hl0.replace('style="margin:8px 0"','data-go="vols"'));
@@ -3587,7 +3629,7 @@ function lfmlView(){
     "Voie <b>D6</b> sans balisage axial, difficile à repérer de nuit.","Roulage interdit hors pistes et voies de circulation.","Forte concentration d'oiseaux sur la plateforme et aux abords (péril animalier : lever − 30 min à coucher + 30 min)."]))+
   sec("Services",li(["Contrôle (ATS), douanes et police : <b>H24</b>.","SSLIA : <b>niveau 9, H24</b> (3 véhicules mousse, vedette de sauvetage de 240 places).",
     "Carburants : <b>Jet A1</b> et 100LL.","Station météo : 01:15 – 22:15 UTC (heure d'hiver).","Fréquences : ATIS 125.355 · APP 124.350 / 132.300 · TWR 133.100 · SOL 121.905 · PRÉVOL 121.730."]))+
-  sec("SUP AIP",`<p style="margin:0">Dernier SUP AIP connu pour LFML : <b>014/26</b>, création des postes 21, 22 et 23 (ancienne aire de la Sécurité civile), en vigueur du 19 mars au 29 octobre 2026${Date.now()>Date.UTC(2026,9,30)?' <span class="tag off">terminé</span>':''}.</p><p class="sub">Les SUP AIP en cours se consultent sur le site du SIA (rubrique SUP AIP), cette liste n'est pas mise à jour automatiquement.</p><p><a class="btn" href="https://www.sia.aviation-civile.gouv.fr/" target="_blank" rel="noopener">Site du SIA</a></p>`)+
+  supCard()+aipCard("ad","Cartes d’aérodrome (AIP)")+
   `<p class="sub">Extraits de l'AIP France AD 2 LFML (cartes VAC du SIA, amendements jusqu'à 04/26). Aide à la consultation : l'AIP en vigueur publiée par le SIA fait foi.</p>`}
 function finderView(type){
   const ref=MUA.synth?MUA.synth.ref:[];const nk=t=>norm(t).replace(/[^a-z0-9]/g,"");const refK=new Set(ref.map(nk));
@@ -3803,6 +3845,7 @@ function render(){
     case "nato":h=natoTable(q);break;
     case "squawk":h=squawkView(q);break;
     case "sid":h=towerView(q);break;
+    case "cartes":h=cartesView();break;
     case "grf":h=grfView(q);break;
     case "sslia":h=ssliaView();break;
     case "imp":h=impView(q);break;
