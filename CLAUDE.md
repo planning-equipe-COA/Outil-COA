@@ -10,7 +10,18 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
-## POINT DU 20 DÉC. 2026 (dernière séance)
+## POINT DU 21 DÉC. 2026 (dernière séance)
+- **Cartes SID dans l'appli** (Raph a envoyé les 7 PDF du SIA, cycle 2612, cartes du 29 OCT 2026) : images WebP 200 dpi dans `sid/`
+  (~1,4 Mo, données publiques, en clair), ouvertes dans la visionneuse (`procPage` accepte maintenant des pages `{url, w, h}`, `sidPack`,
+  boutons `data-sidc`), lien « PDF ↗ » du cycle en vigueur à côté de chaque carte. Hors connexion : `sidPrefetch` les charge à la 1re
+  ouverture de la tuile Tour (sw.js les garde). **À chaque nouveau cycle AIRAC** (24 déc. 2026, puis tous les 28 j) : avertissement jaune
+  automatique (`SID_IMG_CYCLE` ≠ cycle en vigueur) ; si le SIA a changé les SID, redemander les PDF à Raph, refaire les images
+  (`pdftoppm -r 200` puis WebP q82), mettre à jour `SID_IMG_CYCLE` / `SID_IMG_DATE`.
+- Lus sur les cartes : **MADRA 6B** (piste 13 conv. : route 176° jusqu'à MADRA, 8,9 NM MRM, puis direct jusqu'à l'altitude de sécurité),
+  **NASIK 6C / LUC 6C** (piste 31 conv. via VELLO, ALM, TRETS) et **MTG 6C** (piste 31 conv., omnidirectionnel à partir de MTG) ajoutés.
+- Rien n'attend Raph, sauf relancer `node tools/check.mjs` depuis le Mac (partie navigateur sautée ici ; testé avec playwright).
+
+## POINT DU 20 DÉC. 2026
 - **SID complétés** (après-midi) depuis les tableaux de codage de l'eAIP (AIRAC 26/11/2026, `Cartes/LFML/AD_2_LFML_DATA_SID_RWY{13,31}_RNAV_{NORD,SUD_EST}_CODE_01.pdf`,
   lisibles par WebFetch) : TINOT et SOSUR (sud, mer ; flèche commune « TINOT · SOSUR » à 176° sur le schéma), routes piste 13 de NASIK,
   LUC, VATIR, FJR, route piste 31 de LERGA, suffixes 6N ajoutés à MTL, LERGA, ETREK. Reste « voir carte » : MADRA (conventionnel, pas de

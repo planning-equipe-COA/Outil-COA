@@ -1207,6 +1207,7 @@ async function procPage(p,j){const pg=p.pages[j];if(!pg)return;PV={p,j};MUA.cur=
   $("#vtitle").textContent=(pg.label?pg.label+" · ":"")+p.title+(p.pages.length>1?` · ${j+1}/${p.pages.length}`:"");
   $("#viewer").classList.remove("hide");vLayout();vHint();
   const img=$("#vimg");img.removeAttribute("src");img.alt="Chargement…";
+  if(pg.url){img.src=pg.url;img.alt=p.title;vLayout();vFit();return}
   try{if(!MUA.urls[pg.id]){const b=await muaDecrypt(await muaFetch(pg.id+".enc"));MUA.urls[pg.id]=URL.createObjectURL(new Blob([b],{type:"image/jpeg"}))}
     if(!PV||PV.p!==p||PV.j!==j)return;img.src=MUA.urls[pg.id];img.alt=p.title;vLayout()}
   catch(e){img.alt="Page indisponible hors connexion (ouvre-la une fois avec du réseau)."}
@@ -2514,8 +2515,8 @@ function grouped(list,q,codeIdx,label){
    chaque AIRAC. Champs : point de sortie, famille, suffixes publiés [suffixe, piste], direction (cap vrai approx. des derniers
    segments, "" si non lue), route [piste 13, piste 31] ("" si non lue). ---------- */
 const SID=[
- ["NASIK","Sud-Est",[["6S","13"],["6N","31"],["6U","31"]],"est","13 : virage à gauche 076°, ML364, puis TRETS, puis NASIK","31 : MTG ou ALM, puis TRETS, puis NASIK"],
- ["LUC","Sud-Est",[["6S","13"],["6N","31"],["6U","31"],["6B","13 conv."]],"est","13 : virage à gauche 076°, ML364, puis TRETS, puis LUC","31 : ALM, puis TRETS, puis LUC"],
+ ["NASIK","Sud-Est",[["6S","13"],["6N","31"],["6U","31"],["6C","31 conv."]],"est","13 : virage à gauche 076°, ML364, puis TRETS, puis NASIK","31 : MTG ou ALM, puis TRETS, puis NASIK"],
+ ["LUC","Sud-Est",[["6S","13"],["6N","31"],["6U","31"],["6B","13 conv."],["6C","31 conv."]],"est","13 : virage à gauche 076°, ML364, puis TRETS, puis LUC","31 : ALM, puis TRETS, puis LUC"],
  ["MAMES","Sud-Est",[["6S","13"],["6N","31"]],"sud-sud-ouest (mer)","13 : PESHU (route 145), puis NATEG, DIVKO, MAMES","31 : MTG, puis NATEG, DIVKO, MAMES"],
  ["VATIR","Sud-Est",[["6S","13"],["6N","31"]],"sud-sud-ouest (mer)","13 : PESHU (route 145), puis NATEG, DIVKO, VATIR","31 : MTG, puis NATEG, DIVKO, VATIR"],
  ["FJR","Sud-Est",[["6S","13"],["6N","31"]],"ouest","13 : PESHU (route 145), puis NATEG, SALIN, MARRI, FJR","31 : MTG, puis BULTO, SALIN, MARRI, FJR"],
@@ -2524,7 +2525,8 @@ const SID=[
  ["MTL","Nord",[["6S","13"],["6U","13"],["6N","31"],["6B","13 conv."]],"nord","13 : virage à gauche 077°, puis SAURG, puis MTL","31 : ETOMA, puis AVN, puis MTL"],
  ["LERGA","Nord",[["6S","13"],["6N","31"]],"nord","13 : 077°, puis VENTA, DOLIV, SAURG, KURIR, OTROT, LERGA","31 : ETOMA, AVN, ARDEG, LATAM, LERGA"],
  ["ETREK","Nord",[["6S","13"],["6N","31"]],"nord","13 : … KURIR, puis route 336° vers ETREK","31 : ETOMA, AVN, ARDEG, ETREK"],
- ["MADRA","Sud-Est",[["6B","13 conv."]],"","13 : à 400 ft, virage à droite, radiale 145","31 : voir carte"]];
+ ["MADRA","Sud-Est",[["6B","13 conv."]],"sud (mer), puis direct","13 : montée initiale (carte CONV INI), route 176° jusqu'à MADRA (8,9 NM MRM), puis route directe en montée jusqu'à l'altitude de sécurité en route","31 : pas de départ MADRA"],
+ ["MTG","Sud-Est",[["6C","31 conv."]],"omnidirectionnel","13 : pas de départ MTG","31 : montée initiale (carte CONV INI) jusqu'à MTG, puis route directe en montée jusqu'à l'altitude de sécurité en route"]];
 const sidPts=r=>(r[4]+" "+r[5]).toUpperCase().match(/\b[A-Z]{3,5}\b/g)||[];
 /* Rubrique « Tour » (20 déc. 2026, demandé : « une tuile Tour avec les téléphones et les fréquences ») : fréquences AIP (FREQ),
    numéros de la tour lus dans l'annuaire chiffré (MUA.annu, jamais en clair dans le dépôt) + « Mes numéros », puis les SID. */
@@ -2542,9 +2544,17 @@ const SID_CHARTS=[["Piste 13 · RNAV Nord","SID_RWY13_RNAV_NORD"],["Piste 13 · 
   ["Piste 13 · conventionnels Sud-Est","SID_RWY13_CONV_SUD_EST"],["Piste 31 · RNAV Nord","SID_RWY31_RNAV_NORD"],["Piste 31 · RNAV Sud-Est","SID_RWY31_RNAV_SUD_EST"],["Piste 31 · conventionnels Sud-Est","SID_RWY31_CONV_SUD_EST"]];
 function aipChart(name){const c=airacCycles(1)[0],d=c.date,M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],dd=String(d.getUTCDate()).padStart(2,"0"),yy=d.getUTCFullYear(),mm=String(d.getUTCMonth()+1).padStart(2,"0");
   return {id:c.id,url:`https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_${dd}_${M[d.getUTCMonth()]}_${yy}/FRANCE/AIRAC-${yy}-${mm}-${dd}/html/eAIP/Cartes/LFML/AD_2_LFML_${name}.pdf`}}
-function sidCharts(){const id=aipChart("x").id;
-  return `<div class="card"><h2>Cartes SID officielles</h2><p class="sub" style="margin:0 0 6px">AIP France, cycle AIRAC ${id} en vigueur (PDF du SIA, ouvert dans Safari).</p>
-  ${SID_CHARTS.map(([l,n])=>`<a class="glink" style="display:block;margin:6px 0;font-size:14px;padding:8px 10px" href="${aipChart(n).url}" target="_blank" rel="noopener">${l} ↗</a>`).join("")}</div>`}
+/* Cartes SID en images dans l'appli (21 déc. 2026, PDF du SIA envoyés par Raph, cycle 2612, cartes du 29 OCT 2026) : dossier sid/,
+   ouvertes dans la visionneuse (procPage, pages {url}), gardées hors connexion par sw.js à la 1re ouverture de la tuile Tour.
+   Au changement de cycle, un avertissement renvoie au PDF officiel tant que les images n'ont pas été remplacées (SID_IMG_CYCLE). */
+const SID_IMG_CYCLE="2612",SID_IMG_DATE="29/10/2026";
+function sidPack(){return {title:"Cartes SID · AIP "+SID_IMG_CYCLE,pages:SID_CHARTS.map(([l,n])=>({url:"sid/"+n+".webp",label:l,w:1654,h:2339}))}}
+let SID_PRE=false;function sidPrefetch(){if(SID_PRE)return;SID_PRE=true;SID_CHARTS.forEach(([,n])=>fetch("sid/"+n+".webp").catch(()=>{}))}
+function sidCharts(){const id=aipChart("x").id,old=id!==SID_IMG_CYCLE;setTimeout(sidPrefetch,1500);
+  return `<div class="card"><h2>Cartes SID officielles</h2><p class="sub" style="margin:0 0 6px">AIP France, cartes du ${SID_IMG_DATE} (cycle ${SID_IMG_CYCLE}). Touche une carte pour l'ouvrir ; ‹ › pour passer à la suivante. Disponibles hors connexion après une première ouverture de la tuile.</p>
+  ${old?`<p class="wxa warn" style="margin:6px 0">Nouveau cycle AIRAC ${id} en vigueur : ces images peuvent être périmées. Vérifie avec le PDF officiel (lien ↗ à droite de chaque carte).</p>`:""}
+  ${SID_CHARTS.map(([l,n],j)=>`<div style="display:flex;gap:6px;align-items:stretch;margin:6px 0"><button class="glink" data-sidc="${j}" style="flex:1;text-align:left;font-size:14px;padding:8px 10px;margin:0">${l}</button><a class="glink" href="${aipChart(n).url}" target="_blank" rel="noopener" aria-label="PDF officiel ${l}" style="font-size:14px;padding:8px 10px;margin:0">PDF ↗</a></div>`).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sidc]");if(!b)return;e.preventDefault();e.stopPropagation();procPage(sidPack(),+b.dataset.sidc)},true);
 function towerView(q){const N=norm(q||"").replace(/\s+/g,"");
   if(N.length>=3)return sidView(q);
   return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${sidCharts()}${sidView("")}`}
@@ -2570,7 +2580,7 @@ function sidSchema(){const W=360,H=300,cx=180,cy=150,R=112,col={n:"#7e57c2",e:"#
    <text x="${(x2-18).toFixed(1)}" y="${(y2-4).toFixed(1)}" font-size="10" fill="currentColor" opacity=".7">31</text>
    <circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/><text x="${cx-14}" y="${cy+22}" text-anchor="end" font-size="12" font-weight="800" fill="currentColor">MRS</text>
   </svg>
-  <p class="sub" style="text-align:center;margin:0 0 8px">Schéma indicatif, pas à l'échelle. MADRA : direction non lue (voir carte).</p>`}
+  <p class="sub" style="text-align:center;margin:0 0 8px">Schéma indicatif, pas à l'échelle. MADRA (conventionnel) part aussi vers le sud ; MTG 6C est omnidirectionnel.</p>`}
 function sidView(q){const N=norm(q||"").replace(/\s+/g,"").toUpperCase().replace(/\d.*$/,""),
   L=N.length>=3?SID.filter(r=>r[0].startsWith(N)||sidPts(r).includes(N)):SID;
   const card=r=>`<div class="u-row" style="display:block;padding:9px 0"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:17px">${hl(r[0],q)}</b>
