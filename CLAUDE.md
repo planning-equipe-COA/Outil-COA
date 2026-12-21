@@ -56,6 +56,8 @@
   (2 chiffres après). Code escale (cEap) : lettres seules, 3 ou 4 (IATA/OACI), en majuscules. Tous les champs `inputmode=decimal` :
   chiffres + une virgule, 6 caractères. `inputmode=tel` : chiffres, espaces, +, points, 20 caractères. Recherche, codes et clés non filtrés.
   Pour un nouveau champ heure ou code : l'ajouter à `FILT_ID`.
+  **21 déc. 2026** (signalé : « 1080 » accepté dans ED) : `hmOk` refuse aussi le chiffre qui rend l'heure impossible (heures 0–23,
+  minutes 0–59, lecture comme `parseHM` : HMM, HHMM, H:MM). Durée sans « : » = minutes, sans limite (1080 = 18 h).
 ## POINT DU 19 DÉC. 2026
 - **Pluie dans les alertes météo** (demandé) : `wxPhen` signale maintenant pluie, averses, bruine, averses au voisinage (RA, SHRA, DZ,
   VCSH, intensité - faible / + forte) dans le METAR, sa tendance et le TAF. Nouveau niveau « info » (encadré bleu `.wxa.info`) pour la

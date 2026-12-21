@@ -3800,7 +3800,12 @@ function urgBar(){let b=document.getElementById("urgBar");const L=urgItems(),sig
    +, points (20 caractères). En capture : passe avant les calculs. */
 const FILT_ID={cUtc:"hm",cLoc:"hm",cEed:"hm",cD1:"hm",cD2:"hm",cA1:"hm",cEft:"dur",cA2:"dur",cEap:"apt"};
 function filtKind(t){return FILT_ID[t.id]||(t.type==="search"?"":t.inputMode==="decimal"?"dec":t.inputMode==="tel"?"tel":"")}
-function filtVal(k,v){if(k==="hm"||k==="dur"){let d=0,c=0,a=0,o="";for(const ch of v){if(/\d/.test(ch)&&d<4&&(!c||a<2)){d++;if(c)a++;o+=ch}else if(ch===":"&&!c&&d>0&&d<=2){c=1;o+=ch}}return o}
+/* hmOk (21 déc. 2026, signalé : « 1080 » accepté dans ED) : on refuse le chiffre qui rendrait l'heure impossible, comme parseHM la lit
+   (HMM ou HHMM, ou H:MM / HH:MM ; heures 0–23, minutes 0–59). Durée sans « : » = minutes (pas de limite) ; avec « : », même règle. */
+function hmOk(o,k){const i=o.indexOf(":");if(i>=0){const h=o.slice(0,i),m=o.slice(i+1);return +h<24&&(!m||+m[0]<=5)}
+  if(k==="dur")return true;const n=o.length;if(n<=1)return true;if(n===2)return +o<24||+o[1]<=5;
+  if(n===3)return +o.slice(1)<60||(+o.slice(0,2)<24&&+o[2]<=5);return +o.slice(0,2)<24&&+o.slice(2)<60}
+function filtVal(k,v){if(k==="hm"||k==="dur"){let d=0,c=0,a=0,o="";for(const ch of v){if(/\d/.test(ch)&&d<4&&(!c||a<2)&&hmOk(o+ch,k)){d++;if(c)a++;o+=ch}else if(ch===":"&&!c&&d>0&&d<=2&&+o<24){c=1;o+=ch}}return o}
   if(k==="apt")return v.replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,4);
   if(k==="dec"){let sep=0,o="";for(const ch of v){if(/\d/.test(ch))o+=ch;else if(/[.,]/.test(ch)&&!sep){sep=1;o+=ch}}return o.slice(0,6)}
   if(k==="tel")return v.replace(/[^\d +.]/g,"").slice(0,20);return v}
