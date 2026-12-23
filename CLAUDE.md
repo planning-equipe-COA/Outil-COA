@@ -14,8 +14,11 @@
 - **Annuaire : mails et SITA** (demandé avec la fiche contacts d'Onet) : dans la colonne des numéros (séparés par « / »), une adresse
   « nom@domaine » donne un bouton Écrire (mailto), un code de 7 caractères en majuscules (ex. MRSXXXX) une étiquette SITA + bouton Copier
   (`numParts` kinds `mail` / `sita`, `data-copytxt`). Données : seulement dans l'annuaire chiffré (code MUA nécessaire), jamais ici.
-- **En attente de Raph** : le code MUA pour intégrer les contacts Onet (fiche du 23/12) dans l'annuaire chiffré ; fiches équivalentes des
-  autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a.
+- **Annuaire chiffré mis à jour** (maj 23/12/2026) : groupe « Onet » → « Onet Airport Services » (9 lignes : responsables, superviseurs,
+  Lost & Found, SITA, mails d'exploitation) ; l'ancien numéro « Passage » gardé en dernière ligne « à confirmer ». Le bouton Contacts des
+  vols cherche toujours « Onet » : il trouve le groupe.
+- **En attente de Raph** : fiches équivalentes des autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a ;
+  dire si l'ancien numéro Passage d'Onet est à supprimer (`tools/annuaire.py remove passage ancien`).
 
 ## POINT DU 21 DÉC. 2026, soir (Mac, relecture du travail iPhone)
 - Contrôle complet depuis le Mac : 40 rubriques à 390 / 320 px sans erreur ni débordement, 156 boutons touchés, 0 erreur JS.
