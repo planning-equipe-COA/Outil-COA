@@ -242,6 +242,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not(#adTok),input[type="search"],textarea:not(#ctTxt){text-transform:uppercase}input::placeholder,textarea::placeholder{text-transform:none}
 .pcsel{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 10px}.pcsel button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;display:grid;font:inherit;color:inherit}.pcsel button b{font-size:20px}.pcsel button small{color:var(--mute);font-size:11px}.pcsel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pcsel button.on small{color:#fff}
 .pash{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pash .glink{font-size:13px;padding:6px 10px;cursor:pointer}.pa-fake{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--mute);font-size:13px;background:var(--bg)}.pa-tch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pa-tch .glink{font-size:11.5px;margin:0}.pa-im{padding:10px 12px}
+.rdc{padding:12px}.rdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.rdr{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line,#ddd)}.rdk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111;color:#ffd400;font-size:16px}.rdhit{font-weight:700;background:var(--hl,#fff3a0);border-radius:4px;padding:0 3px}.rdi{margin-top:6px}.rdqr{display:flex;align-items:center;gap:10px;padding:6px 0}.rdq{margin-bottom:10px}.rdl{display:flex;gap:4px}
 .pchead{margin:0 0 4px;font-size:15px}.pcl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pcb{display:grid;justify-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:#111;color:#ffd400;cursor:pointer}.pcb b{font-size:15px}.pcb i{font-style:normal;font-size:10.5px;color:#ddd}.pcl.part .pcb{background:var(--card);color:var(--fg);border:1px dashed var(--line)}.pcl.part .pcb i{color:var(--mute)}
 .gpc{border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.gpc .apur{margin-bottom:6px}.gpr{display:grid;grid-template-columns:70px 1fr;gap:6px;padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px}.gpr span{color:var(--mute);font-size:13px}.gpw{margin-top:6px;color:#c62828;font-weight:700}
 .pcb.dg{outline:2px solid #1e88e5;outline-offset:1px}.pcb .dgi{color:#64b5f6;font-size:12px}.pcl.part .pcb .dgi{color:#1e88e5}.dgbox{border:1px solid #1e88e5;background:color-mix(in srgb,#1e88e5 8%,var(--card));border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:14px}.mdg{color:#1565c0;font-weight:600;font-size:13px;margin:2px 0}
@@ -1898,7 +1899,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["postes","Postes & avions"],["gros","Gros porteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["cartes","Cartes AIP"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["sid","Tour"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["rdn","Barres d'arrêt"],["postes","Postes & avions"],["gros","Gros porteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["cartes","Cartes AIP"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["sid","Tour"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1907,7 +1908,7 @@ function hl(text,q){const t=esc(text);if(!q)return t;const n=norm(text);const i=
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
-const THEMES=[["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
+const THEMES=[["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["rdn","Barres d'arrêt A·B·C·D","Nouvelles passerelles : repère par type d'avion"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
   ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["cartes","Cartes AIP","SID, STAR, approches, aérodrome, SUP AIP"],["sid","Tour","Fréquences, téléphones, départs (SID)"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
@@ -1920,6 +1921,7 @@ const HELP={
  proc:"<b>Procédures et plans.</b> Rangés par thème, protégés par le code du MUA. Tape un mot (LVP, APU, 21, flyco) pour chercher dans le titre et le texte. Touche une fiche : l'essentiel « À retenir » en haut, les plans s'ouvrent en grand comme les fiches MUA.",
  postes:"<b>Postes & avions.</b> Un seul champ : un type (A321, CRJ1000, B77W) donne dimensions, code, postes possibles par typologie (AMS / MUA) et vols du jour ; une immatriculation donne l'avion puis son type ; un poste (5B) donne ses limites, les types étudiés et sa fiche MUA.",
  gros:"<b>Gros porteurs.</b> An-124, B777-300ER et A380 réunis : l'essentiel de chaque accueil, puis la check-list complète (fiches chiffrées).",
+ rdn:"<b>Barres d'arrêt A, B, C, D.</b> Sur les postes refaits avec les nouvelles passerelles, chaque famille d'avions s'arrête sur sa lettre (roulette de nez). Tape un type (A320, 737-800, E190) pour voir sa lettre poste par poste. D'après les fiches MUA : la fiche fait foi.",
  pcode:"<b>Postes par code d'envergure.</b> Choisis la lettre (A à F) : les postes dont la limite d'envergure connue (fiches MUA, guide AG) accepte tout ce code, puis ceux qui ne l'acceptent que selon l'envergure exacte de l'avion. Touche un poste pour ouvrir sa fiche.",
  codes:"<b>Codes avion : ne pas les confondre.</b> Plusieurs classements utilisent des lettres (envergure A à F, RECAT-EU A à F, catégorie d'approche A à E, sillage L/M/H/J). Cette page les met côte à côte. Pour les postes et les voies de circulation, c'est la <b>lettre d'envergure</b> qui compte. Tape un type (A321, B777) pour le retrouver.",
  mua:"<b>Fiches MUA des postes de stationnement.</b> Tape un poste (5B), un type d'avion (A321) ou utilise « Quel poste pour cet avion ? ». Chaque fiche donne les avions autorisés, les consignes et le plan. La fiche la plus récente est toujours celle affichée. Accès par code.",
@@ -1958,7 +1960,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={cartes:"Cartes AIP",postes:"Postes",gros:"Gros port.",a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",sid:"Tour",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={cartes:"Cartes AIP",postes:"Postes",gros:"Gros port.",a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",rdn:"Barres A-D",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",sid:"Tour",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 /* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
 const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
 function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
@@ -2038,6 +2040,7 @@ const TI={
  postes:'<path d="M3 21h18M5 21V9l7-5 7 5v12"/><circle cx="12" cy="13" r="2.5"/><path d="M14 15l3 3"/>',
  gros:'<path d="M2 13l8-2 4-7h2l-1.5 7 6 0.5 1.5-2h1l-.5 3.5.5 3.5h-1l-1.5-2-6 .5L16 22h-2l-4-7-8-2z"/>',
  pcode:'<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>',
+ rdn:'<path d="M4 20h16"/><path d="M6 16h12"/><path d="M12 3v9"/><path d="m9 9 3 3 3-3"/>',
  asm:'<path d="M3.5 6h17v12h-17z"/><path d="M3.5 6 12 12.5 20.5 6"/>',
  pl:'<path d="M21 12.5 13.5 9V4.5a1.5 1.5 0 0 0-3 0V9L3 12.5V15l7.5-2.2V18L8 19.8V21l4-1 4 1v-1.2L13.5 18v-5.2L21 15z"/>',
  dl:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
@@ -3199,6 +3202,32 @@ function pcodeView(){if(!MUA.key)return `<div class="info">Ouvre le MUA (code d'
     ${(()=>{const g=(PROC.items||[]).find(x=>x.live&&x.live.postes);if(!g)return "";const G={};g.live.postes.forEach(([k,t,bl])=>{(G[t]=G[t]||[]).push(bl===1?"bloc "+k:k)});
       return `<div class="dgbox"><b>❄ Postes de dégivrage</b> <span class="sub">(${esc(g.live.saison||"")})</span> : éviter d'y placer un avion pendant les opérations. Marqués ❄ ci-dessus.<div class="sub" style="margin-top:3px">${Object.entries(G).map(([t,l])=>`${esc(t)}${l.length>1||!/^bloc/.test(l[0])?" : "+esc(l.join(", ")):""}`).join("<br>")}</div></div>`})()}
     <p class="sub" style="font-size:12px">Limites connues pour ${n} postes : ${nA} d'après AMS, les autres d'après les fiches MUA et le guide AG. Sous chaque poste : envergure max · L = longueur max. ⚠ = la fiche MUA donne une autre envergure. La fiche MUA du poste (types autorisés, consignes) fait foi.</p>`}
+/* ---------- Barres d'arrêt A·B·C·D (nouvelles passerelles) : lues dans les fiches MUA chiffrées (avions[].rdn = lettre) ---------- */
+const RDN_L=["A","B","C","D"];
+function rdnSheets(){return (MUA.sheets||[]).filter(s=>(s.avions||[]).some(a=>RDN_L.includes(a.rdn))).sort((a,b)=>String(a.poste).localeCompare(String(b.poste),"fr",{numeric:true}))}
+const rdnN=t=>String(t||"").toUpperCase().replace(/[\s\-–]/g,"");
+function rdnQ(q){const n=rdnN(q);const out=[n];let m;
+  if(m=n.match(/^ERJ?(\d{3}.*)$/)||n.match(/^E(\d{3}.*)$/))out.push("ERJ"+m[1]);
+  if(/^3\d{2}/.test(n))out.push("A"+n);if(/^7\d7/.test(n))out.push("B"+n);if(/^2[23]\d/.test(n))out.push("A"+n);return out}
+function rdnTok(t){const P=String(t||"").split("/").map(x=>x.trim()).filter(Boolean),R=[];let fam="",base="";
+  P.forEach((x,i)=>{let m;const X=rdnN(x);
+    if(i===0||/^[A-Z]{1,4}\s?\d/.test(x)&&(m=x.match(/^([A-Z]{1,4})\s?(\d{2,3})(.*)$/))){if(!m)m=x.match(/^([A-Z]{1,4})\s?(\d{2,3})(.*)$/);if(m){fam=m[1];base=m[1]+m[2];R.push(rdnN(x));return}}
+    if(/^\d{3}/.test(X)&&fam==="ERJ"){base="ERJ"+X.slice(0,3);R.push("ERJ"+X);return}
+    R.push(base+X)});return R}
+function rdnHit(t,q){const T=rdnTok(t);return rdnQ(q).some(x=>x.length>=3&&T.some(k=>k===x||k.startsWith(x)))}
+function rdnView(q){if(!MUA.key)return `<div class="info">Ouvre le MUA (code d'accès) pour voir les barres d'arrêt.</div>`;
+  if(!MUA.sheets)return `<div class="info">Chargement des fiches…</div>`;
+  const S=rdnSheets();if(!S.length)return `<div class="info">Aucune fiche MUA avec des barres A, B, C, D.</div>`;
+  q=String(q||"").trim();
+  if(q){const rows=[];S.forEach(s=>{const L=[...new Set((s.avions||[]).filter(a=>RDN_L.includes(a.rdn)&&rdnHit(a.t,q)).map(a=>a.rdn))];if(L.length)rows.push([s,L])});
+    if(!rows.length)return `<div class="info">« ${esc(q)} » ne figure sur aucune de ces ${S.length} fiches. Essaie A320, 737-800, E190, A220…</div>`;
+    return `<div class="rdq"><div class="sub">${esc(q.toUpperCase())} : barre d'arrêt par poste</div>${rows.map(([s,L])=>`<div class="rdqr"><span class="mbadge" data-openposte="${esc(muaPostes(s)[0])}">${esc(s.poste)}</span><span class="rdl">${L.map(l=>`<b class="rdk">${l}</b>`).join(" ")}</span><span class="sub">fiche du ${esc(s.date||"")}</span></div>`).join("")}</div>`+rdnCards(S.filter(s=>rows.some(r=>r[0]===s)),q)}
+  return `<div class="sub" style="margin:0 0 8px">${S.length} postes · lettres lues sur les fiches MUA (roulette de nez)</div>`+rdnCards(S,"")}
+function rdnCards(S,q){return S.map(s=>{const by={};(s.avions||[]).forEach(a=>{if(RDN_L.includes(a.rdn))(by[a.rdn]=by[a.rdn]||[]).push(a)});
+  const inf=((s.avions||[])[0]||{}).info||"";
+  return `<div class="card rdc"><div class="rdh"><span class="mbadge" data-openposte="${esc(muaPostes(s)[0])}">${esc(s.poste)}</span><span class="sub">fiche du ${esc(s.date||"")}</span></div>
+  ${RDN_L.filter(l=>by[l]).map(l=>`<div class="rdr"><b class="rdk">${l}</b><div>${by[l].map(a=>`<div class="${q&&rdnHit(a.t,q)?"rdhit":""}">${esc(a.t)}</div>`).join("")}</div></div>`).join("")}
+  ${inf?`<div class="sub rdi">${esc(inf.replace(/\s*·\s*\(\d\)(\s*\(\d\))*\s*$/,""))}</div>`:""}</div>`}).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pcode]");if(!b)return;MUA.pcode=b.dataset.pcode;store("coa-pcode",b.dataset.pcode);render()});
 function liveTiles(){const o={};
   o._t_postes=`<div class="tt"><div class="pa-fake">Type, immat ou poste…</div><div class="ttn">A321 · F-HBXA · 5B</div><div class="pa-tch"><span class="glink" role="button" data-go="pcode">Par code</span><span class="glink" role="button" data-go="agposte">Poste AG</span><span class="glink" role="button" data-go="gros">Gros porteurs</span></div></div>`;
@@ -3215,6 +3244,7 @@ function liveTiles(){const o={};
   const off=parisOffset(new Date());o.calc=`Calculatrice · Marseille = Z + ${off/60} h`;
   /* tuiles allongées (3 déc. 2026, demandé : plus d'info, sur la hauteur de deux tuiles) */
   const tr=(a,b,c)=>`<div class="ttr${c?" "+c:""}"><span>${a}</span><b>${b}</b></div>`;
+  try{const S=MUA.sheets?rdnSheets():[];if(S.length){o._t_rdn=`<div class="tt">${S.slice(0,7).map(s=>tr(esc(s.poste),RDN_L.filter(l=>(s.avions||[]).some(a=>a.rdn===l)).join(" "))).join("")}<div class="ttn">lettre = famille d'avions</div></div>`;o.rdn=S.length+" postes · nouvelles passerelles"}}catch(e){}
   try{if(MUA.dims){o._t_pcode=`<div class="tt">${ACODE.map(x=>{const n=pcodeSplit(x[0]).full.length;return tr("Code "+x[0],n+" poste"+(n>1?"s":""))}).join("")}<div class="ttn">postes qui acceptent tout le code</div></div>`;o.pcode="Postes possibles par code A à F"}}catch(e){}
   try{const L=lvpPhases();if(L){const A=lvpAuto(),man=lvpManual(),id=man||(A?A.id:"normal"),ph=L.phases.find(x=>x.id===id),r=lvpRisk(),col={prep:"#b07800",lvo:"#c62828","350":"#c62828","150":"#c62828",fin:"#2e7d32"}[id]||"#2e7d32";
     o._t_lvp=`<div class="tt"><div class="tts" style="color:${col}">${ph?esc(ph.t.replace(" (CAT 1)","").replace(" (CAT 2 et 3)","")):"Pas de LVP"}</div>${A&&A.F["13L"]?tr("RVR 13L",A.F["13L"].v+" m"+({U:" ↑",D:" ↓"}[A.F["13L"].t]||"")):""}${A&&A.F["31R"]?tr("RVR 31R",(A.F["31R"].pm==="P"?"> ":"")+A.F["31R"].v+" m"):""}${A&&!A.F["13L"]&&A.vis!=null?tr("Visibilité",A.vis+" m"):""}${A&&A.clouds.length?tr("Nuages",esc(A.clouds.filter(x=>x.h==null||x.h<1500).map(x=>x.c==="VV"?"VV///":x.c+" "+x.h+" ft").slice(0,2).join(" · ")||"hauts")):""}${ph?ph.k.map(k=>`<div class="ttz"><b>${esc(k)}</b></div>`).join("")+tr("PCE",esc(ph.p),"hit"):tr("Risque 12 h",`<i style="color:${riskCol(r.pct)};font-style:normal">${r.pct} %</i>`)}<div class="ttn">${man?"phase choisie à la main · ":""}${WX.metar&&metarMs(WX.metar)?`METAR ${hmZ(metarMs(WX.metar))} · <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>`:"d'après le METAR"}</div></div>`}}catch(e){}
@@ -3853,6 +3883,7 @@ function render(){
     case "pl":h=acFiche(q)+plTable(q,300);break;
     case "codes":h=codesView(q);break;
     case "pcode":h=pcodeView();break;
+    case "rdn":h=rdnView(q);break;
     case "postes":h=postesView(q);break;
     case "gros":h=grosView(q);break;
     case "asm":h=asmView(q);break;
@@ -3896,7 +3927,7 @@ function render(){
      rien, on montre ce que le reste de l'appli trouve ; sinon seulement les correspondances exactes d'ailleurs (immat., poste, code) */
   /* un type d'avion tapé (318, A321, CRJX) : la fiche de l'avion avec ses postes possibles est la réponse, pas un passage de fiche
      qui cite le code (signalé le 9 déc. 2026 : « 318 » donnait « Limites des postes (AMS) ») */
-  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve","postes","gros"].includes(tab)&&!/class="answer"|class="acf"/.test(h)&&!/^\d{1,3}[A-Z]?\d?$/i.test(q.trim())){const tb=(acRow(q)&&acFiche(q))||topBox(q);if(tb)h=tb+h}
+  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve","postes","gros","rdn"].includes(tab)&&!/class="answer"|class="acf"/.test(h)&&!/^\d{1,3}[A-Z]?\d?$/i.test(q.trim())){const tb=(acRow(q)&&acFiche(q))||topBox(q);if(tb)h=tb+h}
   if(q&&!["home","all","calc","eta"].includes(tab)){const empty=/class="info">\s*Aucun|Aucun résultat|Aucun vol|Aucun aéroport/.test(h)||!h.trim();
     let el=globalParts(q).filter(p=>p[1]!==tab);if(!empty)el=el.filter(p=>p[3]>=4);
     if(el.length){el.sort((x,y)=>y[3]-x[3]);h+=`<div class="elsewhere"><div class="elh">${empty?"Trouvé ailleurs dans l'appli":"Aussi trouvé ailleurs"}</div>`+el.slice(0,4).map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" data-gotab="${k}">ouvrir</button></h2>${x}`).join("")+"</div>"}}

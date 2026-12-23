@@ -32,6 +32,11 @@
   annexes de formation laissés de côté (peu utiles au COA) : à ajouter si Raph le demande. Nouvel outil **`tools/proc_patch.py`**
   (ajoute / remplace / retire une procédure dans `procedures.enc` sans tout reconstruire ; `--liste`) : à utiliser plutôt que
   `proc_build.py`, dont les sources ne sont pas toutes disponibles. Textes de travail gardés hors dépôt et effacés.
+- **Rubrique « Barres d'arrêt A·B·C·D »** (demandé ; `rdn`, Référentiels après Postes par code, `rdnView`, tuile `_t_rdn`) : postes
+  dont les fiches MUA chiffrées ont des repères RdN en lettres (3A, 3B, 3C, 7B, 7C, 8B, 8C au 23/12), une carte par poste (lettre →
+  familles d'avions, passerelle, neutralisation). Recherche par type (`rdnTok` déplie « B737-800 / 800W / MAX 8 », `rdnQ` : E190 →
+  ERJ190, 320 → A320, 737 → B737) → lettre poste par poste. Rien en clair : tout vient de l'index chiffré, MUA fermé = message.
+  Une nouvelle fiche à lettres (mua_patch) y apparaît toute seule.
 - Recherche depuis une rubrique : plus de « Réponse rapide » pour un numéro de poste ou un code court (« 3C » dans MUA sortait le
   tableau des coordonnées du manuel avant la fiche).
 - **En attente de Raph** : fiches équivalentes des autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a ;
