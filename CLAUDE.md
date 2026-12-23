@@ -17,7 +17,15 @@
 - **Annuaire chiffré mis à jour** (maj 23/12/2026) : groupe « Onet » → « Onet Airport Services » (9 lignes : responsables, superviseurs,
   Lost & Found, SITA, mails d'exploitation) ; l'ancien numéro « Passage » gardé en dernière ligne « à confirmer ». Le bouton Contacts des
   vols cherche toujours « Onet » : il trouve le groupe.
-- **En attente de Raph** : fiches équivalentes des autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a ;
+- **Nouvelles fiches MUA (photos de Raph, nouvelles passerelles)** intégrées avec le nouvel outil `tools/mua_patch.py` (remplace des fiches
+  une par une dans le MUA chiffré, sans les 86 PDF ; fichier de mise à jour HORS dépôt ; postes remplacés notés dans `idx.patched`) :
+  3A, 3B, 7B (04/11/2026), 7C (date coupée sur la photo, mise au 04/11/2026 : à confirmer), 8B (CGX, imprimée « 13/03/2025 », remplace
+  la version iTarmac du 15/10/2025 à la demande de Raph), 8C (13/03/2026 : image PDF gardée, tableau et consignes ajoutés). Repères
+  d'arrêt RdN = lettres A/B/C/D par famille. Synthèse « Quel poste » mise à jour pour ces postes (8C inchangée). Images = photos sous
+  pochette (moins nettes) : remplacer par les PDF si Raph les obtient. **Attention Mac** : `mua_build.py` depuis `~/Dev/MUA_source`
+  s'arrêtera (fiches en ligne plus récentes) : mettre d'abord les PDF de ces fiches dans la source, ou relancer `mua_patch.py`.
+- **En attente de Raph** : fiche 3C (aussi concernée, pas encore envoyée) ; date de la fiche 7C ; manuel d'aérodrome (PDF ou sommaire) ;
+  fiches équivalentes des autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a ;
   l'ancien numéro Passage d'Onet reste (décision de Raph le 23/12).
 
 ## POINT DU 21 DÉC. 2026, soir (Mac, relecture du travail iPhone)
