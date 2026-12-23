@@ -3896,7 +3896,7 @@ function render(){
      rien, on montre ce que le reste de l'appli trouve ; sinon seulement les correspondances exactes d'ailleurs (immat., poste, code) */
   /* un type d'avion tapé (318, A321, CRJX) : la fiche de l'avion avec ses postes possibles est la réponse, pas un passage de fiche
      qui cite le code (signalé le 9 déc. 2026 : « 318 » donnait « Limites des postes (AMS) ») */
-  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve","postes","gros"].includes(tab)&&!/class="answer"|class="acf"/.test(h)){const tb=(acRow(q)&&acFiche(q))||topBox(q);if(tb)h=tb+h}
+  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve","postes","gros"].includes(tab)&&!/class="answer"|class="acf"/.test(h)&&!/^\d{1,3}[A-Z]?\d?$/i.test(q.trim())){const tb=(acRow(q)&&acFiche(q))||topBox(q);if(tb)h=tb+h}
   if(q&&!["home","all","calc","eta"].includes(tab)){const empty=/class="info">\s*Aucun|Aucun résultat|Aucun vol|Aucun aéroport/.test(h)||!h.trim();
     let el=globalParts(q).filter(p=>p[1]!==tab);if(!empty)el=el.filter(p=>p[3]>=4);
     if(el.length){el.sort((x,y)=>y[3]-x[3]);h+=`<div class="elsewhere"><div class="elh">${empty?"Trouvé ailleurs dans l'appli":"Aussi trouvé ailleurs"}</div>`+el.slice(0,4).map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" data-gotab="${k}">ouvrir</button></h2>${x}`).join("")+"</div>"}}

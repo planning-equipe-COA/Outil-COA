@@ -25,6 +25,15 @@
   d'arrêt RdN = lettres A/B/C/D par famille. Synthèse « Quel poste » mise à jour pour ces postes (8C inchangée). **Attention Mac** : `mua_build.py` depuis `~/Dev/MUA_source`
   s'arrêtera (fiches en ligne plus récentes) : mettre d'abord les PDF de ces fiches dans la source, ou relancer `mua_patch.py`.
   Les 7 PDF sont à copier dans `~/Dev/MUA_source` (ils sont chez Raph).
+- **Manuel d'aérodrome AMP** (MANU-001 v2.2, appliqué le 28/08/2026, PDF de 169 p. envoyé par Raph) : 5 fiches chiffrées, catégorie
+  « Manuel d'aérodrome » des Procédures : ch. 4–6 (caractéristiques), 13–18 (aire de trafic, véhicules, animaux), 19–22 (urgences, SSLIA,
+  carburant), 23–32 (LVP, hiver, météo, tour, remorquage, relève), annexe 7 (événements à notifier par FNE). Texte du manuel découpé par
+  sections `##` (recherche et réponse rapide) + « En un coup d'œil » par fiche. Chapitres 0–3 (administration, SGS, formation) et
+  annexes de formation laissés de côté (peu utiles au COA) : à ajouter si Raph le demande. Nouvel outil **`tools/proc_patch.py`**
+  (ajoute / remplace / retire une procédure dans `procedures.enc` sans tout reconstruire ; `--liste`) : à utiliser plutôt que
+  `proc_build.py`, dont les sources ne sont pas toutes disponibles. Textes de travail gardés hors dépôt et effacés.
+- Recherche depuis une rubrique : plus de « Réponse rapide » pour un numéro de poste ou un code court (« 3C » dans MUA sortait le
+  tableau des coordonnées du manuel avant la fiche).
 - **En attente de Raph** : fiches équivalentes des autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a ;
   l'ancien numéro Passage d'Onet reste (décision de Raph le 23/12).
 
