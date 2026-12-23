@@ -10,6 +10,13 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
+## POINT DU 23 DÉC. 2026 (séance iPhone, dernière)
+- **Annuaire : mails et SITA** (demandé avec la fiche contacts d'Onet) : dans la colonne des numéros (séparés par « / »), une adresse
+  « nom@domaine » donne un bouton Écrire (mailto), un code de 7 caractères en majuscules (ex. MRSXXXX) une étiquette SITA + bouton Copier
+  (`numParts` kinds `mail` / `sita`, `data-copytxt`). Données : seulement dans l'annuaire chiffré (code MUA nécessaire), jamais ici.
+- **En attente de Raph** : le code MUA pour intégrer les contacts Onet (fiche du 23/12) dans l'annuaire chiffré ; fiches équivalentes des
+  autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a.
+
 ## POINT DU 21 DÉC. 2026, soir (Mac, relecture du travail iPhone)
 - Contrôle complet depuis le Mac : 40 rubriques à 390 / 320 px sans erreur ni débordement, 156 boutons touchés, 0 erreur JS.
 - **Corrigé** : recherche globale, une saisie qui commence par un chiffre (7700, 1080) sortait TOUS les SID (préfixe vide après

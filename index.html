@@ -339,6 +339,7 @@ html.menu-open{overflow:hidden}
 .u-tel{font-variant-numeric:tabular-nums}
 .u-note{color:var(--mute);font-size:.8rem}
 .u-act{display:inline-grid;place-items:center;width:44px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--acc);text-decoration:none}
+button.u-act{padding:0;font:inherit;cursor:pointer}.u-act.done{color:#1e7b34;border-color:#1e7b34}
 .u-act svg{width:18px;height:18px}
 .u-none{color:var(--mute);font-size:13px}
 .u-edit{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -3306,11 +3307,22 @@ function ctMatch(u,q){return !q||norm(u.label+" "+u.tels.map(t=>t.tel+" "+t.note
    « 131.9 » = fréquence radio ; autre nombre court = poste interne sans appel direct */
 function numParts(str,ext){return String(str||"").split("/").map(x=>x.trim()).filter(Boolean).map(t=>{
   const d=t.replace(/\D/g,"");
+  if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t))return {t,kind:"mail"};
+  if(/^(SITA\s+)?[A-Z0-9]{7}$/.test(t)&&/[A-Z]{5}/.test(t))return {t:t.replace(/^SITA\s+/,""),kind:"sita"};
   if(/^\d{3}\.\d{1,3}$/.test(t))return {t,kind:"freq"};
   if(d.length>=9)return {t,kind:"tel",dial:d,sms:/^0[67]/.test(d)};
   if(d.length===4&&ext){const full=(ext.replace(/\D/g,"")+d);return {t,kind:"tel",dial:full,ext:true}}
   return {t,kind:"poste"};})}
+const IC_MAIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  IC_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+/* Mails et adresses SITA dans l'annuaire (23 déc. 2026, demandé) : « nom@domaine » → bouton Écrire (mailto) ; 7 caractères en
+   majuscules (ex. MRSXXXX) → adresse SITA, bouton Copier. À mettre dans la colonne des numéros, séparés par « / ». */
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-copytxt]");if(!b)return;e.preventDefault();
+  try{await navigator.clipboard.writeText(b.dataset.copytxt);b.classList.add("done");setTimeout(()=>b.classList.remove("done"),1200)}catch(_){}},true);
 function numLine(p,label,note,q){
+  if(p.kind==="mail"||p.kind==="sita"){const act=p.kind==="mail"?`<a class="u-act" href="mailto:${esc(p.t)}" aria-label="Écrire à ${esc(label)}">${IC_MAIL}</a>`
+      :`<button class="u-act" data-copytxt="${esc(p.t)}" aria-label="Copier l'adresse SITA de ${esc(label)}">${IC_COPY}</button>`;
+    return `<div class="u-line"><div class="u-text"><span class="u-tel" style="word-break:break-all">${hl(p.t,q)}${p.kind==="sita"?'<span class="u-ext">SITA</span>':""}</span>${note?`<span class="u-note">${hl(note,q)}</span>`:""}</div>${act}<span class="u-act ph"></span></div>`}
   const tag=p.kind==="freq"?'<span class="u-ext">fréquence</span>':p.kind==="poste"?'<span class="u-ext">poste</span>':p.ext?'<span class="u-ext">poste</span>':"";
   const call=p.kind==="tel"?`<a class="u-act" href="tel:${esc(p.dial)}" aria-label="Appeler ${esc(label)}">${IC_PHONE}</a>`:'<span class="u-act ph"></span>';
   const sms=p.kind==="tel"&&p.sms?`<a class="u-act" href="sms:${esc(p.dial)}" aria-label="SMS à ${esc(label)}">${IC_MSG}</a>`:'<span class="u-act ph"></span>';
