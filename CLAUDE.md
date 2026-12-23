@@ -39,6 +39,8 @@
   Une nouvelle fiche à lettres (mua_patch) y apparaît toute seule.
 - Recherche depuis une rubrique : plus de « Réponse rapide » pour un numéro de poste ou un code court (« 3C » dans MUA sortait le
   tableau des coordonnées du manuel avant la fiche).
+- Idées tirées du manuel (panne radio véhicule, « dois-je faire une FNE ? », coordonnées des postes, dérogations qui expirent, rappels
+  plan neige / An-124 / remorquage, comparaison AIP) **écartées par Raph** : ces sujets sont traités par les superviseurs. Ne pas les reproposer.
 - **En attente de Raph** : fiches équivalentes des autres assistants (Air France, Alyzia, Aviapartner) et des compagnies s'il en a ;
   l'ancien numéro Passage d'Onet reste (décision de Raph le 23/12).
 
