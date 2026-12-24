@@ -10,6 +10,10 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
+## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
+- Cycle 2613 (24/12/2026) comparé au 2612 sur l'eAIP : plan des postes APDC 01 et les 7 cartes SID **identiques** (mêmes fichiers).
+  `AIP_IMG_CYCLE` passé à "2613" (plus d'avertissement jaune). Prochain contrôle programmé le 21 janv. 2027 (cycle 2701).
+
 ## POINT DU 23 DÉC. 2026 (séance iPhone, dernière)
 - **Annuaire : mails et SITA** (demandé avec la fiche contacts d'Onet) : dans la colonne des numéros (séparés par « / »), une adresse
   « nom@domaine » donne un bouton Écrire (mailto), un code de 7 caractères en majuscules (ex. MRSXXXX) une étiquette SITA + bouton Copier

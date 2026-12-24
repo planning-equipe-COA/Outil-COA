@@ -2567,7 +2567,7 @@ const AIP_GROUPS={
     ["Initiales piste 31 · RNAV Nord","IAC_RWY31_INA_RNAV_NORD"],["Initiales piste 31 · RNAV Sud","IAC_RWY31_INA_RNAV_SUD"]]],
   ad:["Aérodrome",[["Carte d'aérodrome (ADC)","ADC_01"],["Mouvements au sol 1/3 (GMC)","GMC_01"],["Mouvements au sol 2/3 (GMC)","GMC_02"],["Mouvements au sol 3/3 (GMC)","GMC_03"],["Plan des postes (APDC)","APDC_01"]]]};
 const AIP_IMG={SID_RWY13_RNAV_NORD:"29/10/2026",SID_RWY13_RNAV_SUD_EST:"29/10/2026",SID_RWY13_CONV_NORD:"29/10/2026",SID_RWY13_CONV_SUD_EST:"29/10/2026",
-  SID_RWY31_RNAV_NORD:"29/10/2026",SID_RWY31_RNAV_SUD_EST:"29/10/2026",SID_RWY31_CONV_SUD_EST:"29/10/2026"},AIP_IMG_CYCLE="2612";
+  SID_RWY31_RNAV_NORD:"29/10/2026",SID_RWY31_RNAV_SUD_EST:"29/10/2026",SID_RWY31_CONV_SUD_EST:"29/10/2026"},AIP_IMG_CYCLE="2613";
 function aipChart(name){const c=airacCycles(1)[0],d=c.date,M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],dd=String(d.getUTCDate()).padStart(2,"0"),yy=d.getUTCFullYear(),mm=String(d.getUTCMonth()+1).padStart(2,"0");
   return {id:c.id,url:`https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_${dd}_${M[d.getUTCMonth()]}_${yy}/FRANCE/AIRAC-${yy}-${mm}-${dd}/html/eAIP/Cartes/LFML/AD_2_LFML_${name}.pdf`}}
 function aipPack(g){const [t,L]=AIP_GROUPS[g];return {title:t+" · AIP "+AIP_IMG_CYCLE,pages:L.filter(([,n])=>AIP_IMG[n]).map(([l,n])=>({url:"aip/"+n+".webp",label:l,w:1654,h:2339}))}}
