@@ -14,6 +14,11 @@
 - **ETA depuis une ED : couleur selon le retard** (demandé) : nouveau champ facultatif « Heure prévue STA (Z) » (`cSta`, `CALC.sta`,
   filtre hh:mm). Retard = ETA − STA (passage minuit géré, ±12 h) : vert `ok` < 30 min (ou en avance), orange `wn` 30–59 min, rouge `bd`
   ≥ 1 h (clair et sombre), ligne « ✓ / ⚠ Retard 40 min sur l'heure prévue ». Sans STA : vert comme avant. Testé 390 / 320 px.
+- **Piste en service en temps réel** (demandé) : `rwyObs` lit le trafic ADS-B du relais (`TR`, ?traffic, relu toutes les 2 min) : avions
+  en vol à ≤ 15 NM, ≤ 4 000 ft (≤ 2 500 ft ou |vz| ≥ 300 ft/min), ≥ 80 kt, route à ±25° de 310 ou 130 → QFU observé (approches / départs
+  comptés, « deux sens » signalé). Sinon `qfuProb` (vent du METAR), sinon « selon la tour ». `rwyCard` en tête de la Tour et de Météo ;
+  sous-titre de la tuile Tour (`o.sid`) ; rappel nuit 23 h – 6 h (préférentiel arr 13 / dép 31 si vent ≤ 5 kt). « La tour et l'ATIS font
+  foi ». Vérifié le 29/12 à 07:10 Z avec le vrai trafic (départ en 31, route 313°).
 - Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)

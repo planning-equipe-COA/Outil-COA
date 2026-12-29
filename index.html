@@ -242,6 +242,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not(#adTok),input[type="search"],textarea:not(#ctTxt){text-transform:uppercase}input::placeholder,textarea::placeholder{text-transform:none}
 .pcsel{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 10px}.pcsel button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;display:grid;font:inherit;color:inherit}.pcsel button b{font-size:20px}.pcsel button small{color:var(--mute);font-size:11px}.pcsel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pcsel button.on small{color:#fff}
 .pash{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pash .glink{font-size:13px;padding:6px 10px;cursor:pointer}.pa-fake{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--mute);font-size:13px;background:var(--bg)}.pa-tch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pa-tch .glink{font-size:11.5px;margin:0}.pa-im{padding:10px 12px}
+.rwyc{padding:12px}.rwyh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.rwyq{display:inline-grid;place-items:center;min-width:64px;height:48px;padding:0 8px;border-radius:10px;background:#111;color:#fff;font:700 28px/1 ui-monospace,monospace;letter-spacing:1px;border-bottom:4px solid #ffd400}.rwyq.off{opacity:.45}.rwyt{font-weight:700;font-size:17px}.rwyf{margin-top:6px;opacity:.8}
 .rdc{padding:12px}.rdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.rdr{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line,#ddd)}.rdk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111;color:#ffd400;font-size:16px}.rdhit{font-weight:700;background:var(--hl,#fff3a0);border-radius:4px;padding:0 3px}.rdi{margin-top:6px}.rdqr{display:flex;align-items:center;gap:10px;padding:6px 0}.rdq{margin-bottom:10px}.rdl{display:flex;gap:4px}
 .pchead{margin:0 0 4px;font-size:15px}.pcl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pcb{display:grid;justify-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:#111;color:#ffd400;cursor:pointer}.pcb b{font-size:15px}.pcb i{font-style:normal;font-size:10.5px;color:#ddd}.pcl.part .pcb{background:var(--card);color:var(--fg);border:1px dashed var(--line)}.pcl.part .pcb i{color:var(--mute)}
 .gpc{border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 12px;background:var(--card)}.gpc .apur{margin-bottom:6px}.gpr{display:grid;grid-template-columns:70px 1fr;gap:6px;padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px}.gpr span{color:var(--mute);font-size:13px}.gpw{margin-top:6px;color:#c62828;font-weight:700}
@@ -1689,7 +1690,7 @@ function icaoName(c){const m=MRS_AL.find(x=>x[2]===c);if(m)return m[0];const r=l
 async function trafficLoad(force){if(TR.loading||!NOTAM_URL)return;if(!force&&Date.now()-TR.at<120e3)return;TR.loading=true;
   try{const r=await fetch(`${NOTAM_URL}?traffic=1`,{cache:"no-store"}),j=await r.json();if(j.error||!Array.isArray(j.ac))throw new Error(j.error||"pas de données");
     if(TR.data&&j.at!==TR.data.at){TR.prev={};TR.data.ac.forEach(x=>TR.prev[x.id]=x.d)} // distances du relevé précédent : l'avion se rapproche-t-il ?
-    TR.data=j;TR.err=""}catch(e){TR.err=e.message}TR.at=Date.now();TR.loading=false;if(tab==="home"||tab==="vols")render();bnavRender()}
+    TR.data=j;TR.err=""}catch(e){TR.err=e.message}TR.at=Date.now();TR.loading=false;if(["home","vols","sid","wx"].includes(tab))render();bnavRender()}
 function trafficLine(){if(!TR.at)return "";const D=TR.data;
   if(TR.err&&(!D||Date.now()-D.at>6*60e3))return `<p class="sub" style="margin:10px 2px">Trafic ADS-B en direct (OpenSky, secours adsb.lol) : indisponible (${esc(TR.err)}).</p>`;
   if(!D)return "";const n=D.ac.filter(a=>!a.sol).length;
@@ -2613,8 +2614,26 @@ function airacLines(){const out=[],c=airacCycles(2),pk=d=>new Date(d).toLocaleDa
   else if(pk(c[1].date)===tom)out.push(`<div class="wxa info" data-go="cartes"><b>Nouveau cycle AIRAC ${c[1].id} demain</b> : ${what}.</div>`);
   const L=supList()||[],now=Date.now();L.filter(x=>x.s>now&&x.s-now<7*864e5).forEach(x=>out.push(`<div class="wxa info" data-go="cartes"><b>SUP AIP ${esc(x.num)} à partir du ${new Date(x.s).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</b> : ${x.fr}</div>`));
   return out.join("")}
+/* Piste en service (29 déc. 2026, demandé) : observée sur l'ADS-B (avions bas près de LFML alignés sur l'axe 130 / 310), sinon
+   déduite du vent du METAR (qfuProb). Indication seulement : la tour / l'ATIS font foi. */
+function rwyObs(){const D=TR.data;if(!D||!D.ac||Date.now()-(D.at||TR.at)>8*60e3)return null;const dd=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+  const r={n31:0,n13:0,a31:0,d31:0,a13:0,d13:0,at:D.at||TR.at};
+  D.ac.forEach(a=>{if(a.sol||a.alt==null||a.trk==null||a.alt>4000||a.d>15||(a.gs!=null&&a.gs<80))return;const q=dd(a.trk,310)<=25?"31":dd(a.trk,130)<=25?"13":null;if(!q)return;
+    if(a.alt>2500&&!(a.vz!=null&&Math.abs(a.vz)>=300))return;r["n"+q]++;if(a.vz!=null&&a.vz<=-300)r["a"+q]++;else if(a.vz!=null&&a.vz>=300)r["d"+q]++});
+  const n=r.n31+r.n13;if(!n)return {none:true,at:r.at};r.q=r.n31>=r.n13?"31":"13";r.mixed=r.n31&&r.n13;return r}
+function rwyNow(){const o=rwyObs(),w=qfuProb();if(o&&!o.none)return {q:o.q,src:"adsb",o,w};if(w&&!w.calm)return {q:w.q,src:"vent",o,w};return {q:null,src:w?"calme":"",o,w}}
+function rwyCard(){const R=rwyNow(),o=R.o,w=R.w,ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?"à l’instant":"il y a "+m+" min"};
+  const h=+new Intl.DateTimeFormat("fr",{timeZone:"Europe/Paris",hour:"numeric",hourCycle:"h23"}).format(new Date()),nuit=h>=23||h<6;
+  const big=R.q?`<span class="rwyq">${R.q}</span>`:`<span class="rwyq off">?</span>`;
+  const det=R.src==="adsb"?`Vue sur l’ADS-B : ${o["n"+R.q]} avion${o["n"+R.q]>1?"s":""} bas dans l’axe${o["a"+R.q]?` · ${o["a"+R.q]} en approche`:""}${o["d"+R.q]?` · ${o["d"+R.q]} au départ`:""} (${ago(o.at)})${o.mixed?" · avions dans les deux sens : changement de piste possible":""}`
+    :R.src==="vent"?`Aucun avion vu dans l’axe en ce moment : déduite du vent du METAR (${w.dir}° / ${w.kt} kt)`
+    :R.src==="calme"?`Vent calme (${w.kt} kt) et aucun avion vu dans l’axe : selon la tour`:`Pas de METAR ni d’avion vu pour l’instant`;
+  const vent=R.src==="adsb"&&w?(w.calm?` · vent calme`:` · le vent donne ${w.q}${w.q!==R.q?" (différent : vent faible ou procédure de la tour)":""}`):"";
+  return `<div class="card rwyc"><div class="rwyh">${big}<div><div class="rwyt">${R.q?`QFU ${R.q} · ${R.q==="31"?"31R / 31L":"13L / 13R"}`:"Piste en service"}</div><div class="sub">${R.src==="adsb"?"observée":R.src==="vent"?"probable":"inconnue"}</div></div></div>
+  <div class="sub">${det}${vent}</div>${nuit?`<div class="sub">Nuit (23 h – 6 h) : piste préférentielle arrivées 13 / départs 31 si vent ≤ 5 kt.</div>`:""}
+  <div class="sub rwyf">Indication de l’appli : la tour et l’ATIS (125.355) font foi.</div></div>`}
 function towerView(q){if(sidHit(q).length)return sidView(q);
-  return `<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${aipCard("sid","Cartes SID officielles")}${sidView("")}<h3 class="sech">Arrivées (STAR)</h3>${aipCard("star","Cartes STAR officielles")}`}
+  trafficLoad();wxLoad();return `${rwyCard()}<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${aipCard("sid","Cartes SID officielles")}${sidView("")}<h3 class="sech">Arrivées (STAR)</h3>${aipCard("star","Cartes STAR officielles")}`}
 /* Schéma des SID (20 déc. 2026, demandé) : MRS au centre, pistes 13/31, une flèche par point de sortie dans sa direction
    approximative (cap vrai lu dans les codages AIP, écartés de quelques degrés pour la lisibilité). Pas à l'échelle. */
 const SID_AZ=[["MTL",0,"n"],["ETREK",22,"n"],["LERGA",338,"n"],["NASIK",80,"e"],["LUC",100,"e"],["TINOT · SOSUR",176,"s"],["VATIR",200,"s"],["MAMES",222,"s"],["FJR",298,"w"]];
@@ -2684,7 +2703,7 @@ async function wxLoad(force){
     const [m,t]=await Promise.all([get("https://api.met.no/weatherapi/tafmetar/1.0/metar.txt?icao=LFML"),get("https://api.met.no/weatherapi/tafmetar/1.0/taf.txt?icao=LFML")]);
     Object.assign(WX,{metar:m.replace(/=$/,""),taf:t.replace(/=$/,""),at:Date.now(),err:""});store("coa-wx",JSON.stringify({metar:WX.metar,taf:WX.taf,at:WX.at}));
   }catch(e){WX.err="Météo indisponible (pas de réseau ?)";WX.failAt=Date.now()}
-  WX.loading=false;if(tab==="home"||tab==="wx")render();
+  WX.loading=false;if(tab==="home"||tab==="wx"||tab==="sid")render();
 }
 setInterval(()=>{if(!document.hidden)wxLoad()},60e3);
 const WXW={RA:"pluie",SH:"averses",TS:"orage",FG:"brouillard",BR:"brume",DZ:"bruine",SN:"neige",HZ:"brume sèche",GR:"grêle",GS:"grésil",FU:"fumée",SA:"sable",DU:"poussière",SQ:"grains",PL:"granules de glace",FZ:"se congelant",BC:"bancs",MI:"mince",VC:"au voisinage",UP:"précipitations",BL:"chasse",DR:"chasse basse",PR:"partiel"};
@@ -3240,6 +3259,7 @@ function rdnCards(S,q){return S.map(s=>{const by={};(s.avions||[]).forEach(a=>{i
   ${inf?`<div class="sub rdi">${esc(inf.replace(/\s*·\s*\(\d\)(\s*\(\d\))*\s*$/,""))}</div>`:""}</div>`}).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pcode]");if(!b)return;MUA.pcode=b.dataset.pcode;store("coa-pcode",b.dataset.pcode);render()});
 function liveTiles(){const o={};
+  try{const R=rwyNow();if(R.q)o.sid=`Piste ${R.q} ${R.src==="adsb"?"(observée)":"(probable)"} · fréquences, SID`}catch(e){}
   o._t_postes=`<div class="tt"><div class="pa-fake">Type, immat ou poste…</div><div class="ttn">A321 · F-HBXA · 5B</div><div class="pa-tch"><span class="glink" role="button" data-go="pcode">Par code</span><span class="glink" role="button" data-go="agposte">Poste AG</span><span class="glink" role="button" data-go="gros">Gros porteurs</span></div></div>`;
   if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const soon=[...dep,...arr].filter(v=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=now+2*3600e3).length;
     const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
@@ -3917,7 +3937,7 @@ function render(){
     case "releve":h=releveCard(true);if(!VL.data||!volsFresh())volsLoad&&volsLoad();wxLoad();break;
     case "lvp":h=lvpPhaseCard()+lvpCard(true)+`<div class="card"><h2>Seuils (procédure AMP)</h2><table class="tbl"><tr><td>Préparation des LVO</td><td><b>RVR ≤ 1 500 m</b> et/ou plafond <b>≤ 1 000 ft</b></td></tr><tr><td>LVO en vigueur</td><td><b>RVR &lt; 800 m</b> et/ou plafond <b>&lt; 300 ft</b></td></tr><tr><td>Fin des LVO</td><td>RVR ≥ 800 m et plafond ≥ 300 ft, amélioration attendue</td></tr><tr><td>Sous 350 m</td><td>Message 2 et follow-me (voir la fiche)</td></tr></table></div>`+wxRaw();wxLoad();break;
     case "givre":h=givreCard(true)+wxRaw();wxLoad();break;
-    case "wx":h=wxCard(true)+lvpCard(true)+givreCard(true)+procLinks("Procédures liées",[["LVP","Procédure LVP (faible visibilité)"],["Dégivrage","Dégivrage hiver"]])+freqView();wxLoad();break;
+    case "wx":trafficLoad();h=rwyCard()+wxCard(true)+lvpCard(true)+givreCard(true)+procLinks("Procédures liées",[["LVP","Procédure LVP (faible visibilité)"],["Dégivrage","Dégivrage hiver"]])+freqView();wxLoad();break;
     case "notam":h=notamView(q);notamLoad();break;
     case "vols":if(PREV_TAB!=="vols"&&!VL.keep)VL.dir="arr";VL.keep=false;trafficLoad();h=(q?"":trafficAlerts().map(x=>`<div class="wxa danger" style="margin:6px 0"><b>${esc(x.txt)}</b><br><span class="sub">Vu sur le trafic ADS-B en direct, à confirmer avec la tour.</span></div>`).join(""))+volsView(q)+trafficLine();volsLoad();break;
     case "fl":h=flView(q);break;
