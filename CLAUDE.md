@@ -65,6 +65,12 @@
   Bandes de risque LVP / dégivrage de l'accueil retirées quand le point de situation est affiché (il les contient). Un rangement déjà
   enregistré (`coa-layout.th`) garde son ordre. 4,6 → 3,6 écrans à 390 px. Les raccourcis des anciennes tuiles hautes de Référentiels
   (Postes & avions, Postes par code, Barres d'arrêt) ne sont plus sur l'accueil : à remettre si Raph les regrette.
+- **Effets au défilement** (v220, demandé avec une vidéo de l'appli iAddict) : 1. **barre du bas en bulle** (`#bnav.mini`, `miniSet`, ≤ 584 px) dès
+  28 px de descente, dépliée en haut de page, au toucher (sans changer de rubrique) ou au changement de rubrique ; pastille `.al` / `.urg` si un
+  autre onglet a une alerte ; 2. **vignettes dévoilées** de gauche à droite (`.rv`, IntersectionObserver) : `.tile .ti`, `.mbadge`, `.vcard`,
+  jamais pour ce qui est déjà à l'écran au moment du rendu ; 3. **fond dégradé fixe** (`body::before`, couleur `--acc`) sous des cartes
+  translucides (`#out` seulement). Réglages → Affichage → « Effets au défilement » (`coa-fx`, `html[data-fx=off]`) ; animations coupées aussi par
+  « réduire les animations ». Testé sous Chrome (390 / 320 / 820 px) ; fluidité sur iPhone à confirmer par Raph.
 - **À voir plus tard** : regrouper Avions / Codes avion / Postes par code avec « Postes & avions », selon l'usage réel (rien décidé).
 - Rien n'attend Raph. À suivre : chaque nouveau NOTAM de phase (vérifier que la pastille suit), et `RWS` au cycle 2701 (21 janv. 2027).
 
