@@ -34,6 +34,10 @@
   la 13L/31R (`rwyMainClosed` : texte « RWY 13L/31R … CLSD/CLOSED »). Affiché dans la pastille, la carte (avec l'explication principale /
   secondaire) et les tuiles. L'ADS-B du relais ne donne pas la position latérale : pas de lecture directe L / R (il faudrait ajouter lat/lon
   au relais et les coordonnées des seuils). Testé avec un NOTAM fictif de fermeture.
+- **Recherche d'un numéro de vol** (signalé : « DL43 » dans ETA ne donnait rien) : `flParse` / `flHint(q, eta)`. Dans ETA : arrivées MRS
+  du jour / lendemain qui correspondent → « Remplir l'ETA » (`data-etafill` : escale + STA). Sinon (ETA et « Tout ») : compagnie + « pas au
+  tableau de MRS » + bouton « Chercher ce vol en direct » (`data-flchk` → `flChk` → relais ?vol=, AeroDataBox, plafond 30/h partagé) : trajet,
+  départ réel / estimé / prévu, arrivée, statut traduit ; vers MRS → « Remplir l'ETA » (escale, ED, STA). Le 29/12, DL 43 = LAX → SYD.
 - Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
