@@ -243,6 +243,7 @@ input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not
 .pcsel{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 10px}.pcsel button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;display:grid;font:inherit;color:inherit}.pcsel button b{font-size:20px}.pcsel button small{color:var(--mute);font-size:11px}.pcsel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pcsel button.on small{color:#fff}
 .pash{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pash .glink{font-size:13px;padding:6px 10px;cursor:pointer}.pa-fake{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--mute);font-size:13px;background:var(--bg)}.pa-tch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pa-tch .glink{font-size:11.5px;margin:0}.pa-im{padding:10px 12px}
 .pul{margin:0;padding-left:18px}.pul li{margin:5px 0}.rwok{color:#1b7a3a}.rwwarn{color:#b06a00;font-weight:600}.rwbad{color:#c62828;font-weight:700}.ttp{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rwyq.sm{min-width:44px;height:34px;font-size:20px;border-bottom-width:3px}.rwyq.prob{background:transparent;color:inherit;border:1.5px dashed currentColor}
+.dlc{padding:12px}.dlr{display:flex;gap:12px;align-items:flex-start;padding:8px 0}.dlk{flex:none;display:inline-grid;place-items:center;min-width:44px;height:36px;border-radius:8px;background:var(--acc);color:#fff;font:700 18px/1 ui-monospace,monospace}
 .flh{padding:12px}.flr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line,#ddd)}.flh .btn.sm{flex:none;margin-top:6px}
 .rwyc{padding:12px}.rwyh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.rwyq{display:inline-grid;place-items:center;min-width:64px;height:48px;padding:0 8px;border-radius:10px;background:#111;color:#fff;font:700 28px/1 ui-monospace,monospace;letter-spacing:1px;border-bottom:4px solid #ffd400}.rwyq.off{opacity:.45}.rwyt{font-weight:700;font-size:17px}.rwyf{margin-top:6px;opacity:.8}
 .rdc{padding:12px}.rdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.rdr{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line,#ddd)}.rdk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111;color:#ffd400;font-size:16px}.rdhit{font-weight:700;background:var(--hl,#fff3a0);border-radius:4px;padding:0 3px}.rdi{margin-top:6px}.rdqr{display:flex;align-items:center;gap:10px;padding:6px 0}.rdq{margin-bottom:10px}.rdl{display:flex;gap:4px}
@@ -2298,7 +2299,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-flq]");if(
 /* recherche dans toute l'appli : [titre, rubrique, html, pertinence] (utilisée par « Tout » et sous chaque rubrique) */
 function globalParts(q){
   const parts=[];STRICT=true;
-  {const v=volsSearch(q);if(v)parts.push(["Vols du jour","vols",v,9]);else{const h=flHint(q,false);if(h)parts.push(["Vol","vols",h,8])}}
+  {const dc=dlCard(q);if(dc)parts.push(["Code retard","dl",dc,12]);const v=volsSearch(q);if(v)parts.push(["Vols du jour","vols",v,9]);else{const h=flHint(q,false);if(h)parts.push(["Vol","vols",h,dc?2:8])}}
   /* un type d'avion tapé (CRJX, E195, A321, CRJ1000…) : les vols du jour assurés avec ce type (9 déc. 2026) */
   if(loaded===true&&volsFresh()){const c=cmp(q);const T=c.length>=3&&PL.find(r=>cmp(r[0])===c||cmp(r[1])===c||plAlias(r).split(" ").some(a=>cmp(a)===c));
     if(T){const D=VL.data,L=[...D.dep.map(v=>[v,0]),...D.arr.map(v=>[v,1])].filter(([v])=>v.t.slice(0,10)===D.today&&v.type&&!volDone(v)&&plFind(v.type)===T).sort((x,y)=>volMs(x[0].t)-volMs(y[0].t));
@@ -3217,6 +3218,13 @@ function volsView(q){
 /* recherche « Tout » : un numéro de vol (AF7343, AF 7343, 7343) */
 /* Numéro de vol cherché (29 déc. 2026, signalé : « DL43 » ne donnait rien) : arrivées MRS du jour / du lendemain → remplir l'ETA ;
    sinon compagnie + « pas au tableau de MRS » + recherche en direct AeroDataBox (?vol=, quota partagé, un appel par toucher). */
+/* « DL43 », « DL 43/12 », « retard 43 » (29 déc. 2026, demandé) : code(s) retard IATA en tête de la recherche, quelle que soit la rubrique. */
+function dlCodes(q){const t=String(q||"").toUpperCase().trim();const m=/^(?:DL|RETARD|CODE RETARD|DELAY)\s*(\d{2})(?:\s*[\/ ]?\s*(\d{2}))?(?:\s*\/\s*\d{2,4}){0,2}$/.exec(t);
+  if(!m)return [];return [m[1],m[2]].filter(Boolean).map(c=>DELAY.find(r=>r[1]===c)||[ "", c, "Code inconnu dans la liste IATA (code propre à la compagnie ?)" ])}
+function dlCard(q){const L=dlCodes(q);if(!L.length)return "";
+  return `<div class="card dlc"><div class="sub">Code${L.length>1?"s":""} retard IATA (AHM 730)</div>${L.map(r=>{const [ab,...tx]=String(r[2]).split(" – ");const has=tx.length&&/^[A-Z]{2}$/.test(ab);
+    return `<div class="dlr"><span class="dlk">${esc(r[1])}</span><div><b>${esc(has?tx.join(" – "):r[2])}</b><div class="sub">${esc(r[0]||"")}${has?` · abrégé ${esc(ab)}`:""}</div></div></div>`}).join("")}
+  <div class="pash"><span class="glink" role="button" tabindex="0" data-go="dl">Tous les codes retard</span></div></div>`}
 const FLCHK={};
 function flParse(q){const m=/^([A-Z0-9]{2})(\d{1,4})([A-Z]?)$/.exec(String(q||"").toUpperCase().replace(/\s/g,""));if(!m||/^\d{2}$/.test(m[1]))return null;return {al:m[1],num:m[2]+m[3],nb:m[1]+m[2]+m[3],show:m[1]+" "+m[2]+m[3]}}
 function flHint(q,eta){const F=flParse(q);if(!F)return "";if(!VL.data)volsLoad();const al=asmAl(F.al);
@@ -4011,7 +4019,7 @@ function render(){
     case "vols":if(PREV_TAB!=="vols"&&!VL.keep)VL.dir="arr";VL.keep=false;trafficLoad();h=(q?"":trafficAlerts().map(x=>`<div class="wxa danger" style="margin:6px 0"><b>${esc(x.txt)}</b><br><span class="sub">Vu sur le trafic ADS-B en direct, à confirmer avec la tour.</span></div>`).join(""))+volsView(q)+trafficLine();volsLoad();break;
     case "fl":h=flView(q);break;
     case "calc":h=calcView();break;
-    case "eta":h=(q?flHint(q,true):"")+calcView("eta");break;
+    case "eta":h=(q?(dlCard(q)||flHint(q,true)):"")+calcView("eta");break;
     case "mua":h=muaView(q);if(MUA.annu)volsLoad();break;
     case "immat":h=immatView(q,60);break;
     case "lfml":h=lfmlView();break;

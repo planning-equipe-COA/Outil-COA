@@ -38,6 +38,9 @@
   du jour / lendemain qui correspondent → « Remplir l'ETA » (`data-etafill` : escale + STA). Sinon (ETA et « Tout ») : compagnie + « pas au
   tableau de MRS » + bouton « Chercher ce vol en direct » (`data-flchk` → `flChk` → relais ?vol=, AeroDataBox, plafond 30/h partagé) : trajet,
   départ réel / estimé / prévu, arrivée, statut traduit ; vers MRS → « Remplir l'ETA » (escale, ED, STA). Le 29/12, DL 43 = LAX → SYD.
+- **« DL43 » = code retard** (précision de Raph : il cherchait le retard DL 43, pas le vol Delta) : `dlCodes` / `dlCard` reconnaissent
+  « DL43 », « DL 43/12 », « DL4312 », « retard 43 » → carte du ou des codes (AHM 730) en tête de « Tout » (score 12), de toute rubrique
+  (« Aussi trouvé ailleurs ») et de l'ETA (le vol Delta n'y est alors pas proposé ; dans « Tout » il reste plus bas).
 - Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
