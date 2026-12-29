@@ -30,6 +30,10 @@
   change pour nous » (SID, roulage, essais moteurs, 31L mouillée > 12 kt, dimensions). La pastille RWY ouvre maintenant Pistes.
   Corrigé : `#rwyPill[hidden]{display:none}` (le `display:inline-flex` montrait une pastille vide) ; pastille relue dès l'arrivée du trafic
   ou du METAR. À 320 px, l'en-tête n'a presque plus de place pour le titre de la rubrique (« RWY » masqué, chiffre seul).
+- **31R / 31L, 13L / 13R** (demandé) : `rwyDes(q)` = piste principale 31R / 13L par défaut ; 31L / 13R si un NOTAM en vigueur ferme
+  la 13L/31R (`rwyMainClosed` : texte « RWY 13L/31R … CLSD/CLOSED »). Affiché dans la pastille, la carte (avec l'explication principale /
+  secondaire) et les tuiles. L'ADS-B du relais ne donne pas la position latérale : pas de lecture directe L / R (il faudrait ajouter lat/lon
+  au relais et les coordonnées des seuils). Testé avec un NOTAM fictif de fermeture.
 - Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
