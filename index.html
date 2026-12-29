@@ -242,7 +242,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not(#adTok),input[type="search"],textarea:not(#ctTxt){text-transform:uppercase}input::placeholder,textarea::placeholder{text-transform:none}
 .pcsel{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 10px}.pcsel button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;display:grid;font:inherit;color:inherit}.pcsel button b{font-size:20px}.pcsel button small{color:var(--mute);font-size:11px}.pcsel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pcsel button.on small{color:#fff}
 .pash{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pash .glink{font-size:13px;padding:6px 10px;cursor:pointer}.pa-fake{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--mute);font-size:13px;background:var(--bg)}.pa-tch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pa-tch .glink{font-size:11.5px;margin:0}.pa-im{padding:10px 12px}
-.pul{margin:0;padding-left:18px}.pul li{margin:5px 0}.rwok{color:#1b7a3a}.rwwarn{color:#b06a00;font-weight:600}.rwbad{color:#c62828;font-weight:700}.ttp{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rwyq.sm{min-width:44px;height:34px;font-size:20px;border-bottom-width:3px}.rwyq.prob{background:transparent;color:inherit;border:1.5px dashed currentColor}
+.rws{display:block;width:100%;max-width:560px;margin:4px auto}.rwsl{margin:0 0 6px}.rwsx{list-style:none;margin:8px 0 0;padding:0}.rwsx li{display:flex;gap:10px;margin:9px 0}.rwsx svg{flex:0 0 34px;width:34px;height:26px}.rwsx div{flex:1;min-width:0}.rwsb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.rwsb button{min-height:46px;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:700 16px/1.1 inherit;font-family:inherit;cursor:pointer}.rwsb button[aria-pressed=true]{border:2px solid var(--acc);background:var(--acc2)}.rwsb small{display:block;font-size:11px;font-weight:600}.rwst{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.rwst td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}.rwst td:first-child{color:var(--mute);width:33%}.rwsn{margin:8px 0}.pul{margin:0;padding-left:18px}.pul li{margin:5px 0}.rwok{color:#1b7a3a}.rwwarn{color:#b06a00;font-weight:600}.rwbad{color:#c62828;font-weight:700}.ttp{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rwyq.sm{min-width:44px;height:34px;font-size:20px;border-bottom-width:3px}.rwyq.prob{background:transparent;color:inherit;border:1.5px dashed currentColor}
 .dlc{padding:12px}.dlr{display:flex;gap:12px;align-items:flex-start;padding:8px 0}.dlk{flex:none;display:inline-grid;place-items:center;min-width:44px;height:36px;border-radius:8px;background:var(--acc);color:#fff;font:700 18px/1 ui-monospace,monospace}
 .flh{padding:12px}.flr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line,#ddd)}.flh .btn.sm{flex:none;margin-top:6px}
 .rwyc{padding:12px}.rwyh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.rwyq{display:inline-grid;place-items:center;min-width:64px;height:48px;padding:0 8px;border-radius:10px;background:#111;color:#fff;font:700 28px/1 ui-monospace,monospace;letter-spacing:1px;border-bottom:4px solid #ffd400}.rwyq.off{opacity:.45}.rwyt{font-weight:700;font-size:17px}.rwyf{margin-top:6px;opacity:.8}
@@ -1933,7 +1933,7 @@ const THEMES=[["Référentiels",[["postes","Postes & avions","Type, immatriculat
 const THEMES_HID=[["Gros porteurs",[["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"]]]],HIDK=new Set(["an124","b77w","a380"]);
 /* explicatif affiché en haut de chaque rubrique (masqué pendant une recherche) */
 const HELP={
- piste:"<b>Pistes de LFML.</b> Piste en service (vue sur l’ADS-B ou déduite du vent), vent de face et de travers sur chaque piste d’après le METAR, et pourquoi la piste change de sens. Indication : la tour et l’ATIS font foi.",
+ piste:"<b>Pistes de LFML.</b> Piste en service (vue sur l’ADS-B ou déduite du vent), schéma (seuils, PAPI, ILS, feux, distances), vent de face et de travers sur chaque piste d’après le METAR, et pourquoi la piste change de sens. Indication : la tour et l’ATIS font foi.",
  cartes:"<b>Cartes officielles de l'AIP</b> pour LFML : départs (SID), arrivées (STAR), approches (IAC), cartes d'aérodrome, et SUP AIP repérés dans les NOTAM. Les cartes en images s'ouvrent dans l'appli, les autres dans Safari (PDF du SIA du cycle en vigueur).",
  proc:"<b>Procédures et plans.</b> Rangés par thème, protégés par le code du MUA. Tape un mot (LVP, APU, 21, flyco) pour chercher dans le titre et le texte. Touche une fiche : l'essentiel « À retenir » en haut, les plans s'ouvrent en grand comme les fiches MUA.",
  postes:"<b>Postes & avions.</b> Un seul champ : un type (A321, CRJ1000, B77W) donne dimensions, code, postes possibles par typologie (AMS / MUA) et vols du jour ; une immatriculation donne l'avion puis son type ; un poste (5B) donne ses limites, les types étudiés et sa fiche MUA.",
@@ -2653,24 +2653,106 @@ function rwyWind(){if(!WX.metar)return null;const w=/(\d{3}|VRB)(\d{2,3})(?:G(\d
   const kt=+w[2],g=w[3]?+w[3]:null;if(w[1]==="VRB")return {vrb:true,kt,g};const dir=+w[1];
   const comp=h=>{const a=(dir-h)*Math.PI/180;return {face:Math.round(kt*Math.cos(a)),trav:Math.round(Math.abs(kt*Math.sin(a))),gt:g?Math.round(Math.abs(g*Math.sin(a))):null,gf:g?Math.round(g*Math.cos(a)):null}};
   return {dir,kt,g,r31:comp(310),r13:comp(130)}}
+/* Schéma des pistes (29 déc. 2026, demandé). Toutes les valeurs : AIP France AD 2 LFML.12, .13, .14, .19 (page du 26 NOV 2026, incluse dans le
+   cycle 2613) recoupées avec la carte ADC 01 (29 OCT 2026). x = mètres le long de l'axe depuis l'extrémité physique côté 13L, calculés avec
+   les coordonnées AIP ; seule la position des PAPI est relevée sur le dessin de la carte (l'AIP ne donne pas leur distance au seuil).
+   d = sens (1 : vers la droite), s = début de piste, t = seuil d'atterrissage, dist = [TORA, TODA, ASDA, LDA].
+   À CHAQUE CYCLE AIRAC : recontrôler puis changer RWS_CYCLE (sinon avertissement jaune). */
+const RWS_CYCLE="2613";
+const RWS={
+  "13L":{r:0,d:1,s:0,t:340,mag:131,vrai:"134,47",dist:[3500,3500,3500,3160],papi:[757,-1,"3,0° (5,2 %)",58],ils:["ML","110.3","CAT III","3°","40X",3780,659],app:["CAT II-III",420],pre:280,alt:"seuil 9 ft · décalé 8 ft",
+    axe:"3 160 m, un feu tous les 15 m, blanc puis rouge",tdz:"oui, sur 900 m",note:"Au décollage, 60 m de plus sont utilisables avant le début normal de la piste : ils sont déjà comptés dans les 3 500 m."},
+  "31R":{r:0,d:-1,s:3500,t:2840,mag:311,vrai:"314,47",dist:[3440,3500,3440,2780],papi:[2540,1,"4,0° (7,0 %)",64],ils:["MPV","111.15","CAT I","4°","48Y",-94,2555],app:["CAT I",900],pre:660,alt:"seuil 70 ft · décalé 52 ft",
+    axe:"2 780 m, un feu tous les 15 m, blanc",tdz:"feux simples blancs",cwy:60,note:"Les distances s'arrêtent 60 m avant le bout physique de la piste."},
+  "13R":{r:1,d:1,s:1000,t:1000,mag:132,vrai:"135,47",dist:[2370,2370,2370,2370],papi:[1367,-1,"3,0° (5,2 %)",64],ils:["MCE","108.3","CAT I","3°","20X",3541,1305],app:null,pre:0,alt:"seuil 8 ft",axe:null,tdz:null},
+  "31L":{r:1,d:-1,s:3370,t:3265,mag:312,vrai:"315,47",dist:[2370,2670,2370,2265],papi:[2951,1,"4,0° (7,0 %)",64],ils:null,app:null,pre:105,alt:"seuil 64 ft · décalé 61 ft",axe:null,tdz:"feux simples blancs",cwy:300}};
+/* Travaux ILS 13L : SUP AIP 245/26 (4 janv. – 31 déc. 2027), phases activées par NOTAM « SUP 245/26 : PHASE n ACTIVE ». off = ILS hors service. */
+const RWS_SUP={"1":{t:"piste 13L / 31R fermée, on utilise la 13R / 31L. Exceptions : décollages IFR qui ont besoin de la longueur, 13R / 31L inutilisable, LVP. Travaux de jour, hors week-ends et jours fériés",off:[],alt:1},
+  "2":{t:"ILS 13L hors service",off:["13L"]},"3":{t:"piste 13L / 31R fermée, ILS 13L et ILS 31R hors service",off:["13L","31R"],alt:1},
+  "4":{t:"ILS 13L hors service (réglages). ILS 31R : pas d'atterrissage automatique",off:["13L"]},"5":{t:"ILS 13L utilisable en CAT I seulement. ILS 31R : pas d'atterrissage automatique",off:[]}};
+let RWSEL=null;const rwsCut=t=>t.length>220?t.slice(0,220).replace(/\s+\S*$/,"")+"…":t;
+const rwsM=n=>String(n).replace(/\B(?=(\d{3})+$)/g,"\u00a0");
+function rwsNotams(){if(!NT.list)return null;const now=Date.now();return NT.list.map(n=>({n,s:Date.parse(n.start)||0,e:/PERM/i.test(n.end||"")?9e15:Date.parse(n.end)||9e15,k:(n.q||"").slice(1,3),x:String(n.text||"").toUpperCase()}))
+  .filter(o=>o.e>now&&o.s<now+14*864e5&&!/^[OPSA]/.test(o.k)&&(/^(I|L[^X]|MR|MD|MT|MU|MS|MW)/.test(o.k)||/\bILS\b|\bPAPI\b|\bRWY\b|SUP 245\/26/.test(o.x)))
+  .map(o=>{const m=/245\/26\s*:?\s*PHASE\s*(\d)(?:\s*(BIS))?\s*ACTIVE/.exec(o.x);return {...o,on:o.s<=now,ph:m&&!m[2]?m[1]:null}}).sort((a,b)=>a.s-b.s)}
+function rwsIlsOff(q,N){return (N||[]).some(o=>o.on&&((o.ph&&RWS_SUP[o.ph]&&RWS_SUP[o.ph].off.includes(q))||(/^I/.test(o.k)&&/^(AS|AU)$/.test((o.n.q||"").slice(3,5))&&o.x.includes(q))))}
+const rwsPapi=(x,y,v)=>[0,1,2,3].map(i=>`<rect x="${(x-11+i*5.7).toFixed(1)}" y="${y-2.5}" width="5" height="5" fill="${i<2?"#e53935":"#fff"}" stroke="var(--ink)" stroke-width=".8"/>`).join("");
+const rwsGp=(x,y,off)=>`<path d="M${x.toFixed(1)} ${y-6}l6 11h-12z" fill="${off?"none":"var(--acc)"}" stroke="var(--acc)" stroke-width="1.4"/>${off?rwsX(x,y):""}`;
+const rwsLoc=(x,y,off)=>`<path d="M${x.toFixed(1)} ${y-9}v18" stroke="var(--acc)" stroke-width="4"/>${off?rwsX(x,y):""}`;
+const rwsX=(x,y)=>`<path d="M${(x-7).toFixed(1)} ${y-7}l14 14m0 -14l-14 14" stroke="#e53935" stroke-width="2.6"/>`;
+function rwsSchema(on,src,N){const X=m=>16+(m+100)*.0838,Y=[80,176],out=[];
+  const strip=(r,a,b)=>{const y=Y[r],act=on&&RWS[on].r===r,xa=X(a),xb=X(b);let h=act?`<rect x="${(xa-3).toFixed(1)}" y="${y-12}" width="${(xb-xa+6).toFixed(1)}" height="24" rx="4" fill="none" stroke="var(--acc)" stroke-width="3"${src==="adsb"?"":' stroke-dasharray="7 4"'}/>`:"";
+    h+=`<rect x="${xa.toFixed(1)}" y="${y-9}" width="${(xb-xa).toFixed(1)}" height="18" fill="${act?"#23252e":"#7b7e8b"}"/>`;
+    for(let m=a+60;m<b;m+=180){const yel=act&&(RWS[on].d>0?m>b-600:m<a+600);h+=[-6.5,6.5].map(k=>`<circle cx="${X(m).toFixed(1)}" cy="${y+k}" r="1.3" fill="${yel?"#ffd400":"#fff"}"/>`).join("")}
+    return h};
+  out.push(strip(0,0,3500),strip(1,1000,3370));
+  Object.entries(RWS).forEach(([q,o])=>{const y=Y[o.r],act=q===on,off=rwsIlsOff(q,N);let h="";
+    if(o.app)for(let k=0;k<=o.app[1];k+=60)h+=`<circle cx="${X(o.t-o.d*k).toFixed(1)}" cy="${y}" r="${k%300?1.7:2.6}" fill="#ff9800"/>`;
+    if(o.cwy){const e=o.d<0?(o.r?1000:o.cwy):0;h+=`<rect x="${X(e-o.cwy).toFixed(1)}" y="${y-14}" width="${(X(e)-X(e-o.cwy)).toFixed(1)}" height="28" fill="none" stroke="var(--ink)" stroke-dasharray="3 2"/>`}
+    h+=`<path d="M${X(o.t).toFixed(1)} ${y-10}v20" stroke="#22c55e" stroke-width="4"/>`+rwsPapi(X(o.papi[0]),y+o.papi[1]*20);
+    if(o.ils)h+=rwsGp(X(o.ils[6]),y+(o.papi[1]>0?35:22),off)+rwsLoc(X(o.ils[5]),y,off);
+    const bx=q==="13L"?X(0):q==="13R"?X(700)-46:X(o.s)-42,by=q==="13R"?y-12:y-42;
+    h+=`<rect x="${bx.toFixed(1)}" y="${by}" width="42" height="24" rx="5" fill="${act?"#111":"var(--card)"}" stroke="${act?"#ffd400":"var(--mute)"}" stroke-width="${act?2.5:1}"/><text x="${(bx+21).toFixed(1)}" y="${by+17.5}" text-anchor="middle" font-size="16" font-weight="800" fill="${act?"#fff":"var(--ink)"}">${q}</text>`;
+    out.push(`<g${on&&!act?' opacity=".6"':""}>${h}</g>`)});
+  if(on){const o=RWS[on],y=Y[o.r],c=X(o.r?2050:1650),a=c-o.d*34,b=c+o.d*34;out.push(`<path d="M${a.toFixed(1)} ${y}H${(b-o.d*8).toFixed(1)}" stroke="#ffd400" stroke-width="5"/><path d="M${b.toFixed(1)} ${y}l${-o.d*13} -8v16z" fill="#ffd400"/>`)}
+  return `<svg class="rws" viewBox="0 0 360 236" role="img" aria-label="Schéma des pistes de Marseille : 13L / 31R (3 500 m) côté aérogares, 13R / 31L (2 370 m) au sud-ouest.${on?` QFU mis en évidence : ${on}.`:""}">
+    <text x="170" y="15" text-anchor="middle" font-size="15" fill="var(--mute)">▲ côté aérogares</text>
+    <g transform="translate(338 22) rotate(-134.5)" stroke="var(--ink)" fill="var(--ink)"><path d="M-11 0H7" stroke-width="2"/><path d="M13 0l-8 -5v10z" stroke="none"/></g><text x="316" y="17" font-size="15" font-weight="700" fill="var(--ink)">N</text>
+    ${out.join("")}
+    <text x="${X(1650).toFixed(1)}" y="112" text-anchor="middle" font-size="15" fill="var(--ink)">3 500 × 45 m</text><text x="${X(2100).toFixed(1)}" y="208" text-anchor="middle" font-size="15" fill="var(--ink)">2 370 × 45 m</text>
+    <text x="180" y="230" text-anchor="middle" font-size="15" fill="var(--mute)">Longueurs à l’échelle, écart agrandi</text></svg>`}
+function rwsDist(q){const o=RWS[q],lo=q==="31L"?700:o.r?1000:0,hi=o.r?3370:3500,X=m=>8+(m-lo)*344/(hi-lo),bar=(a,b)=>[Math.min(a,b),Math.max(a,b)];
+  const pa=o.r?1000:0,pb=o.r?3370:3500,rows=["TORA","TODA","ASDA","LDA"].map((n,i)=>{const st=n==="LDA"?o.t:o.s,[a,b]=bar(st,st+o.d*o.dist[i]),y=44+i*29;
+    return `<rect x="${X(a).toFixed(1)}" y="${y}" width="${(X(b)-X(a)).toFixed(1)}" height="23" rx="4" fill="${n==="LDA"?"var(--card)":"var(--acc2)"}" stroke="var(--acc)" stroke-width="1.4"/><text x="${((X(a)+X(b))/2).toFixed(1)}" y="${y+16.5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${o.d<0?"← ":""}${n} ${rwsM(o.dist[i])} m${o.d>0?" →":""}</text>`}).join("");
+  return `<svg class="rws" viewBox="0 0 360 162" role="img" aria-label="Distances déclarées ${q} : TORA ${o.dist[0]} m, TODA ${o.dist[1]} m, ASDA ${o.dist[2]} m, LDA ${o.dist[3]} m">
+    <rect x="${X(pa).toFixed(1)}" y="10" width="${(X(pb)-X(pa)).toFixed(1)}" height="20" fill="#23252e" stroke="var(--mute)"/>${o.cwy?`<rect x="${X(o.r?700:0).toFixed(1)}" y="7" width="${(X(o.r?1000:60)-X(o.r?700:0)).toFixed(1)}" height="26" fill="none" stroke="var(--ink)" stroke-dasharray="3 2"/>`:""}
+    <path d="M${X(o.t).toFixed(1)} 6v28" stroke="#22c55e" stroke-width="4"/><path d="M${X(o.t).toFixed(1)} 34V154" stroke="#22c55e" stroke-dasharray="2 4"/>
+    <text x="${X((pa+pb)/2).toFixed(1)}" y="25" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${o.d<0?"← ":""}${q}${o.d>0?" →":""}</text>${rows}</svg>`}
+function rwsCard(){const R=rwyNow(),D=rwyDes(R.q),on=D&&RWS[D.d]?D.d:null,N=rwsNotams(),q=RWSEL||on||"13L",o=RWS[q],cyc=airacCycles(1)[0].id,off=rwsIlsOff(q,N);
+  const fd=ms=>new Date(ms).toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"UTC"}),altNow=(N||[]).find(x=>x.on&&x.ph&&RWS_SUP[x.ph]&&RWS_SUP[x.ph].alt);
+  const ic=s=>`<svg viewBox="0 0 34 26" aria-hidden="true">${s}</svg>`,ex=(s,t,d)=>`<li>${ic(s)}<div><b>${t}</b> ${d}</div></li>`,row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+  const nt=N===null?`<p class="sub">NOTAM en attente : état réel des équipements non vérifié.</p>`:!N.length?`<p class="sub">Aucun NOTAM reçu sur les pistes, ILS, PAPI ou feux pour les 14 prochains jours.</p>`
+    :N.map(x=>`<div class="rwsn"><span class="tag${x.on?" on":""}">${x.on?"en vigueur":"dès le "+fd(x.s)}${x.e<9e14?" · jusqu’au "+fd(x.e):""}</span> <b>${esc(x.n.id)}</b> : ${x.ph&&RWS_SUP[x.ph]?`travaux ILS 13L, phase ${x.ph} (SUP AIP 245/26) : ${RWS_SUP[x.ph].t}.`:/^TRIGGER/.test(x.x)&&x.x.includes("245/26")?"travaux de remplacement de l’ILS 13L (SUP AIP 245/26), par phases activées par NOTAM.":esc(rwsCut(ntFr(x.n.text)))}</div>`).join("")+`<p class="sub">Certains NOTAM ne valent qu’à certaines heures : détail dans la rubrique NOTAM.</p>`;
+  return `<div class="card"><h2>Schéma des pistes</h2>
+  <p class="rwsl">${on?`En service : <b>${on}</b> (${R.src==="adsb"?"observée, trait plein":"probable d’après le vent, trait pointillé"}). La flèche jaune donne le sens des avions.`:"Piste en service inconnue : rien n’est mis en évidence."}</p>
+  ${altNow&&!D?.alt?`<p class="wxa warn">Travaux, phase ${altNow.ph} : la <b>13R / 31L</b> peut être en service à la place aux heures de travaux. Vérifie avec la tour ou l’ATIS.</p>`:""}
+  ${cyc!==RWS_CYCLE?`<p class="wxa warn">Données vérifiées au cycle AIRAC ${RWS_CYCLE} ; le cycle ${cyc} est en vigueur. À revérifier dans l’AIP.</p>`:""}
+  ${rwsSchema(on,R.src,N)}
+  <ul class="rwsx">${ex('<rect y="5" width="34" height="16" fill="#23252e"/><path d="M12 3v20" stroke="#22c55e" stroke-width="5"/>',"Seuil.","Début de la partie où l’avion peut se poser, marqué par des feux verts. S’il est <b>décalé</b>, on se pose plus loin : 340 m en 13L, 660 m en 31R, 105 m en 31L. Pas de décalage en 13R.")}
+   ${ex(rwsPapi(17,13),"PAPI.","4 feux à gauche de la piste. 2 rouges et 2 blancs : bonne pente. Plus de rouges : trop bas. Plus de blancs : trop haut. Pente 3° en 13, 4° en 31.")}
+   ${ex(rwsLoc(6,13)+rwsGp(23,13),"ILS.","Guidage radio jusqu’à la piste. Barre = <b>localizer</b> (axe, placé au bout opposé), triangle = <b>glide</b> (pente). 13L en CAT III (très faible visibilité), 31R et 13R en CAT I. <b>Pas d’ILS en 31L.</b>")}
+   ${ex([4,11,18,25,31].map(x=>`<circle cx="${x}" cy="13" r="2.6" fill="#ff9800"/>`).join(""),"Rampe d’approche.","Feux avant le seuil pour trouver la piste : 420 m en 13L, 900 m en 31R. Aucune en 13R ni 31L, seulement des feux à éclats.")}
+   ${ex('<rect y="4" width="34" height="18" fill="#23252e"/>'+[4,12].map(x=>`<circle cx="${x}" cy="7" r="2" fill="#fff"/><circle cx="${x}" cy="19" r="2" fill="#fff"/>`).join("")+[21,29].map(x=>`<circle cx="${x}" cy="7" r="2" fill="#ffd400"/><circle cx="${x}" cy="19" r="2" fill="#ffd400"/>`).join(""),"Balisage de bord.","Feux tous les 60 m : blancs, puis jaunes sur les 600 derniers mètres, rouges au bout. (Dessin : un point sur trois.)")}
+   ${ex('<rect x="3" y="4" width="28" height="18" fill="none" stroke="var(--ink)" stroke-dasharray="3 2"/>',"Prolongement dégagé (CWY).","Zone sans obstacle après la piste. L’avion peut la survoler en montée, pas y rouler : 60 m en 31R, 300 m en 31L.")}</ul></div>
+  <div class="card"><h2>Distances et équipements</h2><div class="rwsb" role="group" aria-label="Choisir le QFU">${Object.keys(RWS).map(k=>`<button data-rwsel="${k}" aria-pressed="${k===q}">${k}${k===on?"<small>en cours</small>":""}</button>`).join("")}</div>
+  ${rwsDist(q)}<p class="sub">Trait vert : seuil d’atterrissage.${o.note?" "+o.note:""}</p>
+  <ul class="pul"><li><b>TORA</b> : longueur pour rouler au décollage.</li><li><b>TODA</b> : TORA + prolongement dégagé.</li><li><b>ASDA</b> : longueur pour accélérer puis s’arrêter si on renonce.</li><li><b>LDA</b> : longueur pour se poser et s’arrêter, depuis le seuil.</li></ul>
+  <table class="rwst">${row("QFU",`${o.mag}° magnétique · ${o.vrai}° vrai`)}${row("ILS",o.ils?`${o.ils[2]} · ${o.ils[0]} ${o.ils[1]} MHz · pente ${o.ils[3]} · DME ${o.ils[4]}${off?' · <b class="rwbad">hors service (NOTAM)</b>':""}`:"aucun")}${row("PAPI",`${o.papi[2]} · MEHT ${o.papi[3]} ft`)}
+   ${row("Approche",o.app?`rampe ${o.app[0]}, ${o.app[1]} m`:"pas de rampe, feux à éclats")}${row("Avant le seuil",o.pre?`feux verts sur ${o.pre} m`:"sans objet (seuil non décalé)")}${row("Axe",o.axe||"rien d’indiqué dans l’AIP")}${row("Zone de toucher",o.tdz||"rien d’indiqué dans l’AIP")}${row("Altitude",o.alt)}</table>
+  <p class="sub"><b>MEHT</b> : hauteur minimale des yeux du pilote au-dessus du seuil quand le PAPI indique la bonne pente.</p></div>
+  <div class="card"><h2>NOTAM sur ces équipements</h2>${nt}
+  <details class="more"><summary>Sources et points non confirmés</summary><p class="sub">AIP France, AD 2 LFML.12, .13, .14 et .19 (page du 26 nov. 2026, cycle ${RWS_CYCLE}), carte ADC 01 du 29 oct. 2026 et SUP AIP 245/26.</p>
+   <ul class="pul"><li><b>PAPI</b> : l’AIP ne donne pas leur distance au seuil. Position lue sur le dessin de la carte.</li><li><b>Seuil 13L</b> : le tableau AD 2.12 et la carte ADC donnent deux points séparés de 60 m. Le schéma suit les distances déclarées.</li><li><b>Feux à éclats 13R et 31L</b> : écrits « Fé / RWY FLG » dans AD 2.14, alors que la carte ADC indique « NIL » (aucune rampe d’approche).</li><li><b>Axe et zone de toucher</b> : une case vide dans l’AIP est affichée « rien d’indiqué », pas « absent ».</li><li><b>État réel</b> des feux et ILS : seuls les NOTAM, la tour et l’ATIS le donnent.</li></ul>
+   <a class="glink" href="${aipChart("ADC_01").url}" target="_blank" rel="noopener">Carte ADC officielle ↗</a></details></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rwsel]");if(!b)return;const y=scrollY;RWSEL=b.dataset.rwsel;render();scrollTo(0,y)});
 function pisteView(){trafficLoad();wxLoad();notamLoad();const W=rwyWind();
   const cell=(q,c)=>{if(!c)return "";const f=c.face,arr=f<0;return `<tr><td><b>${q}</b></td><td class="${arr?(-f>5?"rwbad":"rwwarn"):"rwok"}">${arr?"arrière "+(-f):"face "+f} kt${c.gf!=null&&c.gf<0&&!arr?` (arrière ${-c.gf} en rafale)`:""}</td><td class="${c.trav>15||(c.gt||0)>20?"rwwarn":""}">${c.trav} kt${c.gt!=null?` (rafales ${c.gt})`:""}</td></tr>`};
   const vent=!W?`<div class="sub">METAR en cours de chargement…</div>`:W.vrb?`<div class="sub">Vent variable ${W.kt} kt${W.g?` rafales ${W.g}`:""} : pas de sens imposé par le vent, la tour choisit.</div>`
     :`<table class="ftab"><tr><th>QFU</th><th>Vent de face / arrière</th><th>Travers</th></tr>${cell("31 (31R / 31L)",W.r31)}${cell("13 (13L / 13R)",W.r13)}</table>
       <div class="sub">METAR : vent ${String(W.dir).padStart(3,"0")}° / ${W.kt} kt${W.g?` rafales ${W.g} kt`:""} · axe des pistes ≈ 310° / 130°. Composantes calculées par l’appli, arrondies.</div>`;
   const li=a=>`<ul class="pul">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
-  return rwyCard()+`<div class="card"><h2>Vent sur chaque piste</h2>${vent}</div>
+  return rwyCard()+rwsCard()+`<div class="card"><h2>Vent sur chaque piste</h2>${vent}</div>
   <div class="card"><h2>Pourquoi la piste change de sens</h2>${li([
     "Un avion <b>décolle et atterrit face au vent</b> : vitesse par rapport au sol plus faible, distances plus courtes, meilleure tenue de l’avion.",
     "Le <b>vent arrière</b> n’est accepté que faible. Règle OACI pour garder une piste choisie pour le bruit : pas plus de <b>5 kt de vent arrière</b> ni <b>15 kt de travers</b>, rafales comprises. Au-delà, on « retourne » la piste.",
     "À Marseille, les pistes sont orientées nord-ouest / sud-est : <b>vent de nord-ouest (mistral) → QFU 31</b>, <b>vent de sud-est (vent de mer, souvent avec la pluie) → QFU 13</b>.",
     "Par <b>vent faible</b>, la tour garde en général le sens en cours, ou la <b>piste préférentielle de nuit</b> (23 h – 6 h : arrivées 13, départs 31 si vent ≤ 5 kt).",
-    "Autres raisons d’un changement : travaux ou NOTAM (piste, ILS), faible visibilité (approche ILS : 13L ou 31R), trafic. <b>C’est la tour qui décide</b> et l’annonce à l’ATIS (125.355)."])}</div>
+    "Autres raisons d’un changement : travaux ou NOTAM (piste, ILS), faible visibilité (seule la 13L a un ILS CAT III), trafic. <b>C’est la tour qui décide</b> et l’annonce à l’ATIS (125.355)."])}</div>
   <div class="card"><h2>Ce que ça change pour nous</h2>${li([
     "Les <b>départs (SID)</b> et les <b>arrivées</b> changent : temps de roulage et horaires d’arrivée au poste différents.",
     "<b>Essais moteurs</b> en puissance : la zone dépend du QFU (voir la tuile Essais moteurs).",
     "<b>Décollage 31L interdit</b> si le travers dépasse <b>12 kt sur piste mouillée</b> (rafales comprises).",
-    "Piste principale <b>13L / 31R</b> : 3 500 × 45 m, ILS dans les deux sens. Piste <b>13R / 31L</b> : 2 370 × 45 m."])}
+    "Piste principale <b>13L / 31R</b> : 3 500 × 45 m, ILS dans les deux sens. Piste <b>13R / 31L</b> : 2 370 × 45 m, ILS en 13R seulement."])}
   <div class="pash"><span class="glink" role="button" tabindex="0" data-go="sid">Tour et fréquences</span><span class="glink" role="button" tabindex="0" data-go="lfml">Aérodrome LFML</span><span class="glink" role="button" tabindex="0" data-go="cartes">Cartes AIP</span></div></div>`}
 function towerView(q){if(sidHit(q).length)return sidView(q);
   trafficLoad();wxLoad();return `${rwyCard()}<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${aipCard("sid","Cartes SID officielles")}${sidView("")}<h3 class="sech">Arrivées (STAR)</h3>${aipCard("star","Cartes STAR officielles")}`}

@@ -41,7 +41,20 @@
 - **« DL43 » = code retard** (précision de Raph : il cherchait le retard DL 43, pas le vol Delta) : `dlCodes` / `dlCard` reconnaissent
   « DL43 », « DL 43/12 », « DL4312 », « retard 43 » → carte du ou des codes (AHM 730) en tête de « Tout » (score 12), de toute rubrique
   (« Aussi trouvé ailleurs ») et de l'ETA (le vol Delta n'y est alors pas proposé ; dans « Tout » il reste plus bas).
-- Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
+- **Schéma des pistes** (demandé ; `rwsCard`, en tête de `pisteView` après `rwyCard`) : `rwsSchema` (SVG des 4 QFU : seuils, PAPI, LOC / GP,
+  rampes, feux de bord, CWY ; QFU de `rwyNow` / `rwyDes` en évidence, trait plein = observé, pointillé = probable, rien si inconnu), légende
+  expliquée, `rwsDist` (TORA / TODA / ASDA / LDA du QFU choisi, boutons `data-rwsel`, `RWSEL`), tableau d'équipements, NOTAM concernés
+  (`rwsNotams`, en vigueur ou sous 14 jours), « Sources et points non confirmés ». Données `RWS` : AIP AD 2 LFML.12 / .13 / .14 / .19 (page du
+  26/11/2026, incluse dans le cycle 2613) + carte ADC 01 du 29/10/2026. **À chaque AIRAC** : recontrôler `RWS` puis changer `RWS_CYCLE` (sinon
+  avertissement jaune). L'eAIP et les SUP du SIA se téléchargent par curl (`FR-AD-2.LFML-fr-FR.html`, `lf_sup_a_2026_245_fr.pdf`).
+  Non confirmé : distance PAPI / seuil (lue sur le dessin) ; THR 13L décalé de 60 m entre AD 2.12 et l'ADC ; feux à éclats 13R / 31L (NIL sur l'ADC).
+- **Travaux ILS 13L, SUP AIP 245/26 (4 janv. – 31 déc. 2027)** : `RWS_SUP` = effet de chaque phase, lue dans le NOTAM « PHASE n ACTIVE » ; ILS
+  barré en rouge s'il est hors service. Phase 1 (dès le 4 janv., NOTAM A8502/26, lun–ven 06–17 Z) : 13L / 31R fermée sauf exceptions.
+- Corrigé dans Pistes : la 13R a aussi un ILS (CAT I), seule la 13L est en CAT III.
+- **À décider avec Raph** : (1) `rwyMainClosed` ne reconnaît pas « PHASE 1 ACTIVE » (ni les horaires D) des NOTAM) : pastille et `rwyCard`
+  resteront sur 31R / 13L pendant les travaux, le schéma affiche seulement un avertissement ; (2) écarts avec l'AIP vus ailleurs, non modifiés :
+  `lfmlView` (TODA 31R = 3 500 et non 3 440, ILS 13R absent, déclinaison 3° E et non 2°), `FREQ` (Tour 133.105, aux. 123.730, etc.),
+  axe du vent `rwyWind` 310 / 130 alors que l'axe vrai est 314 / 134.
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
 - Cycle 2613 (24/12/2026) comparé au 2612 sur l'eAIP : plan des postes APDC 01 et les 7 cartes SID **identiques** (mêmes fichiers).
