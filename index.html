@@ -2089,17 +2089,20 @@ function miniSet(on){const n=$("#bnav");n.classList.toggle("mini",on);const b=n.
 $("#bnav").addEventListener("focusin",e=>{if(e.target.matches(":focus-visible"))miniSet(false)});
 /* Étiquettes qui coulissent (29 déc. 2026, demandé) : pendant le défilement, celles proches du bas de l'écran sont décalées à gauche et celles
    qui passent sous l'en-tête à droite. Donc tout glisse vers la droite en descendant, vers la gauche en remontant. k (0 à 1) monte pendant le
-   geste et retombe à l'arrêt : au repos, rien n'est décalé. Propriété CSS « translate » (n'écrase pas les transform existants). */
+   geste et retombe à l'arrêt : au repos, rien n'est décalé.
+   Adouci en v222 (« l'impression d'être ivre ») : amplitude D divisée par deux, et chaque étiquette rejoint sa place avec un retard (o.x, 170 ms)
+   pour qu'un défilement rapide ne la fasse pas filer. Propriété CSS « translate » (n'écrase pas les transform existants). */
 {const SEL="#out .msec>h2,#out .tile,#out .vcard,#out .mcard,#out .lvpchip",rm=matchMedia("(prefers-reduced-motion:reduce)");
   let L=null,k=0,raf=0,last=0,prev=0,n=0,t0=0,top=0;
-  const measure=()=>{const y=scrollY;top=document.querySelector("header").getBoundingClientRect().bottom;L=[...document.querySelectorAll(SEL)].map(e=>{const b=e.getBoundingClientRect();return {e,a:b.top+y,h:b.height,on:false}}).filter(o=>o.h)};
+  const measure=()=>{const y=scrollY;top=document.querySelector("header").getBoundingClientRect().bottom;L=[...document.querySelectorAll(SEL)].map(e=>{const b=e.getBoundingClientRect();return {e,a:b.top+y,h:b.height,on:!!e.style.translate,x:null}}).filter(o=>o.h)};
   const clear=()=>{(L||[]).forEach(o=>{if(o.on){o.e.style.translate="";o.e.style.opacity="";o.on=false}})};
-  const frame=t=>{raf=0;const dt=Math.min(50,t-t0||16);t0=t;const moving=performance.now()-last<130&&!EDIT;k+=((moving?1:0)-k)*(1-Math.exp(-dt/(moving?70:110)));
-    if(!moving&&k<.01){k=0;n=0;clear();return}
+  const frame=t=>{raf=0;const dt=Math.min(50,t-t0||16);t0=t;const moving=performance.now()-last<130&&!EDIT;k+=((moving?1:0)-k)*(1-Math.exp(-dt/(moving?180:200)));
+    if(!moving&&k<.02){k=0;n=0;clear();return}
     if(!L){measure()}
-    const H=innerHeight,y=scrollY,Z=H*.36,D=Math.min(130,innerWidth*.3);
-    for(const o of L){const a=o.a-y,b=a+o.h;let q=0;if(b>top-40&&a<H+40){const lo=(H-a)/Z,hi=(b-top)/Math.min(o.h,160);if(lo<1)q=-((1-Math.max(0,lo))**1.6);else if(hi<1)q=(1-Math.max(0,hi))**1.6}
-      if(q){o.e.style.translate=(q*D*k).toFixed(1)+"px 0";o.e.style.opacity=(1-Math.abs(q)*.55*k).toFixed(2);o.on=true}else if(o.on){o.e.style.translate="";o.e.style.opacity="";o.on=false}}
+    const H=innerHeight,y=scrollY,Z=H*.36,D=Math.min(60,innerWidth*.15),s=1-Math.exp(-dt/170);
+    for(const o of L){const a=o.a-y,b=a+o.h;let q=0;if(b>top-40&&a<H+40){const lo=(H-a)/Z,hi=(b-top)/Math.min(o.h,160);if(lo<1)q=-((1-Math.max(0,lo))**1.6);else if(hi<1)q=(1-Math.max(0,hi))**1.6}else o.x=a>=H+40?-1:1;
+      if(o.x===null)o.x=q;else if(b>top-40&&a<H+40){o.x+=(q-o.x)*s;q=Math.abs(o.x)<.01?0:o.x}
+      if(q){o.e.style.translate=(q*D*k).toFixed(1)+"px 0";o.e.style.opacity=(1-Math.abs(q)*.35*k).toFixed(2);o.on=true}else if(o.on){o.e.style.translate="";o.e.style.opacity="";o.on=false}}
     raf=requestAnimationFrame(frame)};
   addEventListener("scroll",()=>{const now=performance.now(),d=Math.abs(scrollY-prev);prev=scrollY;if(!fxOn()||rm.matches||EDIT||Date.now()<($("#bnav")._quiet||0))return;
     n=now-last<130?n+1:1;last=now;if(n<2||!d||raf)return;L=null;t0=now;raf=requestAnimationFrame(frame)},{passive:true});
