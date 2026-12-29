@@ -71,6 +71,9 @@
   jamais pour ce qui est déjà à l'écran au moment du rendu ; 3. **fond dégradé fixe** (`body::before`, couleur `--acc`) sous des cartes
   translucides (`#out` seulement). Réglages → Affichage → « Effets au défilement » (`coa-fx`, `html[data-fx=off]`) ; animations coupées aussi par
   « réduire les animations ». Testé sous Chrome (390 / 320 / 820 px) ; fluidité sur iPhone à confirmer par Raph.
+  **Étiquettes qui coulissent** (v221, demandé) : titres de section, tuiles, lignes, cartes de vol et MUA, `.lvpchip` glissent avec le doigt, vers la
+  droite en descendant et vers la gauche en remontant (propriété `translate` + opacité, bas de l'écran = décalé à gauche, sous l'en-tête = à droite) ;
+  tout se remet en place à l'arrêt (`k`). `main{overflow-x:clip}` évite le défilement horizontal. `.vcard` n'est plus dans `.rv`.
 - **À voir plus tard** : regrouper Avions / Codes avion / Postes par code avec « Postes & avions », selon l'usage réel (rien décidé).
 - Rien n'attend Raph. À suivre : chaque nouveau NOTAM de phase (vérifier que la pastille suit), et `RWS` au cycle 2701 (21 janv. 2027).
 
