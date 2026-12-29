@@ -10,6 +10,12 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
+## POINT DU 29 DÉC. 2026
+- **ETA depuis une ED : couleur selon le retard** (demandé) : nouveau champ facultatif « Heure prévue STA (Z) » (`cSta`, `CALC.sta`,
+  filtre hh:mm). Retard = ETA − STA (passage minuit géré, ±12 h) : vert `ok` < 30 min (ou en avance), orange `wn` 30–59 min, rouge `bd`
+  ≥ 1 h (clair et sombre), ligne « ✓ / ⚠ Retard 40 min sur l'heure prévue ». Sans STA : vert comme avant. Testé 390 / 320 px.
+- Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
+
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
 - Cycle 2613 (24/12/2026) comparé au 2612 sur l'eAIP : plan des postes APDC 01 et les 7 cartes SID **identiques** (mêmes fichiers).
   `AIP_IMG_CYCLE` passé à "2613" (plus d'avertissement jaune). Prochain contrôle programmé le 21 janv. 2027 (cycle 2701).

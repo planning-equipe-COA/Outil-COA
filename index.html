@@ -451,6 +451,13 @@ html[data-nav=menu] nav#tabs{display:none}
 .ckeys .btn{font-size:20px;padding:12px 0}
 .cout{margin-top:10px;font-size:18px}
 /* ETA depuis une ED : résultat en vert (demandé le 23 nov. 2026) */
+#cEta.wn{background:#fff3e0;border:1.5px solid #e08a00;border-radius:12px;padding:10px 12px;color:#5c3500}#cEta.wn b{color:#a35a00;font-size:1.15em}#cEta.wn .sub{color:#7a4a10}#cEta.wn .tag{background:#e08a00;color:#fff}
+#cEta.bd{background:#fdecec;border:1.5px solid #d32f2f;border-radius:12px;padding:10px 12px;color:#5f1212}#cEta.bd b{color:#b71c1c;font-size:1.15em}#cEta.bd .sub{color:#7a2a2a}#cEta.bd .tag{background:#d32f2f;color:#fff}
+#cEta .etad{margin-top:6px;font-size:.95em}
+html[data-theme=dark] #cEta.wn{background:#33230a;border-color:#f0a030;color:#ffe2b8}html[data-theme=dark] #cEta.wn b{color:#ffb84d}html[data-theme=dark] #cEta.wn .sub{color:#e8c48f}
+html[data-theme=dark] #cEta.bd{background:#3a1414;border-color:#ef5350;color:#ffd5d5}html[data-theme=dark] #cEta.bd b{color:#ff7b7b}html[data-theme=dark] #cEta.bd .sub{color:#f0a8a8}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) #cEta.wn{background:#33230a;border-color:#f0a030;color:#ffe2b8}html:not([data-theme=light]) #cEta.wn b{color:#ffb84d}html:not([data-theme=light]) #cEta.wn .sub{color:#e8c48f}
+ html:not([data-theme=light]) #cEta.bd{background:#3a1414;border-color:#ef5350;color:#ffd5d5}html:not([data-theme=light]) #cEta.bd b{color:#ff7b7b}html:not([data-theme=light]) #cEta.bd .sub{color:#f0a8a8}}
 #cEta.ok{background:#e6f6ec;border:1.5px solid #2e9e5b;border-radius:12px;padding:10px 12px;color:#14532d}
 #cEta.ok b{color:#1b7a43;font-size:1.15em}
 #cEta.ok .sub{color:#2f6b45}
@@ -2337,7 +2344,7 @@ function apTable(q,limit){
 const MRS_AL="Aegean Airlines|A3|AEE|AEGEAN;Aer Lingus|EI|EIN|SHAMROCK;Air Algérie|AH|DAH|AIR ALGERIE;Air Arabia Maroc|3O|MAC|;Air Corsica|XK|CCM|CORSICA;Air France|AF|AFR|AIRFRANS;Air Nostrum|YW|ANE|AIR NOSTRUM;Air Transat|TS|TSC|TRANSAT;Austrian Airlines|OS|AUA|AUSTRIAN;British Airways|BA|BAW|SPEEDBIRD;Brussels Airlines|SN|BEL|BEELINE;Shanghai Airlines|FM|CSH|SHANGHAI AIR;Corsair|SS|CRL|CORSAIR;easyJet (codes U2 et EZ)|U2|EZY|EASY;easyJet Europe|EC|EJU|ALPINE;El Al|LY|ELY|ELAL;Ethiopian Airlines|ET|ETH|ETHIOPIAN;Eurowings|EW|EWG|EUROWINGS;flynas|XY|KNE|NAS EXPRESS;Iberia|IB|IBE|IBERIA;ITA Airways|AZ|ITY|ITARROW;KLM|KL|KLM|KLM;Lufthansa|LH|DLH|LUFTHANSA;Nouvelair|BJ|LBT|NOUVELAIR;Pegasus|PC|PGT|SUNTURK;Royal Air Maroc|AT|RAM|ROYALAIR MAROC;Ryanair|FR|RYR|RYANAIR;Ryanair UK|RK|RUK|;SAS|SK|SAS|SCANDINAVIAN;Sky Express|GQ|SEH|AIR CRETE;Swiss|LX|SWR|SWISS;TAP Air Portugal|TP|TAP|AIR PORTUGAL;Transavia France|TO|TVF|FRENCH SUN;Transavia|HV|TRA|TRANSAVIA;Tunisair|TU|TAR|TUNAIR;Turkish Airlines|TK|THY|TURKISH;Twin Jet|T7|TJT|TWINJET;Twin Jet fret|ITI||;United Airlines|UA|UAL|UNITED;Volotea|V7|VOE|VOLOTEA;Vueling|VY|VLG|VUELING;ASL Airlines France (fret)|5O|FPO|FRENCH POST;DHL – European Air Transport (fret)|QY|BCS|EUROTRANS;Swiftair (fret)|WT|SWT|SWIFT".split(";").map(x=>x.split("|"));
 const MRS_HANDLER={BA:"Aviapartner",V7:"Aviapartner",TU:"Aviapartner",LH:"Aviapartner",FR:"Aviapartner",IB:"Aviapartner",YW:"Aviapartner",TP:"Aviapartner",BJ:"Aviapartner",A3:"Aviapartner",T7:"Aviapartner",PC:"Aviapartner",AH:"Alyzia",TO:"Alyzia",AT:"Alyzia",SS:"Alyzia",EZ:"Alyzia",U2:"Alyzia",ET:"Alyzia",XK:"Alyzia",EC:"Alyzia",LX:"Aviapartner",SN:"Aviapartner",AZ:"Aviapartner",OS:"Aviapartner",SK:"Aviapartner",EI:"Aviapartner",LY:"Aviapartner",TS:"Aviapartner",UA:"Aviapartner",XY:"Aviapartner","3O":"Aviapartner",GQ:"Aviapartner",RK:"Aviapartner","5O":"Aviapartner",QY:"Aviapartner",WT:"Aviapartner",AF:"Air France",EW:"Onet",TK:"Alyzia",VY:"Aviapartner",ITI:"Aviapartner",KL:"Passage Air France · coordo Aviapartner",FM:"Passage Air France · coordo Alyzia"}; /* donné par Raph le 21/11/2026. Particularité MRS : passage (passagers) et coordination (piste) peuvent être chez deux assistants différents (ex. KLM : passage AF, coordo Aviapartner). */
 /* ---------- Calculs : calculatrice, heure Z ↔ heure de Marseille, durée entre deux heures, heure + durée ---------- */
-const CALC={expr:"",res:"",utc:"",loc:"",dur1:"",dur2:"",add1:"",add2:"",eap:"",eed:"",eft:"",open:new Set(["tz"])};
+const CALC={expr:"",res:"",utc:"",loc:"",dur1:"",dur2:"",add1:"",add2:"",eap:"",eed:"",eft:"",sta:"",open:new Set(["tz"])};
 /* calculatrice sans eval : + − × ÷ %, parenthèses, virgule ou point */
 function calcEval(src){
   const t=String(src).replace(/,/g,".").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").match(/\d+(?:\.\d*)?|\.\d+|[-+*/%()]/g)||[];
@@ -2372,7 +2379,7 @@ function calcView(only){
     <div class="cgrid"><label>Heure Z (UTC)${inp("cUtc","ex. 14:30","numeric",CALC.utc)}</label><label>Heure de Marseille${inp("cLoc","ex. 15:30","numeric",CALC.loc)}</label></div><div id="cTz" class="cout"></div>`)+
   box("eta","Heure d'arrivée à Marseille","ETA depuis l'ED d'une escale",`<p class="sub">À partir de l'ED (heure de départ estimée, en Z) d'une escale : ETA à Marseille avec le temps de vol estimé porte à porte, ou celui de la compagnie si tu le connais.</p>
     <div class="cgrid"><label>Escale de départ${inp("cEap","ex. ORY ou LFPO","text",CALC.eap)}</label><label>ED (Z)${inp("cEed","ex. 14:20","numeric",CALC.eed)}</label></div>
-    <label>Temps de vol connu (facultatif)${inp("cEft","ex. 1:20 ou 80","numeric",CALC.eft)}</label><div id="cEta" class="cout"></div>`)+
+    <div class="cgrid"><label>Temps de vol connu (facultatif)${inp("cEft","ex. 1:20 ou 80","numeric",CALC.eft)}</label><label>Heure prévue STA (Z, facultatif)${inp("cSta","ex. 16:05","numeric",CALC.sta)}</label></div><div id="cEta" class="cout"></div>`)+
   box("dur","Durée entre deux heures","Temps d'escale, passe minuit",`<p class="sub">Exemple : temps d'escale entre l'arrivée et le départ. Passe minuit tout seul.</p><div class="cgrid"><label>Première heure${inp("cD1","ex. 06:45","numeric",CALC.dur1)}</label><label>Deuxième heure${inp("cD2","ex. 09:10","numeric",CALC.dur2)}</label></div><div id="cDur" class="cout"></div>`)+
   box("add","Heure + durée","Départ + temps de vol = arrivée",`<p class="sub">Exemple : heure de départ + temps de vol = heure d'arrivée. Durée en minutes (95) ou en h:mm (1:35).</p><div class="cgrid"><label>Heure${inp("cA1","ex. 22:30","numeric",CALC.add1)}</label><label>+ durée${inp("cA2","ex. 1:35","numeric",CALC.add2)}</label></div><div id="cAdd" class="cout"></div>`)+calcBox;
 }
@@ -2391,7 +2398,7 @@ function bindCalc(){
   const tz=(src,dst,sign)=>{const v=$(src).value;CALC.utc="";CALC.loc="";CALC[src==="#cUtc"?"utc":"loc"]=v;const m=parseHM(v);$(dst).value=m==null?"":fmtHM((m+sign*off+1440)%1440);tzOut()};
   $("#cUtc").oninput=()=>tz("#cUtc","#cLoc",1);$("#cLoc").oninput=()=>tz("#cLoc","#cUtc",-1);
   if(CALC.utc)tz("#cUtc","#cLoc",1);else if(CALC.loc)tz("#cLoc","#cUtc",-1);
-  const eta=()=>{CALC.eap=$("#cEap").value;CALC.eed=$("#cEed").value;CALC.eft=$("#cEft").value;const out=$("#cEta");out.classList.remove("ok");
+  const eta=()=>{CALC.eap=$("#cEap").value;CALC.eed=$("#cEed").value;CALC.eft=$("#cEft").value;CALC.sta=$("#cSta").value;const out=$("#cEta");out.classList.remove("ok","wn","bd");
     const c=CALC.eap.trim().toUpperCase(),ed=parseHM(CALC.eed),ftv=String(CALC.eft).trim();
     if(!c||ed==null){out.textContent="";return}
     const ap=loaded===true?AP.find(r=>r[0]===c||r[1]===c):null;const fi=ap&&flightInfo(ap[7],ap[8]);
@@ -2400,9 +2407,12 @@ function bindCalc(){
     const ft=own!=null?own:fi?fi.back:null;if(ft==null){out.innerHTML='<span class="sub">Escale trop proche pour estimer : indique le temps de vol.</span>';return}
     const z=ed+ft,d=new Date();d.setUTCHours(0,0,0,0);const tz=parisOffset(new Date(d.getTime()+z*60e3)),l=z+tz;
     const tag=m=>m>=1440?' <span class="tag">lendemain</span>':"";
-    out.classList.add("ok");out.innerHTML=`ETA Marseille <b>${fmtHM(((z%1440)+1440)%1440)} Z</b>${tag(z)} · <b>${fmtHM(((l%1440)+1440)%1440)}</b> heure de Marseille${tag(l)}
-      <div class="sub">${ap?esc(ap[3]||ap[2])+" ("+esc(ap[0]||ap[1])+") → MRS · ":""}temps de vol ${own!=null?"indiqué":"estimé porte à porte"} ${hm(ft)}${own==null&&fi?" · "+fi.d.toLocaleString("fr")+" km":""}</div>`};
-  ["#cEap","#cEed","#cEft"].forEach(id=>$(id).oninput=eta);eta();
+    const sta=parseHM(CALC.sta);let dl=null;if(sta!=null){dl=((((z-sta)%1440)+1440)%1440);if(dl>720)dl-=1440}
+    out.classList.add(dl==null||dl<30?"ok":dl<60?"wn":"bd");
+    const mn=m=>m<60?m+" min":hm(m),dtx=dl==null?"":dl<0?`En avance de <b>${mn(-dl)}</b>`:dl===0?"<b>À l’heure</b>":`Retard <b>${mn(dl)}</b>`;
+    out.innerHTML=`ETA Marseille <b>${fmtHM(((z%1440)+1440)%1440)} Z</b>${tag(z)} · <b>${fmtHM(((l%1440)+1440)%1440)}</b> heure de Marseille${tag(l)}
+      <div class="sub">${ap?esc(ap[3]||ap[2])+" ("+esc(ap[0]||ap[1])+") → MRS · ":""}temps de vol ${own!=null?"indiqué":"estimé porte à porte"} ${hm(ft)}${own==null&&fi?" · "+fi.d.toLocaleString("fr")+" km":""}${sta!=null?" · STA "+fmtHM(sta)+" Z":""}</div>${dl!=null?`<div class="etad">${dl<30?"✓ ":"⚠ "}${dtx} sur l’heure prévue</div>`:""}`};
+  ["#cEap","#cEed","#cEft","#cSta"].forEach(id=>$(id).oninput=eta);eta();
   const dur=()=>{CALC.dur1=$("#cD1").value;CALC.dur2=$("#cD2").value;const a=parseHM(CALC.dur1),b=parseHM(CALC.dur2);
     if(a==null||b==null){$("#cDur").textContent="";return}const d=(b-a+1440)%1440;
     $("#cDur").innerHTML=`<b>${Math.floor(d/60)} h ${String(d%60).padStart(2,"0")}</b> · ${d} min${b<a?' <span class="tag">fin le lendemain</span>':""}`};
@@ -3842,7 +3852,7 @@ function urgBar(){let b=document.getElementById("urgBar");const L=urgItems(),sig
 /* Saisies limitées (20 déc. 2026, demandé : « plus de 6 chiffres dans ED (Z) ») : heures hh:mm = 4 chiffres et « : » ; durées idem ;
    codes escale = 3 ou 4 lettres (IATA / OACI) ; nombres décimaux = chiffres + une virgule (6 caractères) ; téléphones = chiffres, espaces,
    +, points (20 caractères). En capture : passe avant les calculs. */
-const FILT_ID={cUtc:"hm",cLoc:"hm",cEed:"hm",cD1:"hm",cD2:"hm",cA1:"hm",cEft:"dur",cA2:"dur",cEap:"apt"};
+const FILT_ID={cUtc:"hm",cLoc:"hm",cEed:"hm",cD1:"hm",cD2:"hm",cA1:"hm",cEft:"dur",cSta:"hm",cA2:"dur",cEap:"apt"};
 function filtKind(t){return FILT_ID[t.id]||(t.type==="search"?"":t.inputMode==="decimal"?"dec":t.inputMode==="tel"?"tel":"")}
 /* hmOk (21 déc. 2026, signalé : « 1080 » accepté dans ED) : on refuse le chiffre qui rendrait l'heure impossible, comme parseHM la lit
    (HMM ou HHMM, ou H:MM / HH:MM ; heures 0–23, minutes 0–59). Durée sans « : » = minutes (pas de limite) ; avec « : », même règle. */
