@@ -76,6 +76,8 @@
   tout se remet en place à l'arrêt (`k`). `main{overflow-x:clip}` évite le défilement horizontal. `.vcard` n'est plus dans `.rv`.
   **Adouci** (v222, Raph : « l'impression d'être ivre ») : amplitude `D` 60 px au plus (au lieu de 130), départ et retour plus lents (`k` 180 / 200 ms),
   chaque étiquette suit avec un retard (`o.x`, 170 ms), fondu réduit (.35). Réglages à changer là si « plus fort » / « plus doux ».
+  **Encore adouci** (v223, demandé) : seuls les **titres de section** de l'accueil coulissent (`SEL`), 45 px au plus ; tuiles, lignes, cartes de vol
+  et MUA restent immobiles. Le reste des effets (bulle, vignettes, fond) est inchangé.
 - **À voir plus tard** : regrouper Avions / Codes avion / Postes par code avec « Postes & avions », selon l'usage réel (rien décidé).
 - Rien n'attend Raph. À suivre : chaque nouveau NOTAM de phase (vérifier que la pastille suit), et `RWS` au cycle 2701 (21 janv. 2027).
 
