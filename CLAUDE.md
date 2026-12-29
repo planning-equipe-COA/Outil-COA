@@ -57,7 +57,7 @@
   prévoit le SUP. Limite : jours fériés non gérés (aucun en semaine d'ici le 19 mars). Testé sur 14 cas (dates simulées, vrais NOTAM).
 - **Écarts avec l'AIP corrigés** (cycle 2613) : `lfmlView` (TODA 31R 3 500, TODA 31L 2 670, ILS 13R, déclinaison 3° E), `FREQ` et rappels (Tour
   133.105 aux. 123.730, 124.355, 132.305, 127.730 / 129.480, 132.955), axe vrai 314 / 134 dans `rwyWind`, `qfuProb` et `rwyObs`.
-- **Accueil réorganisé** (v218, maquette validée par Raph le 29/12 : « je te suis sur tous les points ») : ordre `THEMES` = **En direct, Plateforme
+- **Accueil réorganisé** (v218-219, maquette validée par Raph le 29/12 : « je te suis sur tous les points ») : ordre `THEMES` = **En direct, Plateforme
   MRS, Référentiels, Outils, Codes et langage** (remplace « référentiels d'abord » du 21/11). `SECT` = couleur (clair / sombre), icône, `list`, `fold` par
   section. Titres 21 px dans `.msec > h2 > button[data-fold]` : toucher = plier / ouvrir, choix gardé (`coa-fold`) ; Outils et Codes pliés au
   départ, avec le nom de leurs rubriques sous le titre et une pastille `.mdot` si une alerte est dedans. Référentiels, Outils, Codes = listes
