@@ -419,8 +419,21 @@ button.u-act{padding:0;font:inherit;cursor:pointer}.u-act.done{color:#1e7b34;bor
 /* page d'accueil : tuiles par thème */
 .home h2{margin:16px 2px 8px}
 .home h2:first-child{margin-top:4px}
+.home>h2{font-size:20px;font-weight:800;text-transform:none;letter-spacing:-.01em;color:var(--ink);margin:26px 2px 10px}
+.msec,.mtheme{--c:var(--cl,var(--acc))}@media (prefers-color-scheme:dark){html:not([data-theme=light]) :is(.msec,.mtheme){--c:var(--cd,var(--acc))}}html[data-theme=dark] :is(.msec,.mtheme){--c:var(--cd,var(--acc))}
+.home .msec{margin-top:26px;border-top:3px solid var(--c)}.home .msec h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:0 2px;min-height:52px;font-size:21px;line-height:1.2;font-weight:800;text-transform:none;letter-spacing:-.01em;color:var(--ink)}
+.msec h2 svg{flex:0 0 24px;width:24px;height:24px;color:var(--c)}.mht{flex:1;min-width:0;text-align:left}.mhb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+.mhb em{font-style:normal;font-size:14px;font-weight:600;color:var(--mute)}.msec h2 .mch{flex-basis:20px;width:20px;height:20px;color:var(--mute);transition:transform .2s}.mhb[aria-expanded=true] .mch{transform:rotate(180deg)}
+.mht small{display:none;font-size:12.5px;font-weight:400;letter-spacing:0;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.mhb[aria-expanded=false] .mht small{display:block}
+.mdot{display:none;flex:0 0 11px;height:11px;border-radius:50%;background:#e5a000}.mdot.u{background:#e5484d}.mhb[aria-expanded=false] .mdot{display:block}
+.tiles[hidden]{display:none!important}.msec .tile .ti{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tiles.mlist{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.mlist .tile{display:grid;grid-template-columns:38px minmax(0,1fr) 10px;column-gap:12px;row-gap:1px;width:100%;min-height:58px;padding:9px 14px 9px 12px;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;align-items:center}
+.mlist .tile:first-child{border-top:0}.mlist .tile .ti{grid-row:1/3}.mlist .tile b{align-self:end}.mlist .tile small{grid-column:2;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mlist .tile::after{content:"›";grid-column:3;grid-row:1/3;font-size:22px;color:var(--mute)}
+.home .mlist .tile.alert,.home .mlist .tile.urg-seen{animation:none;box-shadow:inset 4px 0 0 rgb(var(--ac,229,72,77))}
+@media (prefers-reduced-motion:reduce){.mch{transition:none}}
+@media (min-width:760px){.tiles.mlist{display:grid;grid-template-columns:1fr 1fr;gap:0}.mlist .tile:nth-child(2){border-top:0}.mlist .tile:nth-child(even){border-left:1px solid var(--line)}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-@media (max-width:360px){.tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:360px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;min-height:112px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:transform .12s,border-color .12s}
 .tile:active{transform:scale(.97)}
 .tile:hover{border-color:var(--acc)}
@@ -437,7 +450,7 @@ html[data-nav=menu] nav#tabs{display:none}
 #menu{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(60px + env(safe-area-inset-top)) 12px 24px}
 #menu.hide{display:none}
 #menu .card{max-width:460px;margin:0 auto}
-.mtheme{margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);font-weight:700}
+.mtheme{display:flex;align-items:center;gap:8px;margin:18px 0 6px;padding-top:8px;border-top:2px solid var(--c);font-size:17px;color:var(--ink);font-weight:800}.mtheme svg{width:20px;height:20px;color:var(--c)}
 .mitem{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;padding:9px 10px;cursor:pointer}
 .mitem:hover,.mitem.on{background:var(--acc2)}
 .mitem small{display:block;color:var(--mute);font-size:12px}
@@ -1924,12 +1937,22 @@ function hl(text,q){const t=esc(text);if(!q)return t;const n=norm(text);const i=
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
-const THEMES=[["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["rdn","Barres d'arrêt A·B·C·D","Nouvelles passerelles : repère par type d'avion"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
-  ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
+const THEMES=[["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
   ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["cartes","Cartes AIP","SID, STAR, approches, aérodrome, SUP AIP"],["piste","Pistes","Piste en service, vent sur chaque piste, pourquoi elle change"],["sid","Tour","Fréquences, téléphones, départs (SID)"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
+  ["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["rdn","Barres d'arrêt A·B·C·D","Nouvelles passerelles : repère par type d'avion"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","Décoder un message","ASM, SSM, MVT, SAM / SRM / SLC…"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"],["grf","État de piste (GRF)","RWYCC 0 à 6, SNOWTAM"],["sslia","Catégories SSLIA","Niveau incendie requis par avion"],["imp","Codes IMP (cargo)","RFL, RCM, AVI, PER, lithium…"],["sts","STS/ plan de vol","MEDEVAC, HOSP, HEAD, SAR…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
+/* Sections de l'accueil (29 déc. 2026, validé par Raph) : une couleur (clair, sombre) et une icône par section, titre à toucher pour plier.
+   list = lignes au lieu de tuiles ; fold = pliée au départ. Le choix plié / ouvert est gardé sur le téléphone (coa-fold). */
+const SECT={"En direct":{c:["#0f766e","#5fd0c5"],i:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'},"Plateforme MRS":{c:["#1d63c4","#7db3ff"],i:'<path d="M8 21 10 3h4l2 18z"/><path d="M12 6v2M12 11v2M12 16v2"/>'},
+  "Référentiels":{c:["#5b3fa8","#a58cf0"],i:'<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5"/>',list:1},"Outils":{c:["#475569","#b3c0d1"],i:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h1M14.5 12h1M8.5 16h1M14.5 16h1"/>',list:1,fold:1},
+  "Codes et langage":{c:["#9d2463","#f28abf"],i:'<path d="M8 6 3 12l5 6M16 6l5 6-5 6"/>',list:1,fold:1}};
+const sectVar=t=>SECT[t]?`--cl:${SECT[t].c[0]};--cd:${SECT[t].c[1]}`:"",sectIco=t=>SECT[t]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SECT[t].i}</svg>`:"";
+function foldGet(){try{return JSON.parse(store("coa-fold")||"{}")||{}}catch(e){return {}}}
+const isFold=t=>{const f=foldGet();return t in f?!!f[t]:!!(SECT[t]&&SECT[t].fold)};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fold]");if(!b)return;const t=b.dataset.fold,f=foldGet(),g=b.closest(".msec").querySelector(".tiles"),open=b.getAttribute("aria-expanded")!=="true";
+  f[t]=!open;store("coa-fold",JSON.stringify(f));b.setAttribute("aria-expanded",open);g.hidden=!open});
 const THEMES_HID=[["Gros porteurs",[["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"]]]],HIDK=new Set(["an124","b77w","a380"]);
 /* explicatif affiché en haut de chaque rubrique (masqué pendant une recherche) */
 const HELP={
@@ -1993,7 +2016,7 @@ const myHidden=()=>new Set(layGet().hide||[]);
 function myBnav(){let b;try{b=JSON.parse(store("coa-bnav")||"null")}catch(e){}b=(Array.isArray(b)&&b.length===3&&b.every(k=>RUB[k]))?b:BDEF;
   const ic=Object.fromEntries(BNAV.map(x=>[x[0],x[2]]));return [BNAV[0],...b.map(k=>[k,BSHORT[k]||tabName(k),ic[k]||null]),BNAV[BNAV.length-1]]}
 const tabName=k=>{for(const [,it] of [...THEMES,...THEMES_HID])for(const [kk,l] of it)if(kk===k)return l;return ""};
-function openMenu(){const hid=myHidden();$("#menuList").innerHTML=[...myThemes().map(([t,it])=>[t,it.filter(([k])=>!hid.has(k))]).filter(([,it])=>it.length),THEMES.find(([t])=>t==="Recherche globale")].map(([t,it])=>`<div class="mtheme">${t}</div>`+it.map(([k,l,d])=>`<button class="mitem${k===tab?" on":""}" data-k="${k}">${l}<small>${d}</small></button>`).join("")).join("");$("#menu").classList.remove("hide")}
+function openMenu(){const hid=myHidden();$("#menuList").innerHTML=[...myThemes().map(([t,it])=>[t,it.filter(([k])=>!hid.has(k))]).filter(([,it])=>it.length),THEMES.find(([t])=>t==="Recherche globale")].map(([t,it])=>`<div class="mtheme" style="${sectVar(t)}">${sectIco(t)}${t}</div>`+it.map(([k,l,d])=>`<button class="mitem${k===tab?" on":""}" data-k="${k}">${l}<small>${d}</small></button>`).join("")).join("");$("#menu").classList.remove("hide")}
 $("#menuBtn").onclick=openMenu;
 /* barre d'onglets en bas (passe design du 22 nov. 2026) : 4 rubriques les plus utilisées + « Rubriques » (menu par thème) */
 const BNAV=[["home","Accueil",'<path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>'],["vols","Vols",null],["wx","Météo",null],["mua","MUA",null],["more","Rubriques",'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>']];
@@ -2098,28 +2121,30 @@ function favsView(){
 }
 let EDIT=false,PREV_TAB="home";
 function homeView(){
-  volsLoad();notamLoad();trafficLoad();
+  volsLoad();notamLoad();trafficLoad();omLoad();
   const extra=Object.assign({mua:MUA.sheets?`${MUA.sheets.length} fiches de postes`:"Fiches de postes (code)",ct:MUA.annu?"Annuaire COA et mes numéros":"Assistants, services, portes"},liveTiles());
   const ico=k=>`<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]||""}</svg></span>`;
   const hid=myHidden(),th=myThemes();
   const noTall=new Set(),wide=new Set(),isTall=k=>!EDIT&&extra["_t_"+k]&&!noTall.has(k);
-  const tile=([k,l,d])=>`<button class="tile${isTall(k)?" tall":""}${wide.has(k)?" wide":""}${EDIT?"":k==="lvp"&&lvpInForce()?" alert urg":bdotOn(k)?(alertUrgent(k)?" alert urg":" alert"):alertUrgent(k)?" urg-seen":""}" data-go="${k}" data-k="${k}">${ico(k)}<b>${l}</b>${isTall(k)?extra["_t_"+k]:`<small>${extra[k]||d}</small>`}${EDIT?`<i class="tdel" data-hide="${k}" role="button" aria-label="Masquer ${esc(l)}">−</i>`:""}</button>`;
+  const tile=([k,l,d],li)=>`<button class="tile${!li&&isTall(k)?" tall":""}${!li&&wide.has(k)?" wide":""}${EDIT?"":k==="lvp"&&lvpInForce()?" alert urg":bdotOn(k)?(alertUrgent(k)?" alert urg":" alert"):alertUrgent(k)?" urg-seen":""}" data-go="${k}" data-k="${k}">${ico(k)}<b>${l}</b>${!li&&isTall(k)?extra["_t_"+k]:`<small>${extra[k]||d}</small>`}${EDIT?`<i class="tdel" data-hide="${k}" role="button" aria-label="Masquer ${esc(l)}">−</i>`:""}</button>`;
   const themes=th.map(([t,it],ti)=>{const items=it.filter(([k])=>k!=="home"&&k!=="all"&&!hid.has(k));if(!items.length&&!EDIT)return "";
     const mv=EDIT?`<span class="thmv"><button data-tmv="${ti}" data-d="-1"${ti?"":" disabled"} aria-label="Monter le thème">↑</button><button data-tmv="${ti}" data-d="1"${ti<th.length-1?"":" disabled"} aria-label="Descendre le thème">↓</button></span>`:"";
-    {const tl=items.filter(([k])=>isTall(k));if((items.length+tl.length)%2&&tl.length)noTall.add(tl[tl.length-1][0])}
+    const S=SECT[t]||{},list=!EDIT&&!!S.list;
+    if(!list){const tl=items.filter(([k])=>isTall(k));if((items.length+tl.length)%2&&tl.length)noTall.add(tl[tl.length-1][0])}
     /* nombre impair de cases : la dernière tuile prend toute la largeur (sur téléphone) au lieu de laisser une case vide (3 déc. 2026) */
-    if(!EDIT){const n=items.length+items.filter(([k])=>isTall(k)).length,last=[...items].reverse().find(([k])=>!isTall(k));if(n%2&&last)wide.add(last[0])}
-    return `<h2>${t}${t==="En direct"?'<i class="live" title="Mis à jour en continu"></i>':""}${mv}</h2><div class="tiles" data-th="${esc(t)}">${items.map(tile).join("")}${EDIT&&!items.length?'<div class="tempty">Glisse une rubrique ici</div>':""}</div>`}).join("");
+    if(!EDIT&&!list){const n=items.length+items.filter(([k])=>isTall(k)).length,last=[...items].reverse().find(([k])=>!isTall(k));if(n%2&&last)wide.add(last[0])}
+    const live=t==="En direct"?'<i class="live" title="Mis à jour en continu"></i>':"",fold=!EDIT&&isFold(t),al=items.some(([k])=>alertUrgent(k)||(k==="lvp"&&lvpInForce()))?2:items.some(([k])=>bdotOn(k))?1:0;
+    return `<section class="msec" style="${sectVar(t)}"><h2>${EDIT?`${sectIco(t)}<span class="mht">${t}</span>${mv}`:`<button class="mhb" data-fold="${esc(t)}" aria-expanded="${!fold}">${sectIco(t)}<span class="mht">${t}${live}<small>${items.map(([,l])=>l).join(" · ")}</small></span>${al?`<i class="mdot${al>1?" u":""}" role="img" aria-label="Alerte dans cette section"></i>`:""}<em>${items.length}</em><svg class="mch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`}</h2><div class="tiles${list?" mlist":""}" data-th="${esc(t)}"${fold?" hidden":""}>${items.map(x=>tile(x,list)).join("")}${EDIT&&!items.length?'<div class="tempty">Glisse une rubrique ici</div>':""}</div></section>`}).join("");
   const masked=EDIT&&hid.size?`<h2>Rubriques masquées</h2><div class="tiles hidden-tiles">${[...hid].filter(k=>RUB[k]).map(k=>{const [kk,l,d]=RUB[k].r;return `<button class="tile off" data-k="${kk}">${ico(kk)}<b>${l}</b><small>${d}</small><i class="tadd" data-unhide="${kk}" role="button" aria-label="Remettre ${esc(l)}">+</i></button>`}).join("")}</div>`:"";
   const bar=EDIT?`<div class="editbar"><span>Glisse les tuiles pour les ranger · <b>−</b> pour masquer</span><button class="btn p" id="editDone">Terminé</button></div>`:"";
   if(!EDIT&&layGet().compact){const pins=pinList().map(k=>RUB[k].r);
     {const tl=pins.filter(([k])=>isTall(k));if((pins.length+tl.length)%2&&tl.length)noTall.add(tl[tl.length-1][0]);
      const n=pins.length+pins.filter(([k])=>isTall(k)).length,last=[...pins].reverse().find(([k])=>!isTall(k));if(n%2&&last)wide.add(last[0])}
     return `<div class="home compact">${releveCard(false)}${(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')}${notamHealth()}${shiftInfo().auto?"":homeAlerts()}${favsView()}
-      <h2>Mes rubriques</h2><div class="tiles">${pins.map(tile).join("")}</div>
+      <h2>Mes rubriques</h2><div class="tiles">${pins.map(x=>tile(x)).join("")}</div>
       <button class="btn" id="homeAll" style="width:100%;margin-top:12px">${HOME_ALL?"Masquer les autres rubriques":"Toutes les rubriques"}</button>${HOME_ALL?themes:""}
       <button class="btn perso-open" data-perso style="margin-top:14px">Accueil compact · changer</button></div>`}
-  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')+notamHealth():homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${lvpCard(false)}${givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
+  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')+notamHealth():homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${shiftInfo().auto?"":lvpCard(false)+givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
     (EDIT?"":`<button class="btn perso-open" id="editStart">Ranger l'accueil</button><p class="sub" style="text-align:center;margin-top:0">ou appui long sur une tuile</p>`)+"</div>";
 }
 function homeLayoutFromDom(){const th=myThemes(),L=layGet();
@@ -3432,7 +3457,7 @@ function liveTiles(){const o={};
   try{const R=rwyNow();if(R.q)o.sid=`Piste ${rwyDes(R.q).d} ${R.src==="adsb"?"(observée)":"(probable)"} · fréquences, SID`}catch(e){}
   o._t_postes=`<div class="tt"><div class="pa-fake">Type, immat ou poste…</div><div class="ttn">A321 · F-HBXA · 5B</div><div class="pa-tch"><span class="glink" role="button" data-go="pcode">Par code</span><span class="glink" role="button" data-go="agposte">Poste AG</span><span class="glink" role="button" data-go="gros">Gros porteurs</span></div></div>`;
   if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const soon=[...dep,...arr].filter(v=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=now+2*3600e3).length;
-    const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
+    const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
   if(WX.metar){const w=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));o.wx=esc([w.wind&&"Vent "+w.wind.replace(/ \(de .*\)/,""),w.qnh&&"QNH "+w.qnh.replace(" hPa","")].filter(Boolean).join(" · "))}
   if(WX.metar||WX.taf||OM.h){const t=r=>`Risque <b style="color:${riskCol(r.pct)}">${r.pct} %</b> · ${r.lvl}${r.when?" · "+esc(zfmt(r.when)):""}`;try{o.lvp=t(lvpRisk());const g=givreRisk();o.givre=t(g).replace("Risque",g.label.replace(/^./,c=>c.toUpperCase()))}catch(e){}}
   try{const r=releveData(),n=r.canc.length+r.div.length+r.traffic.length;o.releve=`${esc(r.S.label.replace("Point de situation · ",""))}${n?` · <b style="color:#c62828">${n} annulé${n>1?"s":""}/dérouté${n>1?"s":""}</b>`:""}${r.notes.length?` · ${r.notes.length} note${r.notes.length>1?"s":""}`:""}`}catch(e){}

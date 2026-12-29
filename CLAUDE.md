@@ -57,6 +57,15 @@
   prévoit le SUP. Limite : jours fériés non gérés (aucun en semaine d'ici le 19 mars). Testé sur 14 cas (dates simulées, vrais NOTAM).
 - **Écarts avec l'AIP corrigés** (cycle 2613) : `lfmlView` (TODA 31R 3 500, TODA 31L 2 670, ILS 13R, déclinaison 3° E), `FREQ` et rappels (Tour
   133.105 aux. 123.730, 124.355, 132.305, 127.730 / 129.480, 132.955), axe vrai 314 / 134 dans `rwyWind`, `qfuProb` et `rwyObs`.
+- **Accueil réorganisé** (v218, maquette validée par Raph le 29/12 : « je te suis sur tous les points ») : ordre `THEMES` = **En direct, Plateforme
+  MRS, Référentiels, Outils, Codes et langage** (remplace « référentiels d'abord » du 21/11). `SECT` = couleur (clair / sombre), icône, `list`, `fold` par
+  section. Titres 21 px dans `.msec > h2 > button[data-fold]` : toucher = plier / ouvrir, choix gardé (`coa-fold`) ; Outils et Codes pliés au
+  départ, avec le nom de leurs rubriques sous le titre et une pastille `.mdot` si une alerte est dedans. Référentiels, Outils, Codes = listes
+  (`.mlist`, pas de tuile haute ni large) ; en mode rangement, tout redevient tuiles et rien n'est plié. Couleurs reprises dans le menu Rubriques.
+  Bandes de risque LVP / dégivrage de l'accueil retirées quand le point de situation est affiché (il les contient). Un rangement déjà
+  enregistré (`coa-layout.th`) garde son ordre. 4,6 → 3,6 écrans à 390 px. Les raccourcis des anciennes tuiles hautes de Référentiels
+  (Postes & avions, Postes par code, Barres d'arrêt) ne sont plus sur l'accueil : à remettre si Raph les regrette.
+- **À voir plus tard** : regrouper Avions / Codes avion / Postes par code avec « Postes & avions », selon l'usage réel (rien décidé).
 - Rien n'attend Raph. À suivre : chaque nouveau NOTAM de phase (vérifier que la pastille suit), et `RWS` au cycle 2701 (21 janv. 2027).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
@@ -714,7 +723,7 @@ L'utilisateur échange en français.
 - Consultation seulement (principe de l'appli) : pas de saisie, pas de parking attribué, le GANTT fait foi.
 
 ## Organisation (Raph, 21 nov. 2026)
-- Les **référentiels d'abord** (les plus importants, « à portée de main au cas où ») ; le MUA en fait partie.
+- (Ordre changé le 29 déc. 2026 : « En direct » en premier.) Les **référentiels d'abord** (les plus importants, « à portée de main au cas où ») ; le MUA en fait partie.
   Thèmes : Référentiels (MUA, Aéroports, Compagnies, Avions, Immatriculations) · Escale MRS (Vols du jour, Météo, NOTAM,
   Contacts, Aérodrome) · Outils (Temps de vol, Calculs) · Codes et langage. Barre d'onglets dans le même ordre.
 - Calculs : **masse kg ↔ lb et carburant supprimés** (demande de Raph). Restent calculatrice, heure Z ↔ Marseille
