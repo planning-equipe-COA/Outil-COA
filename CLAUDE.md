@@ -19,6 +19,10 @@
   comptés, « deux sens » signalé). Sinon `qfuProb` (vent du METAR), sinon « selon la tour ». `rwyCard` en tête de la Tour et de Météo ;
   sous-titre de la tuile Tour (`o.sid`) ; rappel nuit 23 h – 6 h (préférentiel arr 13 / dép 31 si vent ≤ 5 kt). « La tour et l'ATIS font
   foi ». Vérifié le 29/12 à 07:10 Z avec le vrai trafic (départ en 31, route 313°).
+- **Pastille « RWY 31 » dans l'en-tête** (demandé, à droite de l'horloge, `#rwyPill`, `rwyPill()` appelé par `clockTick` toutes les 15 s,
+  qui lance aussi `trafficLoad` / `wxLoad` avec leurs délais habituels) : fond noir + liseré jaune = observée (ADS-B), contour pointillé =
+  probable (vent), cachée si inconnue ; toucher = Tour. Le 29/12 vers 07:25 Z, adsb.lol répondait 429 (quota) : la pastille passe alors
+  en « probable » d'après le vent.
 - Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)

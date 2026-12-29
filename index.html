@@ -536,6 +536,10 @@ h1 .ttl.where:active{opacity:.6}
 #clk{background:transparent!important;border:1px solid color-mix(in srgb,var(--clk) 45%,transparent)}
 html[data-theme=dark] #clk{--clk:#6fd39b;--clk2:#1b3328}
 #homeBtn,nav#tabs,#menuBtn,html[data-nav=menu] #menuBtn{display:none!important}
+#rwyPill{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;margin-left:6px;padding:3px 8px;min-width:44px;border-radius:10px;background:#111;color:#fff;border:0;border-bottom:3px solid #ffd400;cursor:pointer;font:inherit}
+#rwyPill small{font-size:9px;font-weight:700;letter-spacing:.06em;opacity:.75}#rwyPill b{font:700 17px/1.05 ui-monospace,monospace}
+#rwyPill.prob{background:transparent;color:var(--txt,inherit);border:1.5px dashed currentColor;border-bottom-width:1.5px}
+@media (max-width:360px){#rwyPill{min-width:38px;padding:2px 6px;margin-left:4px}#rwyPill b{font-size:15px}}
 #gear{margin-left:0!important;border-radius:999px!important}
 #q:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
 main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -622,7 +626,7 @@ html[data-theme=dark] .wxa.danger{background:#3d1a1d;color:#ffb3b3}
 </head>
 <body>
 <header>
-  <h1><span class="ttl">Boîte à outils COA</span> <span id="clk">MRS · LFML</span><button id="homeBtn" class="btn" title="Accueil" aria-label="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button><button id="gear" class="btn" style="margin-left:6px;padding:4px 8px;display:flex" title="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></h1>
+  <h1><span class="ttl">Boîte à outils COA</span> <span id="clk">MRS · LFML</span><button id="rwyPill" type="button" hidden aria-label="Piste en service"></button><button id="homeBtn" class="btn" title="Accueil" aria-label="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button><button id="gear" class="btn" style="margin-left:6px;padding:4px 8px;display:flex" title="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></h1>
   <div class="qwrap"><input id="q" type="search" placeholder="Rechercher : 5B, A321, MRS, LFML, AFR, 93, WCHR…" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button id="micBtn" type="button" class="hide" aria-label="Recherche vocale" title="Recherche vocale"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div>
   <button id="menuBtn" type="button" aria-haspopup="true"><span aria-hidden="true">☰</span><b id="menuCur"></b><span aria-hidden="true">▾</span></button>
   <nav id="tabs"></nav>
@@ -2737,10 +2741,15 @@ function freqView(){return `<div class="wx"><div class="wxh"><b>Fréquences LFML
   ${FREQ.map(([s,cs,f,n])=>`<div class="u-line" style="padding:5px 0;border-bottom:1px solid var(--line)"><div class="u-text"><span><b>${s}</b> <span class="sub">${esc(cs)}</span></span>${n?`<span class="u-note">${esc(n)}</span>`:""}</div><span class="u-tel fqs">${f.split(/\s*\/\s*/).map(x=>`<span>${esc(x)}</span>`).join(" / ")}</span></div>`).join("")}
   <p class="sub">Source : AIP France, AD 2 LFML.18 (AIRAC du 19 mars 2026), toutes H24. Les fréquences peuvent changer à chaque cycle AIRAC : vérifie l'AIP en vigueur sur sia.aviation-civile.gouv.fr. L'ATIS n'existe qu'en radio (pas de version texte publique).</p></div>`}
 /* ---------- Heure UTC / Marseille dans l'en-tête, soleil à LFML ---------- */
+/* Piste en service dans l'en-tête (29 déc. 2026, demandé) : pastille « RWY 31 », pleine = observée (ADS-B), pointillée = probable (vent). */
+function rwyPill(){const b=$("#rwyPill");if(!b)return;if(NOTAM_URL)trafficLoad();wxLoad();let R;try{R=rwyNow()}catch(e){R={}}
+  if(!R.q){b.hidden=true;return}b.hidden=false;b.className=R.src==="adsb"?"obs":"prob";
+  b.innerHTML=`<small>RWY</small><b>${R.q}</b>`;b.title=b.ariaLabel=`Piste en service ${R.q} ${R.src==="adsb"?"(observée sur l’ADS-B)":"(probable d’après le vent)"} : la tour fait foi. Toucher = Tour.`}
+document.addEventListener("click",e=>{if(!e.target.closest("#rwyPill"))return;tab="sid";location.hash="sid";render();scrollTo(0,0)});
 function clockTick(){if(document.hidden)return;const d=new Date(),p=n=>String(n).padStart(2,"0");
   const loc=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).format(d);
   const s=iataSeason(d);
-  const el=$("#clk");if(el){el.innerHTML=`<span>${p(d.getUTCHours())}:${p(d.getUTCMinutes())} Z <span class="l">· ${loc} L</span></span><span class="ssn">${s.name} ${s.code} · GMT+${s.off}</span>`;
+  rwyPill();const el=$("#clk");if(el){el.innerHTML=`<span>${p(d.getUTCHours())}:${p(d.getUTCMinutes())} Z <span class="l">· ${loc} L</span></span><span class="ssn">${s.name} ${s.code} · GMT+${s.off}</span>`;
     el.title=`Heure UTC (Z) et heure locale de Marseille (L). Saison aéronautique IATA ${s.name.toLowerCase()} ${s.code} : Marseille = GMT+${s.off} (été : GMT+2 de fin mars à fin octobre ; hiver : GMT+1).`}}
 /* saison IATA : été (S) du dernier dimanche de mars au dernier samedi d'octobre = heure d'été en France (GMT+2) ;
    hiver (W) le reste de l'année (GMT+1). Code : S26 = été 2026 ; W26 = hiver commencé fin octobre 2026 (jusqu'à fin mars 2027). */
