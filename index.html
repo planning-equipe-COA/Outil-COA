@@ -242,6 +242,7 @@ details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--acc
 input:not([type]):not(#muaCode):not(#adTok),input[type="text"]:not(#muaCode):not(#adTok),input[type="search"],textarea:not(#ctTxt){text-transform:uppercase}input::placeholder,textarea::placeholder{text-transform:none}
 .pcsel{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 10px}.pcsel button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 0;display:grid;font:inherit;color:inherit}.pcsel button b{font-size:20px}.pcsel button small{color:var(--mute);font-size:11px}.pcsel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pcsel button.on small{color:#fff}
 .pash{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pash .glink{font-size:13px;padding:6px 10px;cursor:pointer}.pa-fake{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--mute);font-size:13px;background:var(--bg)}.pa-tch{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pa-tch .glink{font-size:11.5px;margin:0}.pa-im{padding:10px 12px}
+.pul{margin:0;padding-left:18px}.pul li{margin:5px 0}.rwok{color:#1b7a3a}.rwwarn{color:#b06a00;font-weight:600}.rwbad{color:#c62828;font-weight:700}.ttp{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rwyq.sm{min-width:44px;height:34px;font-size:20px;border-bottom-width:3px}.rwyq.prob{background:transparent;color:inherit;border:1.5px dashed currentColor}
 .rwyc{padding:12px}.rwyh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.rwyq{display:inline-grid;place-items:center;min-width:64px;height:48px;padding:0 8px;border-radius:10px;background:#111;color:#fff;font:700 28px/1 ui-monospace,monospace;letter-spacing:1px;border-bottom:4px solid #ffd400}.rwyq.off{opacity:.45}.rwyt{font-weight:700;font-size:17px}.rwyf{margin-top:6px;opacity:.8}
 .rdc{padding:12px}.rdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.rdr{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line,#ddd)}.rdk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111;color:#ffd400;font-size:16px}.rdhit{font-weight:700;background:var(--hl,#fff3a0);border-radius:4px;padding:0 3px}.rdi{margin-top:6px}.rdqr{display:flex;align-items:center;gap:10px;padding:6px 0}.rdq{margin-bottom:10px}.rdl{display:flex;gap:4px}
 .pchead{margin:0 0 4px;font-size:15px}.pcl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pcb{display:grid;justify-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:#111;color:#ffd400;cursor:pointer}.pcb b{font-size:15px}.pcb i{font-style:normal;font-size:10.5px;color:#ddd}.pcl.part .pcb{background:var(--card);color:var(--fg);border:1px dashed var(--line)}.pcl.part .pcb i{color:var(--mute)}
@@ -539,7 +540,8 @@ html[data-theme=dark] #clk{--clk:#6fd39b;--clk2:#1b3328}
 #rwyPill{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;margin-left:6px;padding:3px 8px;min-width:44px;border-radius:10px;background:#111;color:#fff;border:0;border-bottom:3px solid #ffd400;cursor:pointer;font:inherit}
 #rwyPill small{font-size:9px;font-weight:700;letter-spacing:.06em;opacity:.75}#rwyPill b{font:700 17px/1.05 ui-monospace,monospace}
 #rwyPill.prob{background:transparent;color:var(--txt,inherit);border:1.5px dashed currentColor;border-bottom-width:1.5px}
-@media (max-width:360px){#rwyPill{min-width:38px;padding:2px 6px;margin-left:4px}#rwyPill b{font-size:15px}}
+#rwyPill[hidden]{display:none}
+@media (max-width:360px){#rwyPill{min-width:30px;padding:2px 5px;margin-left:3px}#rwyPill small{display:none}#rwyPill b{font-size:15px}}
 #gear{margin-left:0!important;border-radius:999px!important}
 #q:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
 main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -1694,7 +1696,7 @@ function icaoName(c){const m=MRS_AL.find(x=>x[2]===c);if(m)return m[0];const r=l
 async function trafficLoad(force){if(TR.loading||!NOTAM_URL)return;if(!force&&Date.now()-TR.at<120e3)return;TR.loading=true;
   try{const r=await fetch(`${NOTAM_URL}?traffic=1`,{cache:"no-store"}),j=await r.json();if(j.error||!Array.isArray(j.ac))throw new Error(j.error||"pas de données");
     if(TR.data&&j.at!==TR.data.at){TR.prev={};TR.data.ac.forEach(x=>TR.prev[x.id]=x.d)} // distances du relevé précédent : l'avion se rapproche-t-il ?
-    TR.data=j;TR.err=""}catch(e){TR.err=e.message}TR.at=Date.now();TR.loading=false;if(["home","vols","sid","wx"].includes(tab))render();bnavRender()}
+    TR.data=j;TR.err=""}catch(e){TR.err=e.message}TR.at=Date.now();TR.loading=false;if(["home","vols","sid","wx","piste"].includes(tab))render();bnavRender();rwyPill()}
 function trafficLine(){if(!TR.at)return "";const D=TR.data;
   if(TR.err&&(!D||Date.now()-D.at>6*60e3))return `<p class="sub" style="margin:10px 2px">Trafic ADS-B en direct (OpenSky, secours adsb.lol) : indisponible (${esc(TR.err)}).</p>`;
   if(!D)return "";const n=D.ac.filter(a=>!a.sol).length;
@@ -1911,7 +1913,7 @@ document.addEventListener("click",async e=>{let b;
 document.addEventListener("keydown",e=>{if(e.target.id==="rlvIn"&&e.key==="Enter"){e.preventDefault();document.querySelector("[data-rlv-add]")?.click()}});
 /* ---------- État ---------- */
 let AP=[],AL=[],PL=[],loaded=false;
-const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["rdn","Barres d'arrêt"],["postes","Postes & avions"],["gros","Gros porteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["cartes","Cartes AIP"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["sid","Tour"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
+const TABS=[["home","Accueil"],["eta","ETA depuis une ED"],["mua","MUA"],["ap","Aéroports"],["al","Compagnies"],["pl","Avions"],["codes","Codes avion"],["pcode","Postes par code"],["rdn","Barres d'arrêt"],["postes","Postes & avions"],["gros","Gros porteurs"],["an124","An-124"],["b77w","B777-300ER"],["a380","A380"],["immat","Immatriculations"],["vols","Vols du jour"],["wx","Météo"],["releve","Point de situation"],["lvp","LVP"],["givre","Dégivrage"],["essais","Essais moteurs"],["bruit","Bruit et nuit"],["agposte","Quel poste AG ?"],["notam","NOTAM"],["proc","Procédures"],["lfml","Aérodrome"],["piste","Pistes"],["cartes","Cartes AIP"],["ct","Contacts MRS"],["fl","Temps de vol"],["calc","Calculs"],["dl","Codes retard"],["asm","ASM / SSM"],["ab","Abréviations"],["nato","Alphabet"],["squawk","Transpondeur"],["sid","Tour"],["grf","État de piste"],["sslia","SSLIA"],["imp","Codes IMP"],["sts","STS/"],["all","Tout"]];
 let tab="home";let STRICT=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1922,13 +1924,14 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["rdn","Barres d'arrêt A·B·C·D","Nouvelles passerelles : repère par type d'avion"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
-  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["cartes","Cartes AIP","SID, STAR, approches, aérodrome, SUP AIP"],["sid","Tour","Fréquences, téléphones, départs (SID)"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
+  ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["cartes","Cartes AIP","SID, STAR, approches, aérodrome, SUP AIP"],["piste","Pistes","Piste en service, vent sur chaque piste, pourquoi elle change"],["sid","Tour","Fréquences, téléphones, départs (SID)"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","Décoder un message","ASM, SSM, MVT, SAM / SRM / SLC…"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"],["grf","État de piste (GRF)","RWYCC 0 à 6, SNOWTAM"],["sslia","Catégories SSLIA","Niveau incendie requis par avion"],["imp","Codes IMP (cargo)","RFL, RCM, AVI, PER, lithium…"],["sts","STS/ plan de vol","MEDEVAC, HOSP, HEAD, SAR…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
 const THEMES_HID=[["Gros porteurs",[["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"]]]],HIDK=new Set(["an124","b77w","a380"]);
 /* explicatif affiché en haut de chaque rubrique (masqué pendant une recherche) */
 const HELP={
+ piste:"<b>Pistes de LFML.</b> Piste en service (vue sur l’ADS-B ou déduite du vent), vent de face et de travers sur chaque piste d’après le METAR, et pourquoi la piste change de sens. Indication : la tour et l’ATIS font foi.",
  cartes:"<b>Cartes officielles de l'AIP</b> pour LFML : départs (SID), arrivées (STAR), approches (IAC), cartes d'aérodrome, et SUP AIP repérés dans les NOTAM. Les cartes en images s'ouvrent dans l'appli, les autres dans Safari (PDF du SIA du cycle en vigueur).",
  proc:"<b>Procédures et plans.</b> Rangés par thème, protégés par le code du MUA. Tape un mot (LVP, APU, 21, flyco) pour chercher dans le titre et le texte. Touche une fiche : l'essentiel « À retenir » en haut, les plans s'ouvrent en grand comme les fiches MUA.",
  postes:"<b>Postes & avions.</b> Un seul champ : un type (A321, CRJ1000, B77W) donne dimensions, code, postes possibles par typologie (AMS / MUA) et vols du jour ; une immatriculation donne l'avion puis son type ; un poste (5B) donne ses limites, les types étudiés et sa fiche MUA.",
@@ -1972,7 +1975,7 @@ const HELP={
 /* ---------- Personnalisation (24 nov. 2026, demandée) : chaque téléphone range son appli ----------
    coa-layout = {th:[[nom,[clés]]…], hide:[clés], wx:bool} ; coa-bnav = [3 clés] ; coa-acc = couleur. Rien n'est envoyé. */
 const LAY_KEY="coa-layout",BDEF=["vols","wx","mua"];
-const BSHORT={cartes:"Cartes AIP",postes:"Postes",gros:"Gros port.",a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",rdn:"Barres A-D",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",sid:"Tour",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
+const BSHORT={cartes:"Cartes AIP",postes:"Postes",gros:"Gros port.",a380:"A380",an124:"An-124",b77w:"B777-300ER",pcode:"Postes/code",piste:"Pistes",rdn:"Barres A-D",bruit:"Bruit",grf:"Piste GRF",sslia:"SSLIA",imp:"IMP",sts:"STS/",squawk:"Squawk",sid:"Tour",agposte:"Poste AG",releve:"Situation",essais:"Essais mot.",lvp:"LVP",givre:"Dégivrage",eta:"ETA",vols:"Vols",wx:"Météo",mua:"MUA",ap:"Aéroports",al:"Compagnies",pl:"Avions",codes:"Codes av.",immat:"Immat.",notam:"NOTAM",proc:"Procédures",lfml:"Aérodrome",ct:"Contacts",fl:"Tps de vol",calc:"Calculs",dl:"Retards",ab:"Abrév.",nato:"Alphabet",all:"Tout"};
 /* accueil compact (3 déc. 2026, idée 5 retenue) : layGet().compact, rubriques favorites layGet().pins (6 au plus) */
 const PIN_DEF=["vols","wx","notam","lvp","mua","essais"];
 function pinList(){const L=layGet();return (Array.isArray(L.pins)?L.pins:PIN_DEF).filter(k=>RUB[k]&&k!=="home"&&k!=="all").slice(0,6)}
@@ -2041,6 +2044,7 @@ $("#bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b
 $("h1 .ttl").onclick=()=>{if(tab==='home')return;tab="home";$("#q").value="";location.hash="home";render();scrollTo(0,0)};
 $("#homeBtn").onclick=()=>{tab="home";$("#q").value="";location.hash="home";render();scrollTo(0,0)};
 const TI={
+ piste:'<path d="M8 21 10 3h4l2 18z"/><path d="M12 6v2M12 11v2M12 16v2"/>',
  cartes:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
  all:'<path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5"/>',
  mua:'<path d="M4 4h16v16H4zM4 10h16M10 10v10"/><path d="M14 14h3v3h-3z"/>',
@@ -2636,6 +2640,30 @@ function rwyCard(){const R=rwyNow(),o=R.o,w=R.w,ago=t=>{const m=Math.round((Date
   return `<div class="card rwyc"><div class="rwyh">${big}<div><div class="rwyt">${R.q?`QFU ${R.q} · ${R.q==="31"?"31R / 31L":"13L / 13R"}`:"Piste en service"}</div><div class="sub">${R.src==="adsb"?"observée":R.src==="vent"?"probable":"inconnue"}</div></div></div>
   <div class="sub">${det}${vent}</div>${nuit?`<div class="sub">Nuit (23 h – 6 h) : piste préférentielle arrivées 13 / départs 31 si vent ≤ 5 kt.</div>`:""}
   <div class="sub rwyf">Indication de l’appli : la tour et l’ATIS (125.355) font foi.</div></div>`}
+/* Rubrique Pistes (29 déc. 2026, demandé) : piste en service + composantes du vent par piste + explications. Axe ≈ 310° / 130° (vrai). */
+function rwyWind(){if(!WX.metar)return null;const w=/(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT/.exec(WX.metar);if(!w)return null;
+  const kt=+w[2],g=w[3]?+w[3]:null;if(w[1]==="VRB")return {vrb:true,kt,g};const dir=+w[1];
+  const comp=h=>{const a=(dir-h)*Math.PI/180;return {face:Math.round(kt*Math.cos(a)),trav:Math.round(Math.abs(kt*Math.sin(a))),gt:g?Math.round(Math.abs(g*Math.sin(a))):null,gf:g?Math.round(g*Math.cos(a)):null}};
+  return {dir,kt,g,r31:comp(310),r13:comp(130)}}
+function pisteView(){trafficLoad();wxLoad();const W=rwyWind();
+  const cell=(q,c)=>{if(!c)return "";const f=c.face,arr=f<0;return `<tr><td><b>${q}</b></td><td class="${arr?(-f>5?"rwbad":"rwwarn"):"rwok"}">${arr?"arrière "+(-f):"face "+f} kt${c.gf!=null&&c.gf<0&&!arr?` (arrière ${-c.gf} en rafale)`:""}</td><td class="${c.trav>15||(c.gt||0)>20?"rwwarn":""}">${c.trav} kt${c.gt!=null?` (rafales ${c.gt})`:""}</td></tr>`};
+  const vent=!W?`<div class="sub">METAR en cours de chargement…</div>`:W.vrb?`<div class="sub">Vent variable ${W.kt} kt${W.g?` rafales ${W.g}`:""} : pas de sens imposé par le vent, la tour choisit.</div>`
+    :`<table class="ftab"><tr><th>QFU</th><th>Vent de face / arrière</th><th>Travers</th></tr>${cell("31 (31R / 31L)",W.r31)}${cell("13 (13L / 13R)",W.r13)}</table>
+      <div class="sub">METAR : vent ${String(W.dir).padStart(3,"0")}° / ${W.kt} kt${W.g?` rafales ${W.g} kt`:""} · axe des pistes ≈ 310° / 130°. Composantes calculées par l’appli, arrondies.</div>`;
+  const li=a=>`<ul class="pul">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  return rwyCard()+`<div class="card"><h2>Vent sur chaque piste</h2>${vent}</div>
+  <div class="card"><h2>Pourquoi la piste change de sens</h2>${li([
+    "Un avion <b>décolle et atterrit face au vent</b> : vitesse par rapport au sol plus faible, distances plus courtes, meilleure tenue de l’avion.",
+    "Le <b>vent arrière</b> n’est accepté que faible. Règle OACI pour garder une piste choisie pour le bruit : pas plus de <b>5 kt de vent arrière</b> ni <b>15 kt de travers</b>, rafales comprises. Au-delà, on « retourne » la piste.",
+    "À Marseille, les pistes sont orientées nord-ouest / sud-est : <b>vent de nord-ouest (mistral) → QFU 31</b>, <b>vent de sud-est (vent de mer, souvent avec la pluie) → QFU 13</b>.",
+    "Par <b>vent faible</b>, la tour garde en général le sens en cours, ou la <b>piste préférentielle de nuit</b> (23 h – 6 h : arrivées 13, départs 31 si vent ≤ 5 kt).",
+    "Autres raisons d’un changement : travaux ou NOTAM (piste, ILS), faible visibilité (approche ILS : 13L ou 31R), trafic. <b>C’est la tour qui décide</b> et l’annonce à l’ATIS (125.355)."])}</div>
+  <div class="card"><h2>Ce que ça change pour nous</h2>${li([
+    "Les <b>départs (SID)</b> et les <b>arrivées</b> changent : temps de roulage et horaires d’arrivée au poste différents.",
+    "<b>Essais moteurs</b> en puissance : la zone dépend du QFU (voir la tuile Essais moteurs).",
+    "<b>Décollage 31L interdit</b> si le travers dépasse <b>12 kt sur piste mouillée</b> (rafales comprises).",
+    "Piste principale <b>13L / 31R</b> : 3 500 × 45 m, ILS dans les deux sens. Piste <b>13R / 31L</b> : 2 370 × 45 m."])}
+  <div class="pash"><span class="glink" role="button" tabindex="0" data-go="sid">Tour et fréquences</span><span class="glink" role="button" tabindex="0" data-go="lfml">Aérodrome LFML</span><span class="glink" role="button" tabindex="0" data-go="cartes">Cartes AIP</span></div></div>`}
 function towerView(q){if(sidHit(q).length)return sidView(q);
   trafficLoad();wxLoad();return `${rwyCard()}<h3 class="sech">Fréquences</h3>${freqView()}<h3 class="sech">Téléphones</h3>${towerPhones()}<h3 class="sech">Départs normalisés (SID)</h3>${aipCard("sid","Cartes SID officielles")}${sidView("")}<h3 class="sech">Arrivées (STAR)</h3>${aipCard("star","Cartes STAR officielles")}`}
 /* Schéma des SID (20 déc. 2026, demandé) : MRS au centre, pistes 13/31, une flèche par point de sortie dans sa direction
@@ -2707,7 +2735,7 @@ async function wxLoad(force){
     const [m,t]=await Promise.all([get("https://api.met.no/weatherapi/tafmetar/1.0/metar.txt?icao=LFML"),get("https://api.met.no/weatherapi/tafmetar/1.0/taf.txt?icao=LFML")]);
     Object.assign(WX,{metar:m.replace(/=$/,""),taf:t.replace(/=$/,""),at:Date.now(),err:""});store("coa-wx",JSON.stringify({metar:WX.metar,taf:WX.taf,at:WX.at}));
   }catch(e){WX.err="Météo indisponible (pas de réseau ?)";WX.failAt=Date.now()}
-  WX.loading=false;if(tab==="home"||tab==="wx"||tab==="sid")render();
+  WX.loading=false;if(tab==="home"||tab==="wx"||tab==="sid"||tab==="piste")render();try{rwyPill()}catch(e){}
 }
 setInterval(()=>{if(!document.hidden)wxLoad()},60e3);
 const WXW={RA:"pluie",SH:"averses",TS:"orage",FG:"brouillard",BR:"brume",DZ:"bruine",SN:"neige",HZ:"brume sèche",GR:"grêle",GS:"grésil",FU:"fumée",SA:"sable",DU:"poussière",SQ:"grains",PL:"granules de glace",FZ:"se congelant",BC:"bancs",MI:"mince",VC:"au voisinage",UP:"précipitations",BL:"chasse",DR:"chasse basse",PR:"partiel"};
@@ -2745,7 +2773,7 @@ function freqView(){return `<div class="wx"><div class="wxh"><b>Fréquences LFML
 function rwyPill(){const b=$("#rwyPill");if(!b)return;if(NOTAM_URL)trafficLoad();wxLoad();let R;try{R=rwyNow()}catch(e){R={}}
   if(!R.q){b.hidden=true;return}b.hidden=false;b.className=R.src==="adsb"?"obs":"prob";
   b.innerHTML=`<small>RWY</small><b>${R.q}</b>`;b.title=b.ariaLabel=`Piste en service ${R.q} ${R.src==="adsb"?"(observée sur l’ADS-B)":"(probable d’après le vent)"} : la tour fait foi. Toucher = Tour.`}
-document.addEventListener("click",e=>{if(!e.target.closest("#rwyPill"))return;tab="sid";location.hash="sid";render();scrollTo(0,0)});
+document.addEventListener("click",e=>{if(!e.target.closest("#rwyPill"))return;tab="piste";location.hash="piste";render();scrollTo(0,0)});
 function clockTick(){if(document.hidden)return;const d=new Date(),p=n=>String(n).padStart(2,"0");
   const loc=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).format(d);
   const s=iataSeason(d);
@@ -3284,6 +3312,8 @@ function liveTiles(){const o={};
   /* tuiles allongées (3 déc. 2026, demandé : plus d'info, sur la hauteur de deux tuiles) */
   const tr=(a,b,c)=>`<div class="ttr${c?" "+c:""}"><span>${a}</span><b>${b}</b></div>`;
   try{const S=MUA.sheets?rdnSheets():[];if(S.length){o._t_rdn=`<div class="tt">${S.slice(0,7).map(s=>tr(esc(s.poste),RDN_L.filter(l=>(s.avions||[]).some(a=>a.rdn===l)).join(" "))).join("")}<div class="ttn">lettre = famille d'avions</div></div>`;o.rdn=S.length+" postes · nouvelles passerelles"}}catch(e){}
+  try{const R=rwyNow(),W=rwyWind();if(R.q){const c=W&&!W.vrb?W["r"+R.q]:null;o.piste=`Piste ${R.q} ${R.src==="adsb"?"observée":"probable"}`;
+    o._t_piste=`<div class="tt"><div class="ttp"><span class="rwyq sm${R.src==="adsb"?"":" prob"}">${R.q}</span><span>${R.src==="adsb"?"observée (ADS-B)":"probable (vent)"}</span></div>${c?tr("Vent de face",c.face<0?"arrière "+(-c.face)+" kt":c.face+" kt")+tr("Travers",c.trav+" kt"):W&&W.vrb?tr("Vent","variable "+W.kt+" kt"):""}<div class="ttn">pourquoi elle change : toucher</div></div>`}}catch(e){}
   try{if(MUA.dims){o._t_pcode=`<div class="tt">${ACODE.map(x=>{const n=pcodeSplit(x[0]).full.length;return tr("Code "+x[0],n+" poste"+(n>1?"s":""))}).join("")}<div class="ttn">postes qui acceptent tout le code</div></div>`;o.pcode="Postes possibles par code A à F"}}catch(e){}
   try{const L=lvpPhases();if(L){const A=lvpAuto(),man=lvpManual(),id=man||(A?A.id:"normal"),ph=L.phases.find(x=>x.id===id),r=lvpRisk(),col={prep:"#b07800",lvo:"#c62828","350":"#c62828","150":"#c62828",fin:"#2e7d32"}[id]||"#2e7d32";
     o._t_lvp=`<div class="tt"><div class="tts" style="color:${col}">${ph?esc(ph.t.replace(" (CAT 1)","").replace(" (CAT 2 et 3)","")):"Pas de LVP"}</div>${A&&A.F["13L"]?tr("RVR 13L",A.F["13L"].v+" m"+({U:" ↑",D:" ↓"}[A.F["13L"].t]||"")):""}${A&&A.F["31R"]?tr("RVR 31R",(A.F["31R"].pm==="P"?"> ":"")+A.F["31R"].v+" m"):""}${A&&!A.F["13L"]&&A.vis!=null?tr("Visibilité",A.vis+" m"):""}${A&&A.clouds.length?tr("Nuages",esc(A.clouds.filter(x=>x.h==null||x.h<1500).map(x=>x.c==="VV"?"VV///":x.c+" "+x.h+" ft").slice(0,2).join(" · ")||"hauts")):""}${ph?ph.k.map(k=>`<div class="ttz"><b>${esc(k)}</b></div>`).join("")+tr("PCE",esc(ph.p),"hit"):tr("Risque 12 h",`<i style="color:${riskCol(r.pct)};font-style:normal">${r.pct} %</i>`)}<div class="ttn">${man?"phase choisie à la main · ":""}${WX.metar&&metarMs(WX.metar)?`METAR ${hmZ(metarMs(WX.metar))} · <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>`:"d'après le METAR"}</div></div>`}}catch(e){}
@@ -3934,6 +3964,7 @@ function render(){
     case "nato":h=natoTable(q);break;
     case "squawk":h=squawkView(q);break;
     case "sid":h=towerView(q);break;
+    case "piste":h=pisteView();break;
     case "cartes":h=cartesView();break;
     case "grf":h=grfView(q);break;
     case "sslia":h=ssliaView();break;

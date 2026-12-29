@@ -23,6 +23,13 @@
   qui lance aussi `trafficLoad` / `wxLoad` avec leurs délais habituels) : fond noir + liseré jaune = observée (ADS-B), contour pointillé =
   probable (vent), cachée si inconnue ; toucher = Tour. Le 29/12 vers 07:25 Z, adsb.lol répondait 429 (quota) : la pastille passe alors
   en « probable » d'après le vent.
+- **Rubrique « Pistes »** (demandé ; `piste`, thème Plateforme MRS avant Tour, `pisteView`, tuile `_t_piste`) : `rwyCard` + « Vent sur
+  chaque piste » (`rwyWind` : face / arrière et travers pour 31 et 13 d'après le METAR, rafales, axe ≈ 310° / 130° ; orange arrière ≤ 5 kt,
+  rouge > 5 kt, travers > 15 kt ou rafale > 20 kt en orange) + « Pourquoi la piste change de sens » (face au vent ; règle OACI 5 kt arrière
+  / 15 kt travers pour une piste préférentielle bruit ; mistral → 31, vent de sud-est → 13 ; vent faible / nuit ; tour + ATIS) + « Ce que ça
+  change pour nous » (SID, roulage, essais moteurs, 31L mouillée > 12 kt, dimensions). La pastille RWY ouvre maintenant Pistes.
+  Corrigé : `#rwyPill[hidden]{display:none}` (le `display:inline-flex` montrait une pastille vide) ; pastille relue dès l'arrivée du trafic
+  ou du METAR. À 320 px, l'en-tête n'a presque plus de place pour le titre de la rubrique (« RWY » masqué, chiffre seul).
 - Rien n'attend Raph (sauf relancer `node tools/check.mjs` complet depuis le Mac un jour).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
