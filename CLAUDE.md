@@ -51,10 +51,13 @@
 - **Travaux ILS 13L, SUP AIP 245/26 (4 janv. – 31 déc. 2027)** : `RWS_SUP` = effet de chaque phase, lue dans le NOTAM « PHASE n ACTIVE » ; ILS
   barré en rouge s'il est hors service. Phase 1 (dès le 4 janv., NOTAM A8502/26, lun–ven 06–17 Z) : 13L / 31R fermée sauf exceptions.
 - Corrigé dans Pistes : la 13R a aussi un ILS (CAT I), seule la 13L est en CAT III.
-- **À décider avec Raph** : (1) `rwyMainClosed` ne reconnaît pas « PHASE 1 ACTIVE » (ni les horaires D) des NOTAM) : pastille et `rwyCard`
-  resteront sur 31R / 13L pendant les travaux, le schéma affiche seulement un avertissement ; (2) écarts avec l'AIP vus ailleurs, non modifiés :
-  `lfmlView` (TODA 31R = 3 500 et non 3 440, ILS 13R absent, déclinaison 3° E et non 2°), `FREQ` (Tour 133.105, aux. 123.730, etc.),
-  axe du vent `rwyWind` 310 / 130 alors que l'axe vrai est 314 / 134.
+- **Pastille RWY pendant les travaux** (accord de Raph le 29/12, v217) : `rwyMainClosed` lit aussi la phase active du SUP 245/26 (`supPhase`,
+  `RWS_SUP[…].alt`, phases 1, 1 bis, 3, 3 bis) et les horaires D) des NOTAM (`ntSched` : « MON-FRI 0600-1700 », « DAILY 2200-0500 », nuit gérée ;
+  format non lu = NOTAM compté actif). Phase 1 : la principale reste affichée en LVP (`lvpInForce`) ou si un NOTAM ferme la 13R / 31L, comme le
+  prévoit le SUP. Limite : jours fériés non gérés (aucun en semaine d'ici le 19 mars). Testé sur 14 cas (dates simulées, vrais NOTAM).
+- **Écarts avec l'AIP corrigés** (cycle 2613) : `lfmlView` (TODA 31R 3 500, TODA 31L 2 670, ILS 13R, déclinaison 3° E), `FREQ` et rappels (Tour
+  133.105 aux. 123.730, 124.355, 132.305, 127.730 / 129.480, 132.955), axe vrai 314 / 134 dans `rwyWind`, `qfuProb` et `rwyObs`.
+- Rien n'attend Raph. À suivre : chaque nouveau NOTAM de phase (vérifier que la pastille suit), et `RWS` au cycle 2701 (21 janv. 2027).
 
 ## POINT DU 24 DÉC. 2026 (contrôle AIRAC 2613, automatique)
 - Cycle 2613 (24/12/2026) comparé au 2612 sur l'eAIP : plan des postes APDC 01 et les 7 cartes SID **identiques** (mêmes fichiers).
