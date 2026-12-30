@@ -556,6 +556,7 @@ html[data-theme=dark] #clk{--clk:#6fd39b;--clk2:#1b3328}
 #rwyPill{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;margin-left:6px;padding:3px 8px;min-width:44px;border-radius:10px;background:#111;color:#fff;border:0;border-bottom:3px solid #ffd400;cursor:pointer;font:inherit}
 #rwyPill small{font-size:9px;font-weight:700;letter-spacing:.06em;opacity:.75}#rwyPill b{font:700 17px/1.05 ui-monospace,monospace}
 #rwyPill.prob{background:transparent;color:var(--txt,inherit);border:1.5px dashed currentColor;border-bottom-width:1.5px}
+#rwyPill.man{background:transparent;color:var(--txt,inherit);border:1.5px solid currentColor}.rwym{margin:8px 0}.rwym summary{padding:8px 0}
 #rwyPill[hidden]{display:none}
 @media (max-width:360px){#rwyPill{min-width:30px;padding:2px 5px;margin-left:3px}#rwyPill small{display:none}#rwyPill b{font-size:15px}}
 #gear{margin-left:0!important;border-radius:999px!important}
@@ -2729,16 +2730,39 @@ function rwyMainClosed(){if(!NT.list)return null;const now=Date.now(),tx=n=>Stri
   const w=L.find(n=>{const f=RWS_SUP[supPhase(n.text)];return f&&f.alt});if(!w)return null;
   if(supPhase(w.text)==="1"&&(lvpInForce()||L.some(n=>/RWY\s*(13R\s*\/\s*31L|31L\s*\/\s*13R)\b[^.]{0,80}?\b(CLSD|CLOSED)\b/.test(tx(n)))))return null;
   return w}
-function rwyDes(q){if(!q)return null;const c=rwyMainClosed();return c?{d:q==="31"?"31L":"13R",alt:true,n:c,ph:supPhase(c.text)}:{d:q==="31"?"31R":"13L",alt:false}}
-function rwyNow(){const o=rwyObs(),w=qfuProb();if(o&&!o.none)return {q:o.q,src:"adsb",o,w};if(w&&!w.calm)return {q:w.q,src:"vent",o,w};return {q:null,src:w?"calme":"",o,w}}
+function rwyDes(q,R){if(!q)return null;if(R&&R.d)return {d:R.d,alt:false,sure:true};const c=rwyMainClosed();return c?{d:q==="31"?"31L":"13R",alt:true,n:c,ph:supPhase(c.text)}:{d:q==="31"?"31R":"13L",alt:false}}
+/* Gauche ou droite (30 déc. 2026, demandé) : écart de l'avion à l'axe de chaque piste, d'après sa position ADS-B (la / lo, ajoutées au relais).
+   Seuils physiques AIP AD 2 LFML.12. Pistes espacées de 307 à 342 m ; mesuré sur un vrai atterrissage en 13L : moins de 15 m de l'axe sous 6 NM.
+   Retenu : à 5 NM au plus avant la piste ou 1 NM après, à moins de 70 m d'un axe et à plus de 130 m de l'autre, route à 6° près ; au sol, sur la piste à 30 kt ou plus. */
+const RWX=[[43.449139,5.197317,43.427261,5.228456],[43.440922,5.203547,43.425864,5.224353]];
+function rwyLR(a){if(a.la==null||a.lo==null||a.trk==null||(a.gs||0)<(a.sol?30:80)||(!a.sol&&(a.alt==null||a.alt>2500)))return null;const kx=80850,ky=111100;
+  const R=RWX.map(([y1,x1,y2,x2])=>{const dx=(x2-x1)*kx,dy=(y2-y1)*ky,L=Math.hypot(dx,dy),px=(a.lo-x1)*kx,py=(a.la-y1)*ky;return {s:(px*dx+py*dy)/L,c:Math.abs(px*dy-py*dx)/L,L,h:(Math.atan2(dx,dy)*180/Math.PI+360)%360}});
+  const i=R[0].c<R[1].c?0:1,n=R[i];if(n.c>70||R[1-i].c<130)return null;const e=Math.abs((a.trk-n.h+540)%360-180),q=e<=6?"13":e>=174?"31":null;if(!q)return null;
+  const x=q==="13"?n.s:n.L-n.s;if(a.sol?(x<0||x>n.L):(x<-9260||x>n.L+1852))return null;
+  return {d:q==="13"?(i?"13R":"13L"):(i?"31L":"31R"),q,x}}
+/* dernière piste vue, gardée 45 min (coa-rwy-seen) ; choix à la main gardé 4 h (coa-rwy-man), remplacé par toute observation plus récente */
+function rwySee(){const D=TR.data;if(!D||!D.ac)return;const at=D.at||TR.at;if(Date.now()-at>8*60e3)return;const L=D.ac.map(a=>({a,r:rwyLR(a)})).filter(o=>o.r);if(!L.length)return;
+  const n={};L.forEach(o=>n[o.r.d]=(n[o.r.d]||0)+1);const d=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],o=L.find(o=>o.r.d===d);
+  store("coa-rwy-seen",JSON.stringify({d,at,cs:o.a.cs||"",k:o.a.sol?"sur la piste":o.a.vz>=300?"au départ":"en approche",two:Object.keys(n).filter(k=>k!==d)}));
+  const M=rwyMem("coa-rwy-man",4*36e5);if(M&&M.at<at)store("coa-rwy-man","")}
+function rwyMem(k,ms){try{const o=JSON.parse(store(k)||"null");return o&&RWS[o.d]&&Date.now()-o.at<ms&&o.at<=Date.now()+6e4?o:null}catch(e){return null}}
+const rwyLbl=R=>R.src==="adsb"?"observée":R.src==="main"?"choisie à la main":R.q?"probable":"inconnue";
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rwyman]");if(!b)return;const y=scrollY,d=b.dataset.rwyman;store("coa-rwy-man",d?JSON.stringify({d,at:Date.now()}):"");render();rwyPill();scrollTo(0,y)});
+function rwyNow(){rwySee();const o=rwyObs(),w=qfuProb();let S=rwyMem("coa-rwy-seen",45*6e4),M=rwyMem("coa-rwy-man",4*36e5);const opp=X=>o&&!o.none&&!o.mixed&&o.at>X.at&&o.q!==X.d.slice(0,2);
+  if(S&&opp(S)){S=null;store("coa-rwy-seen","")}if(M&&opp(M)){M=null;store("coa-rwy-man","")} // la piste a été retournée : on oublie
+  if(S&&!(M&&M.at>S.at))return {q:S.d.slice(0,2),d:S.d,src:"adsb",S,o,w};
+  if(M)return {q:M.d.slice(0,2),d:M.d,src:"main",M,o,w};if(o&&!o.none)return {q:o.q,src:"adsb",o,w};if(w&&!w.calm)return {q:w.q,src:"vent",o,w};return {q:null,src:w?"calme":"",o,w}}
 function rwyCard(){const R=rwyNow(),o=R.o,w=R.w,ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?"à l’instant":"il y a "+m+" min"};
-  const D=rwyDes(R.q),big=R.q?`<span class="rwyq">${D.d}</span>`:`<span class="rwyq off">?</span>`;
-  const det=R.src==="adsb"?`Vue sur l’ADS-B : ${o["n"+R.q]} avion${o["n"+R.q]>1?"s":""} bas dans l’axe${o["a"+R.q]?` · ${o["a"+R.q]} en approche`:""}${o["d"+R.q]?` · ${o["d"+R.q]} au départ`:""} (${ago(o.at)})${o.mixed?" · avions dans les deux sens : changement de piste possible":""}`
+  const D=rwyDes(R.q,R),hz=t=>new Date(t).toISOString().slice(11,16)+" Z",big=R.q?`<span class="rwyq">${D.d}</span>`:`<span class="rwyq off">?</span>`;
+  const det=R.S?`Vue sur l’ADS-B : ${R.S.cs?esc(R.S.cs)+" ":"un avion "}${R.S.k} en <b>${R.S.d}</b> à ${hz(R.S.at)} (${ago(R.S.at)})${R.S.two.length?` · aussi un avion en ${R.S.two.join(", ")}`:""}`
+    :R.M?`Choisie à la main à ${hz(R.M.at)}, sur ce téléphone. Gardée jusqu’à ${hz(R.M.at+4*36e5)}, ou jusqu’à ce qu’un avion soit vu sur une autre piste.`
+    :R.src==="adsb"?`Vue sur l’ADS-B : ${o["n"+R.q]} avion${o["n"+R.q]>1?"s":""} bas dans l’axe${o["a"+R.q]?` · ${o["a"+R.q]} en approche`:""}${o["d"+R.q]?` · ${o["d"+R.q]} au départ`:""} (${ago(o.at)})${o.mixed?" · avions dans les deux sens : changement de piste possible":""}`
     :R.src==="vent"?`Aucun avion vu dans l’axe en ce moment : déduite du vent du METAR (${w.dir}° / ${w.kt} kt)`
     :R.src==="calme"?`Vent trop faible pour décider (${w.kt} kt) et aucun avion vu dans l’axe : le sens est celui choisi par la tour`:`Pas de METAR ni d’avion vu pour l’instant`;
   const vent=R.src==="adsb"&&w?(w.calm?` · vent faible (${w.kt} kt)`:` · le vent donne ${w.q}${w.q!==R.q?" (différent : vent faible ou procédure de la tour)":""}`):"";
-  return `<div class="card rwyc"><div class="rwyh">${big}<div><div class="rwyt">${R.q?`QFU ${R.q} · piste ${D.d}`:"Piste en service"}</div><div class="sub">${R.src==="adsb"?"observée":R.src==="vent"?"probable":"inconnue"}</div></div></div>
-  <div class="sub">${det}${vent}</div>${R.q?`<div class="sub">${D.alt?`<b>Piste principale 13L / 31R fermée</b> (NOTAM ${esc(D.n.id||"")}) : piste secondaire ${D.d} (2 370 m).${D.ph==="1"?" Travaux ILS 13L, phase 1 : les décollages qui ont besoin de plus de longueur peuvent garder la principale.":D.ph?" Travaux ILS 13L.":""}`:`<b>13L / 31R</b> = la piste principale (3 500 m), dans ses deux sens. <b>13R / 31L</b> = la secondaire (2 370 m), si la principale est fermée ou sur décision de la tour : l’appli voit le sens, pas laquelle des deux.`}</div>`:""}
+  return `<div class="card rwyc"><div class="rwyh">${big}<div><div class="rwyt">${R.q?`QFU ${R.q} · piste ${D.d}`:"Piste en service"}</div><div class="sub">${rwyLbl(R)}</div></div></div>
+  <div class="sub">${det}${vent}</div>${R.q?`<div class="sub">${D.alt?`<b>Piste principale 13L / 31R fermée</b> (NOTAM ${esc(D.n.id||"")}) : piste secondaire ${D.d} (2 370 m).${D.ph==="1"?" Travaux ILS 13L, phase 1 : les décollages qui ont besoin de plus de longueur peuvent garder la principale.":D.ph?" Travaux ILS 13L.":""}`:`<b>13L / 31R</b> = la piste principale (3 500 m), dans ses deux sens. <b>13R / 31L</b> = la secondaire (2 370 m), si la principale est fermée ou sur décision de la tour.${D.sure?"":" Ici, l’appli connaît le sens, pas laquelle des deux."}`}</div>`:""}
+  ${tab==="piste"?`<details class="more rwym"${R.src==="main"||!R.q?" open":""}><summary>Choisir la piste à la main</summary><div class="rwsb" role="group" aria-label="Piste en service">${["13L","13R","31L","31R"].map(k=>`<button data-rwyman="${k}" aria-pressed="${R.src==="main"&&R.d===k}">${k}</button>`).join("")}</div>${R.src==="main"?`<button class="glink" data-rwyman="">Revenir en automatique</button>`:`<div class="sub">En dernier recours, si l’appli ne sait pas ou se trompe.</div>`}</details>`:""}
   <div class="sub rwyf">Indication de l’appli : la tour et l’ATIS (125.355) font foi.</div></div>`}
 /* Rubrique Pistes (29 déc. 2026, demandé) : piste en service + composantes du vent par piste + explications. Axe vrai 314° / 134° (AIP AD 2.12). */
 function rwyWind(){if(!WX.metar)return null;const w=/(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT/.exec(WX.metar);if(!w)return null;
@@ -2773,7 +2797,7 @@ const rwsGp=(x,y,off)=>`<path d="M${x.toFixed(1)} ${y-6}l6 11h-12z" fill="${off?
 const rwsLoc=(x,y,off)=>`<path d="M${x.toFixed(1)} ${y-9}v18" stroke="var(--acc)" stroke-width="4"/>${off?rwsX(x,y):""}`;
 const rwsX=(x,y)=>`<path d="M${(x-7).toFixed(1)} ${y-7}l14 14m0 -14l-14 14" stroke="#e53935" stroke-width="2.6"/>`;
 function rwsSchema(on,src,N){const X=m=>16+(m+100)*.0838,Y=[80,176],out=[];
-  const strip=(r,a,b)=>{const y=Y[r],act=on&&RWS[on].r===r,xa=X(a),xb=X(b);let h=act?`<rect x="${(xa-3).toFixed(1)}" y="${y-12}" width="${(xb-xa+6).toFixed(1)}" height="24" rx="4" fill="none" stroke="var(--acc)" stroke-width="3"${src==="adsb"?"":' stroke-dasharray="7 4"'}/>`:"";
+  const strip=(r,a,b)=>{const y=Y[r],act=on&&RWS[on].r===r,xa=X(a),xb=X(b);let h=act?`<rect x="${(xa-3).toFixed(1)}" y="${y-12}" width="${(xb-xa+6).toFixed(1)}" height="24" rx="4" fill="none" stroke="var(--acc)" stroke-width="3"${src==="adsb"||src==="main"?"":' stroke-dasharray="7 4"'}/>`:"";
     h+=`<rect x="${xa.toFixed(1)}" y="${y-9}" width="${(xb-xa).toFixed(1)}" height="18" fill="${act?"#23252e":"#7b7e8b"}"/>`;
     for(let m=a+60;m<b;m+=180){const yel=act&&(RWS[on].d>0?m>b-600:m<a+600);h+=[-6.5,6.5].map(k=>`<circle cx="${X(m).toFixed(1)}" cy="${y+k}" r="1.3" fill="${yel?"#ffd400":"#fff"}"/>`).join("")}
     return h};
@@ -2800,14 +2824,14 @@ function rwsDist(q){const o=RWS[q],lo=q==="31L"?700:o.r?1000:0,hi=o.r?3370:3500,
     <rect x="${X(pa).toFixed(1)}" y="10" width="${(X(pb)-X(pa)).toFixed(1)}" height="20" fill="#23252e" stroke="var(--mute)"/>${o.cwy?`<rect x="${X(o.r?700:0).toFixed(1)}" y="7" width="${(X(o.r?1000:60)-X(o.r?700:0)).toFixed(1)}" height="26" fill="none" stroke="var(--ink)" stroke-dasharray="3 2"/>`:""}
     <path d="M${X(o.t).toFixed(1)} 6v28" stroke="#22c55e" stroke-width="4"/><path d="M${X(o.t).toFixed(1)} 34V154" stroke="#22c55e" stroke-dasharray="2 4"/>
     <text x="${X((pa+pb)/2).toFixed(1)}" y="25" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${o.d<0?"← ":""}${q}${o.d>0?" →":""}</text>${rows}</svg>`}
-function rwsCard(){const R=rwyNow(),D=rwyDes(R.q),on=D&&RWS[D.d]?D.d:null,N=rwsNotams(),q=RWSEL||on||"13L",o=RWS[q],cyc=airacCycles(1)[0].id,off=rwsIlsOff(q,N);
+function rwsCard(){const R=rwyNow(),D=rwyDes(R.q,R),on=D&&RWS[D.d]?D.d:null,N=rwsNotams(),q=RWSEL||on||"13L",o=RWS[q],cyc=airacCycles(1)[0].id,off=rwsIlsOff(q,N);
   const fd=ms=>new Date(ms).toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"UTC"}),altNow=(N||[]).find(x=>x.on&&x.sch!==false&&x.ph&&RWS_SUP[x.ph]&&RWS_SUP[x.ph].alt);
   const ic=s=>`<svg viewBox="0 0 34 26" aria-hidden="true">${s}</svg>`,ex=(s,t,d)=>`<li>${ic(s)}<div><b>${t}</b> ${d}</div></li>`,row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
   const nt=N===null?`<p class="sub">NOTAM en attente : état réel des équipements non vérifié.</p>`:!N.length?`<p class="sub">Aucun NOTAM reçu sur les pistes, ILS, PAPI ou feux pour les 14 prochains jours.</p>`
     :N.map(x=>`<div class="rwsn"><span class="tag${x.on&&x.sch!==false?" on":""}">${x.on?(x.sch===false?"pas à cette heure":"en vigueur"):"dès le "+fd(x.s)}${x.e<9e14?" · jusqu’au "+fd(x.e):""}</span> <b>${esc(x.n.id)}</b> : ${x.ph&&RWS_SUP[x.ph]?`travaux ILS 13L, phase ${x.ph.replace("B"," bis")} (SUP AIP 245/26) : ${RWS_SUP[x.ph].t}.`:/^TRIGGER/.test(x.x)&&x.x.includes("245/26")?"travaux de remplacement de l’ILS 13L (SUP AIP 245/26), par phases activées par NOTAM.":esc(rwsCut(ntFr(x.n.text)))}</div>`).join("")+`<p class="sub">Certains NOTAM ne valent qu’à certaines heures : détail dans la rubrique NOTAM.</p>`;
   return `<div class="card"><h2>Schéma des pistes</h2>
-  <p class="rwsl">${on?`En service : <b>${on}</b> (${R.src==="adsb"?"observée, trait plein":"probable d’après le vent, trait pointillé"}). La flèche jaune donne le sens des avions.`:"Piste en service inconnue : rien n’est mis en évidence."}</p>
-  ${altNow&&!D?.alt?`<p class="wxa warn">Travaux, phase ${altNow.ph.replace("B"," bis")} : la principale reste utilisée en LVP ou si la 13R / 31L est inutilisable. Vérifie avec la tour ou l’ATIS.</p>`:""}
+  <p class="rwsl">${on?`En service : <b>${on}</b> (${R.src==="adsb"?"observée, trait plein":R.src==="main"?"choisie à la main, trait plein":"probable d’après le vent, trait pointillé"}). La flèche jaune donne le sens des avions.`:"Piste en service inconnue : rien n’est mis en évidence."}</p>
+  ${altNow&&!D?.alt&&!/13R|31L/.test(D?.d||"")?`<p class="wxa warn">Travaux, phase ${altNow.ph.replace("B"," bis")} : la principale reste utilisée en LVP ou si la 13R / 31L est inutilisable. Vérifie avec la tour ou l’ATIS.</p>`:""}
   ${cyc!==RWS_CYCLE?`<p class="wxa warn">Données vérifiées au cycle AIRAC ${RWS_CYCLE} ; le cycle ${cyc} est en vigueur. À revérifier dans l’AIP.</p>`:""}
   ${rwsSchema(on,R.src,N)}
   <ul class="rwsx">${ex('<rect y="5" width="34" height="16" fill="#23252e"/><path d="M12 3v20" stroke="#22c55e" stroke-width="5"/>',"Seuil.","Début de la partie où l’avion peut se poser, marqué par des feux verts. S’il est <b>décalé</b>, on se pose plus loin : 340 m en 13L, 660 m en 31R, 105 m en 31L. Pas de décalage en 13R.")}
@@ -2953,8 +2977,8 @@ function freqView(){return `<div class="wx"><div class="wxh"><b>Fréquences LFML
 /* ---------- Heure UTC / Marseille dans l'en-tête, soleil à LFML ---------- */
 /* Piste en service dans l'en-tête (29 déc. 2026, demandé) : pastille « RWY 31 », pleine = observée (ADS-B), pointillée = probable (vent). */
 function rwyPill(){const b=$("#rwyPill");if(!b)return;if(NOTAM_URL)trafficLoad();wxLoad();let R;try{R=rwyNow()}catch(e){R={}}
-  if(!R.q){b.hidden=true;return}b.hidden=false;b.className=R.src==="adsb"?"obs":"prob";
-  const D=rwyDes(R.q);b.innerHTML=`<small>RWY</small><b>${D.d}</b>`;b.title=b.ariaLabel=`Piste en service ${D.d} ${R.src==="adsb"?"(observée sur l’ADS-B)":"(probable d’après le vent)"} : la tour fait foi. Toucher = Pistes.`}
+  if(!R.q){b.hidden=!WX.metar;b.className="prob";b.innerHTML="<small>RWY</small><b>?</b>";b.title=b.ariaLabel="Piste en service inconnue : toucher pour la choisir";return}b.hidden=false;b.className=R.src==="adsb"?"obs":R.src==="main"?"man":"prob";
+  const D=rwyDes(R.q,R);b.innerHTML=`<small>RWY</small><b>${D.d}</b>`;b.title=b.ariaLabel=`Piste en service ${D.d} ${R.src==="adsb"?"(observée sur l’ADS-B)":R.src==="main"?"(choisie à la main)":"(probable d’après le vent)"} : la tour fait foi. Toucher = Pistes.`}
 document.addEventListener("click",e=>{if(!e.target.closest("#rwyPill"))return;tab="piste";location.hash="piste";render();scrollTo(0,0)});
 function clockTick(){if(document.hidden)return;const d=new Date(),p=n=>String(n).padStart(2,"0");
   const loc=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).format(d);
@@ -3507,7 +3531,7 @@ function rdnCards(S,q){return S.map(s=>{const by={};(s.avions||[]).forEach(a=>{i
   ${inf?`<div class="sub rdi">${esc(inf.replace(/\s*·\s*\(\d\)(\s*\(\d\))*\s*$/,""))}</div>`:""}</div>`}).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pcode]");if(!b)return;MUA.pcode=b.dataset.pcode;store("coa-pcode",b.dataset.pcode);render()});
 function liveTiles(){const o={};
-  try{const R=rwyNow();if(R.q)o.sid=`Piste ${rwyDes(R.q).d} ${R.src==="adsb"?"(observée)":"(probable)"} · fréquences, SID`}catch(e){}
+  try{const R=rwyNow();if(R.q)o.sid=`Piste ${rwyDes(R.q,R).d} (${rwyLbl(R)}) · fréquences, SID`}catch(e){}
   o._t_postes=`<div class="tt"><div class="pa-fake">Type, immat ou poste…</div><div class="ttn">A321 · F-HBXA · 5B</div><div class="pa-tch"><span class="glink" role="button" data-go="pcode">Par code</span><span class="glink" role="button" data-go="agposte">Poste AG</span><span class="glink" role="button" data-go="gros">Gros porteurs</span></div></div>`;
   if(volsFresh()){const now=Date.now(),{dep,arr}=volsOf(VL.data.today);const soon=[...dep,...arr].filter(v=>!volDone(v)&&v.cls!=="annulee"&&volMs(v.t)>=now-15*60e3&&volMs(v.t)<=now+2*3600e3).length;
     const c=[...dep,...arr].filter(v=>v.cls==="annulee").length,cg=[...dep,...arr].filter(v=>v.cargo&&v.cls!=="annulee"&&!volDone(v)).length;o.vols=`${soon} mouvement${soon>1?"s":""} dans les 2 h${cg?` · ${cg} cargo à venir`:""}${c?` · <b style="color:#c62828">${c} annulé${c>1?"s":""}</b>`:""}`}
@@ -3523,8 +3547,8 @@ function liveTiles(){const o={};
   /* tuiles allongées (3 déc. 2026, demandé : plus d'info, sur la hauteur de deux tuiles) */
   const tr=(a,b,c)=>`<div class="ttr${c?" "+c:""}"><span>${a}</span><b>${b}</b></div>`;
   try{const S=MUA.sheets?rdnSheets():[];if(S.length){o._t_rdn=`<div class="tt">${S.slice(0,7).map(s=>tr(esc(s.poste),RDN_L.filter(l=>(s.avions||[]).some(a=>a.rdn===l)).join(" "))).join("")}<div class="ttn">lettre = famille d'avions</div></div>`;o.rdn=S.length+" postes · nouvelles passerelles"}}catch(e){}
-  try{const R=rwyNow(),W=rwyWind();if(R.q){const c=W&&!W.vrb?W["r"+R.q]:null;const D=rwyDes(R.q);o.piste=`Piste ${D.d} ${R.src==="adsb"?"observée":"probable"}`;
-    o._t_piste=`<div class="tt"><div class="ttp"><span class="rwyq sm${R.src==="adsb"?"":" prob"}">${D.d}</span><span>${R.src==="adsb"?"observée (ADS-B)":"probable (vent)"}</span></div>${c?tr("Vent de face",c.face<0?"arrière "+(-c.face)+" kt":c.face+" kt")+tr("Travers",c.trav+" kt"):W&&W.vrb?tr("Vent","variable "+W.kt+" kt"):""}<div class="ttn">pourquoi elle change : toucher</div></div>`}}catch(e){}
+  try{const R=rwyNow(),W=rwyWind();if(R.q){const c=W&&!W.vrb?W["r"+R.q]:null;const D=rwyDes(R.q,R);o.piste=`Piste ${D.d} ${rwyLbl(R)}`;
+    o._t_piste=`<div class="tt"><div class="ttp"><span class="rwyq sm${R.src==="adsb"||R.src==="main"?"":" prob"}">${D.d}</span><span>${R.src==="adsb"?"observée (ADS-B)":R.src==="main"?"choisie à la main":"probable (vent)"}</span></div>${c?tr("Vent de face",c.face<0?"arrière "+(-c.face)+" kt":c.face+" kt")+tr("Travers",c.trav+" kt"):W&&W.vrb?tr("Vent","variable "+W.kt+" kt"):""}<div class="ttn">pourquoi elle change : toucher</div></div>`}}catch(e){}
   try{if(MUA.dims){o._t_pcode=`<div class="tt">${ACODE.map(x=>{const n=pcodeSplit(x[0]).full.length;return tr("Code "+x[0],n+" poste"+(n>1?"s":""))}).join("")}<div class="ttn">postes qui acceptent tout le code</div></div>`;o.pcode="Postes possibles par code A à F"}}catch(e){}
   try{const L=lvpPhases();if(L){const A=lvpAuto(),man=lvpManual(),id=man||(A?A.id:"normal"),ph=L.phases.find(x=>x.id===id),r=lvpRisk(),col={prep:"#b07800",lvo:"#c62828","350":"#c62828","150":"#c62828",fin:"#2e7d32"}[id]||"#2e7d32";
     o._t_lvp=`<div class="tt"><div class="tts" style="color:${col}">${ph?esc(ph.t.replace(" (CAT 1)","").replace(" (CAT 2 et 3)","")):"Pas de LVP"}</div>${A&&A.F["13L"]?tr("RVR 13L",A.F["13L"].v+" m"+({U:" ↑",D:" ↓"}[A.F["13L"].t]||"")):""}${A&&A.F["31R"]?tr("RVR 31R",(A.F["31R"].pm==="P"?"> ":"")+A.F["31R"].v+" m"):""}${A&&!A.F["13L"]&&A.vis!=null?tr("Visibilité",A.vis+" m"):""}${A&&A.clouds.length?tr("Nuages",esc(A.clouds.filter(x=>x.h==null||x.h<1500).map(x=>x.c==="VV"?"VV///":x.c+" "+x.h+" ft").slice(0,2).join(" · ")||"hauts")):""}${ph?ph.k.map(k=>`<div class="ttz"><b>${esc(k)}</b></div>`).join("")+tr("PCE",esc(ph.p),"hit"):tr("Risque 12 h",`<i style="color:${riskCol(r.pct)};font-style:normal">${r.pct} %</i>`)}<div class="ttn">${man?"phase choisie à la main · ":""}${WX.metar&&metarMs(WX.metar)?`METAR ${hmZ(metarMs(WX.metar))} · <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>`:"d'après le METAR"}</div></div>`}}catch(e){}

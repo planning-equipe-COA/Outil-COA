@@ -316,6 +316,9 @@ async function osToken(env) {
 }
 const nmTo = (lat, lon) => { const rad = Math.PI / 180, [a0, b0] = LFML_POS, dl = (lat - a0) * rad, dn = (lon - b0) * rad;
   const x = Math.sin(dl / 2) ** 2 + Math.cos(lat * rad) * Math.cos(a0 * rad) * Math.sin(dn / 2) ** 2; return Math.round(3440 * 2 * Math.asin(Math.sqrt(x)) * 10) / 10; };
+/* la / lo : position seulement près de LFML (8 NM), pour savoir laquelle des deux pistes parallèles est utilisée (30 déc. 2026) ;
+   écartée si la précision annoncée est mauvaise (nic < 7) */
+const near = (la, lo, d, nic) => d <= 8 && (nic == null || nic >= 7) ? { la: +la.toFixed(5), lo: +lo.toFixed(5) } : {};
 async function trafficOpenSky(env) {
   const [la, lo] = LFML_POS, tok = await osToken(env).catch(() => null);
   const url = `https://opensky-network.org/api/states/all?lamin=${(la - .7).toFixed(2)}&lomin=${(lo - .95).toFixed(2)}&lamax=${(la + .7).toFixed(2)}&lomax=${(lo + .95).toFixed(2)}`;
@@ -325,7 +328,7 @@ async function trafficOpenSky(env) {
   // states : [icao24, callsign, pays, t_pos, t_contact, lon, lat, alt_baro (m), au sol, vitesse (m/s), route, vz (m/s), …, alt_geo, squawk]
   const ac = (j.states || []).filter(x => x[5] != null && x[6] != null).map(x => ({ id: x[0], cs: (x[1] || '').trim(), pays: x[2] || '',
     alt: x[7] != null ? Math.round(x[7] * 3.281) : null, sol: !!x[8], gs: x[9] != null ? Math.round(x[9] * 1.944) : null, trk: x[10] != null ? Math.round(x[10]) : null,
-    vz: x[11] != null ? Math.round(x[11] * 196.85) : null, sq: x[14] || '', d: nmTo(x[6], x[5]) }));
+    vz: x[11] != null ? Math.round(x[11] * 196.85) : null, sq: x[14] || '', d: nmTo(x[6], x[5]), ...near(x[6], x[5], nmTo(x[6], x[5])) }));
   return { at: Date.now(), t: j.time || 0, src: 'opensky', auth: !!tok, ac, left: r.headers.get('x-rate-limit-remaining') || '' };
 }
 // adsb.lol : rayon 40 NM autour de LFML, format readsb (alt_baro en ft ou « ground », baro_rate en ft/min)
@@ -334,7 +337,7 @@ async function trafficAdsbLol() {
   const ac = W.ac.map(x => { const sol = x.alt_baro === 'ground';
     return { id: x.hex || '', cs: String(x.flight || '').trim(), pays: '', alt: sol ? 0 : (typeof x.alt_baro === 'number' ? Math.round(x.alt_baro) : null), sol,
       gs: x.gs != null ? Math.round(x.gs) : null, trk: x.track != null ? Math.round(x.track) : null,
-      vz: x.baro_rate != null ? Math.round(x.baro_rate) : x.geom_rate != null ? Math.round(x.geom_rate) : null, sq: x.squawk || '', d: nmTo(x.lat, x.lon) }; }).filter(a => a.d <= 40);
+      vz: x.baro_rate != null ? Math.round(x.baro_rate) : x.geom_rate != null ? Math.round(x.geom_rate) : null, sq: x.squawk || '', d: nmTo(x.lat, x.lon), ...near(x.lat, x.lon, nmTo(x.lat, x.lon), x.nic) }; }).filter(a => a.d <= 40);
   return { at: W.at, t: Math.floor((W.now || Date.now()) / 1000), src: 'adsb.lol', auth: false, ac, left: W.left };
 }
 async function traffic(origin, env) {

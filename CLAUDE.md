@@ -17,7 +17,14 @@
   avec un vent 130° / 3 à 5 kt, et l'appli affichait « 13L probable ». Sans avion dans l'axe, la pastille est alors masquée.
 - **Phrase corrigée** : 13L / 31R = la même piste (principale), dans ses deux sens ; l'appli voit le sens, pas laquelle des deux pistes.
 - La rubrique Bruit et nuit garde la règle écrite de l'AIP (piste préférentielle arr 13 / dép 31).
-- **Proposé à Raph** : 1. choisir la piste à la main (pastille) ; 2. ajouter lat / lon au relais pour distinguer L / R (relais à redéployer par lui).
+- **Piste exacte L / R par la position** (v227, demandé) : `rwyLR(a)` (écart aux deux axes, seuils physiques AIP `RWX`), `rwySee` garde la dernière piste
+  vue 45 min (`coa-rwy-seen`), `rwyNow().d` / `rwyDes(q, R)`. Vérifié sur un vrai atterrissage en 13L (RAM728, 30/12 10:00 Z : < 15 m de l'axe sous 6 NM,
+  13R à 200-300 m). Pas encore vu de vrai avion en 31 ni sur la 13R / 31L. **Relais à redéployer par Raph** (`?traffic` renvoie `la` / `lo` à ≤ 8 NM) :
+  sans ça, l'appli reste sur le sens seul. Limite : relevé toutes les 2 à 4 min, un avion peut passer entre deux.
+- **Choix à la main** (dernier recours) : Pistes → « Choisir la piste à la main » (`data-rwyman`, `coa-rwy-man`, 4 h), remplacé dès qu'un avion est vu
+  ailleurs. Pastille : plein noir = observée, contour plein = à la main, pointillé = probable, « ? » = inconnue (touche = Pistes).
+- **Postes hélicoptères** (vérification demandée) : l'AIP APDC 01 (29/10/2026, cycle 2613) en marque deux par un « H » : **65** et la zone **24B / 25B** (bloc 24-25).
+  Liste de l'appli = `finder` (k « heli ») de la fiche AG chiffrée, non lisible sans le code : comparaison à faire avec Raph.
 
 ## POINT DU 29 DÉC. 2026
 - **ETA depuis une ED : couleur selon le retard** (demandé) : nouveau champ facultatif « Heure prévue STA (Z) » (`cSta`, `CALC.sta`,
