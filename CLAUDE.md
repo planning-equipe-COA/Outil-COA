@@ -10,6 +10,15 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
+## POINT DU 30 DÉC. 2026
+- **Pastille RWY la nuit** (v225, accord de Raph) : `rwyNuit(o)`, 23 h – 6 h locales, vent ≤ 5 kt sans rafale : `rwyNow().src === "nuit"` → « ARR 13L / DEP 31R »
+  (13R / 31L si la principale est fermée) dans la pastille, la carte et les tuiles Pistes et Tour. Règle AIP AD 2.21 (trafic faible, configuration 13).
+  Écarté si l'ADS-B montre une arrivée en 31 ou un départ en 13. À 320 px : ↓ / ↑ au lieu de ARR / DEP.
+- **Phrase corrigée** : « utilisée en temps normal » laissait croire que la 13 est la piste de beau temps. Désormais : 13L / 31R = la même piste, dans
+  ses deux sens ; le sens dépend surtout du vent.
+- **En attente de Raph** : de jour, par beau temps et vent faible, la tour garde-t-elle la 31R ? L'AIP ne donne pas de règle. Si oui : l'afficher
+  « habituelle » par vent calme sans avion visible (aujourd'hui, pastille masquée).
+
 ## POINT DU 29 DÉC. 2026
 - **ETA depuis une ED : couleur selon le retard** (demandé) : nouveau champ facultatif « Heure prévue STA (Z) » (`cSta`, `CALC.sta`,
   filtre hh:mm). Retard = ETA − STA (passage minuit géré, ±12 h) : vert `ok` < 30 min (ou en avance), orange `wn` 30–59 min, rouge `bd`
