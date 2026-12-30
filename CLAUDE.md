@@ -24,7 +24,12 @@
 - **Choix à la main** (dernier recours) : Pistes → « Choisir la piste à la main » (`data-rwyman`, `coa-rwy-man`, 4 h), remplacé dès qu'un avion est vu
   ailleurs. Pastille : plein noir = observée, contour plein = à la main, pointillé = probable, « ? » = inconnue (touche = Pistes).
 - **Postes hélicoptères** (vérification demandée) : l'AIP APDC 01 (29/10/2026, cycle 2613) en marque deux par un « H » : **65** et la zone **24B / 25B** (bloc 24-25).
-  Liste de l'appli = `finder` (k « heli ») de la fiche AG chiffrée, non lisible sans le code : comparaison à faire avec Raph.
+  **Confirmés par Raph le 30/12** (« ce sont les bons postes ») : rien à changer.
+- **Confirmé par Raph** (30/12, 11 h 15) : passage en 13, comme mesuré (2 atterrissages et 1 décollage en 13L vers 10:00 Z).
+- **Quota adsb.lol** : le 30/12 à 10:15 Z le relais recevait 429 (OpenSky toujours injoignable) → pas de piste automatique pendant ces refus, dernière
+  piste gardée 45 min puis choix à la main. Si trop fréquent : relais OpenSky hors Cloudflare (`tools/opensky-relay.js`, hébergement à choisir).
+- **ATTEND RAPH** : redéployer `tools/notam-worker.js` dans Cloudflare (`coa-notam`) en rentrant. Ensuite vérifier que `?traffic=1` renvoie `la` / `lo`
+  et que la carte Pistes affiche « Vue sur l'ADS-B : … en 13L ». Reste à voir : un vrai vol en 31 et un sur la 13R / 31L.
 
 ## POINT DU 29 DÉC. 2026
 - **ETA depuis une ED : couleur selon le retard** (demandé) : nouveau champ facultatif « Heure prévue STA (Z) » (`cSta`, `CALC.sta`,
