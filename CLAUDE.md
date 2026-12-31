@@ -18,6 +18,13 @@
   chip « Barres d'arrêt » (barre, barres, rdn) ; un code retard (« retard 43 », « DL43 ») passe avant l'encadré Point de situation (`dlq`).
 - **Météo** : une seule valeur de rafales / de vent dans le résumé des alertes (la plus forte) au lieu de « rafales 30 kt, …, rafales 27 kt ».
 - **QNH** : le « i » d'abréviation restait seul sur sa ligne dans la grille météo (`.wxgrid span .abi` en ligne).
+- **Météo de l'accueil sur une ligne** (accord de Raph) : `wxLine()` (vent, visibilité / CAVOK, QNH, sans « i » : `.wxl-v` exclu des
+  abréviations) + l'alerte `wxAlertBox(false)` ; toucher = Météo (carte complète `wxCard`, inchangée). `wxVane()` partagé. Les rubriques
+  « En direct » apparaissent dès le premier écran à 390 px.
+- **Avions, Codes avion, Postes par code regroupés dans « Postes & avions »** (accord de Raph) : retirés de Référentiels (10 → 7 lignes),
+  placés dans `THEMES_HID` (groupe « Postes & avions » : fil d'Ariane, raccourcis, épingles et barre du bas restent possibles) et dans `HIDK`
+  (retirés aussi des accueils rangés). Raccourcis en tête de `postesView` : Tous les avions, Codes avion, Postes par code, Quel poste AG ?,
+  Gros porteurs, Fiches MUA.
 
 ## POINT DU 31 DÉC. 2026
 - **Relais redéployé par Raph** (16 h) et vérifié : `?traffic=1` renvoie `la` / `lo` à ≤ 8 NM ; `?vols=1`, `?icao=LFML` et `?wx=LFML` répondent.

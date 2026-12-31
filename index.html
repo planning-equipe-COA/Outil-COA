@@ -668,6 +668,9 @@ h1 .ttl .csep,#clk .csep{font-style:normal}
   h1 .ttl .tlong{display:none}h1 .ttl .tshort{display:inline}
   #rwyPill{margin-left:0;padding:3px 6px;min-width:40px}
 }
+.wxl{padding:10px 12px}.wxl-r{display:flex;align-items:center;gap:10px}.wxl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.wxl-t .sub{font-size:12px}.wxl-v{font-size:15px;line-height:1.3}.wxl-v b{font-weight:700}.wxls{font-style:normal;color:var(--mute)}
+.wxl-go{font-size:24px;color:var(--mute);flex:none}.wxl .wxa{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -1656,7 +1659,7 @@ function cardTables(root){root.querySelectorAll("table").forEach(t=>{if(t.classL
 function abbrTips(root){
   if(!ABTABS.has(tab)||!root)return;if(!ABMAP)abInit();
   const seen=new Set(ABCOMMON);[...root.children].forEach(card=>{const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
-      const p=n.parentElement;if(!p||p.closest("input,textarea,select,option,button,a,pre,code,script,style,svg,h1,.abi,.tile,.tag,.mbadge,.tabhelp,[contenteditable]"))return NodeFilter.FILTER_REJECT;
+      const p=n.parentElement;if(!p||p.closest("input,textarea,select,option,button,a,pre,code,script,style,svg,h1,.abi,.tile,.tag,.mbadge,.wxl-v,.tabhelp,[contenteditable]"))return NodeFilter.FILTER_REJECT;
       const t=n.nodeValue;if(!/[A-Z]{2}/.test(t))return NodeFilter.FILTER_REJECT;
       const L=(p.textContent.match(/[A-Za-zÀ-ÿ]/g)||[]).length,U=(p.textContent.match(/[A-Z]/g)||[]).length;if(L>40&&U/L>.6)return NodeFilter.FILTER_REJECT; // texte brut (METAR, NOTAM)
       return NodeFilter.FILTER_ACCEPT}});
@@ -1972,7 +1975,7 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localSto
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("");
 const THEMES=[["En direct",[["vols","Vols du jour","Départs et arrivées MRS, statuts, portes"],["wx","Météo et fréquences","METAR, TAF, ATIS, tour, sol"],["releve","Point de situation","Météo, annulés, déroutés, retards, NOTAM, notes"],["lvp","LVP","Risque, seuils, procédure"],["givre","Dégivrage / antigivrage","Risque, procédure hiver"],["notam","NOTAM LFML","Pistes, voies, postes, balisage"]]],
   ["Plateforme MRS",[["proc","Procédures et plans","LVP, dégivrage, APU, essais moteurs, plans"],["essais","Essais moteurs","Qui autorise, où, quand"],["bruit","Bruit et nuit","Restrictions 22 h – 6 h, marges, groupes"],["agposte","Quel poste AG ?","Avion ou hélico, masse, durée, EVASAN"],["lfml","Aérodrome LFML","AIP, pistes, consignes, AIRAC, SUP AIP"],["cartes","Cartes AIP","SID, STAR, approches, aérodrome, SUP AIP"],["piste","Pistes","Piste en service, vent sur chaque piste, pourquoi elle change"],["sid","Tour","Fréquences, téléphones, départs (SID)"],["ct","Contacts MRS","Assistants et services, appeler ou SMS"]]],
-  ["Référentiels",[["postes","Postes & avions","Type, immatriculation ou poste : tout au même endroit"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"],["rdn","Barres d'arrêt A·B·C·D","Nouvelles passerelles : repère par type d'avion"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
+  ["Référentiels",[["postes","Postes & avions","Types, codes avion, postes par code, immatriculations"],["mua","MUA · fiches de postes","Postes, avions autorisés, plans"],["ap","Aéroports","Codes IATA et OACI"],["al","Compagnies","Codes IATA, OACI et indicatifs"],["rdn","Barres d'arrêt A·B·C·D","Nouvelles passerelles : repère par type d'avion"],["gros","Gros porteurs","An-124, B777-300ER, A380 (code)"],["immat","Immatriculations","Type, compagnie, sièges (code)"]]],
   ["Outils",[["fl","Temps de vol","Depuis et vers Marseille"],["eta","ETA depuis une ED","Heure d'arrivée à Marseille"],["calc","Calculs","Calculatrice, heure Z ↔ locale, ETA Marseille, durées"]]],
   ["Codes et langage",[["dl","Codes retard","Codes IATA 00 à 99"],["asm","Décoder un message","ASM, SSM, MVT, SAM / SRM / SLC…"],["ab","Abréviations","A-CDM, messages, PMR, météo"],["nato","Alphabet","Alphabet OTAN, épellation"],["squawk","Codes transpondeur","7700, 7600, 7500, 1000, 7000…"],["grf","État de piste (GRF)","RWYCC 0 à 6, SNOWTAM"],["sslia","Catégories SSLIA","Niveau incendie requis par avion"],["imp","Codes IMP (cargo)","RFL, RCM, AVI, PER, lithium…"],["sts","STS/ plan de vol","MEDEVAC, HOSP, HEAD, SAR…"]]],
   ["Recherche globale",[["home","Accueil","Toutes les rubriques en tuiles"],["all","Tout","Une seule recherche dans toutes les rubriques"]]]];
@@ -1986,13 +1989,13 @@ function foldGet(){try{return JSON.parse(store("coa-fold")||"{}")||{}}catch(e){r
 const isFold=t=>{const f=foldGet();return t in f?!!f[t]:!!(SECT[t]&&SECT[t].fold)};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fold]");if(!b)return;const t=b.dataset.fold,f=foldGet(),g=b.closest(".msec").querySelector(".tiles"),open=b.getAttribute("aria-expanded")!=="true";
   f[t]=!open;store("coa-fold",JSON.stringify(f));b.setAttribute("aria-expanded",open);g.hidden=!open});
-const THEMES_HID=[["Gros porteurs",[["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"]]]],HIDK=new Set(["an124","b77w","a380"]);
+const THEMES_HID=[["Postes & avions",[["pl","Avions","Types, envergure, sillage"],["codes","Codes avion","Envergure, sillage, approche, bruit"],["pcode","Postes par code","Postes possibles par lettre d'envergure A à F"]]],["Gros porteurs",[["an124","Antonov An-124","Check-list d'accueil (code)"],["b77w","B777-300ER","Check-list d'accueil (code)"],["a380","Airbus A380","Accueil exceptionnel (code)"]]]],HIDK=new Set(["an124","b77w","a380","pl","codes","pcode"]); /* pl, codes, pcode regroupés dans Postes & avions (31 déc. 2026, accord de Raph) */
 /* explicatif affiché en haut de chaque rubrique (masqué pendant une recherche) */
 const HELP={
  piste:"<b>Pistes de LFML.</b> Piste en service (vue sur l’ADS-B ou déduite du vent), schéma (seuils, PAPI, ILS, feux, distances), vent de face et de travers sur chaque piste d’après le METAR, et pourquoi la piste change de sens. Indication : la tour et l’ATIS font foi.",
  cartes:"<b>Cartes officielles de l'AIP</b> pour LFML : départs (SID), arrivées (STAR), approches (IAC), cartes d'aérodrome, et SUP AIP repérés dans les NOTAM. Les cartes en images s'ouvrent dans l'appli, les autres dans Safari (PDF du SIA du cycle en vigueur).",
  proc:"<b>Procédures et plans.</b> Rangés par thème, protégés par le code du MUA. Tape un mot (LVP, APU, 21, flyco) pour chercher dans le titre et le texte. Touche une fiche : l'essentiel « À retenir » en haut, les plans s'ouvrent en grand comme les fiches MUA.",
- postes:"<b>Postes & avions.</b> Un seul champ : un type (A321, CRJ1000, B77W) donne dimensions, code, postes possibles par typologie (AMS / MUA) et vols du jour ; une immatriculation donne l'avion puis son type ; un poste (5B) donne ses limites, les types étudiés et sa fiche MUA.",
+ postes:"<b>Postes & avions.</b> Les raccourcis en tête ouvrent la liste de tous les avions, les codes avion (envergure, sillage, approche, bruit), les postes par code, le poste AG, les gros porteurs et les fiches MUA. Un seul champ : un type (A321, CRJ1000, B77W) donne dimensions, code, postes possibles par typologie (AMS / MUA) et vols du jour ; une immatriculation donne l'avion puis son type ; un poste (5B) donne ses limites, les types étudiés et sa fiche MUA.",
  gros:"<b>Gros porteurs.</b> An-124, B777-300ER et A380 réunis : l'essentiel de chaque accueil, puis la check-list complète (fiches chiffrées).",
  rdn:"<b>Barres d'arrêt A, B, C, D.</b> Sur les postes refaits avec les nouvelles passerelles, chaque famille d'avions s'arrête sur sa lettre (roulette de nez). Tape un type (A320, 737-800, E190) pour voir sa lettre poste par poste. D'après les fiches MUA : la fiche fait foi.",
  pcode:"<b>Postes par code d'envergure.</b> Choisis la lettre (A à F) : les postes dont la limite d'envergure connue (fiches MUA, guide AG) accepte tout ce code, puis ceux qui ne l'acceptent que selon l'envergure exacte de l'avion. Touche un poste pour ouvrir sa fiche.",
@@ -2211,7 +2214,7 @@ function homeView(){
       <h2>Mes rubriques</h2><div class="tiles">${pins.map(x=>tile(x)).join("")}</div>
       <button class="btn" id="homeAll" style="width:100%;margin-top:12px">${HOME_ALL?"Masquer les autres rubriques":"Toutes les rubriques"}</button>${HOME_ALL?themes:""}
       <button class="btn perso-open" data-perso style="margin-top:14px">Accueil compact · changer</button></div>`}
-  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')+notamHealth():homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxCard(false)}${shiftInfo().auto?"":lvpCard(false)+givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
+  return '<div class="home'+(EDIT?" editing":"")+'">'+bar+(EDIT?"":shiftInfo().auto?releveCard(false)+(volsHealth()||"").replace('style="margin:8px 0"','data-go="vols"')+notamHealth():homeAlerts())+(layGet().wx===false||EDIT?"":`<div data-go="wx" style="cursor:pointer">${wxLine()}${shiftInfo().auto?"":lvpCard(false)+givreCard(false)}</div>`)+(EDIT?"":favsView())+themes+masked+
     (EDIT?"":`<button class="btn perso-open" id="editStart">Ranger l'accueil</button><p class="sub" style="text-align:center;margin-top:0">ou appui long sur une tuile</p>`)+"</div>";
 }
 function homeLayoutFromDom(){const th=myThemes(),L=layGet();
@@ -2603,7 +2606,7 @@ function posteCard(p){const S=standLims()[p],sy=synthOf(p),g=degivOf(p),sh=(MUA.
     ${S?row("Envergure max",fm(S.ws))+row("Longueur max",fm(S.lg)):""}${sy&&sy.depart?row("Départ",esc(shortDep(sy.depart))):""}${sy&&sy.neutr?row("Neutralise",esc(sy.neutr.replace(/\.$/,""))):""}${g?row("Dégivrage","❄ "+esc(g.txt)):""}
     ${ok}${av}${sh?`<div style="margin-top:8px"><button class="btn" data-openposte="${esc(p)}">Ouvrir la fiche MUA ${esc(p)}</button></div>`:""}
     <p class="sub" style="font-size:12px;margin:6px 0 0">${S?(S.src==="AMS"?"Limites AMS":"Limites MUA / guide AG")+". ":""}La fiche MUA fait foi.</p></div>`}
-function paShortcuts(){return `<div class="pash"><span class="glink" role="button" tabindex="0" data-go="pcode">Postes par code</span><span class="glink" role="button" tabindex="0" data-go="agposte">Quel poste AG ?</span><span class="glink" role="button" tabindex="0" data-go="gros">Gros porteurs</span><span class="glink" role="button" tabindex="0" data-go="mua">Fiches MUA</span></div>`}
+function paShortcuts(){return `<div class="pash"><span class="glink" role="button" tabindex="0" data-go="pl">Tous les avions</span><span class="glink" role="button" tabindex="0" data-go="codes">Codes avion</span><span class="glink" role="button" tabindex="0" data-go="pcode">Postes par code</span><span class="glink" role="button" tabindex="0" data-go="agposte">Quel poste AG ?</span><span class="glink" role="button" tabindex="0" data-go="gros">Gros porteurs</span><span class="glink" role="button" tabindex="0" data-go="mua">Fiches MUA</span></div>`}
 function postesView(q){const lock=MUA.key?"":`<div class="info">Ouvre le MUA (code d'accès) pour voir les postes possibles, les limites et la base des immatriculations.</div>`;
   if(!q)return paShortcuts()+lock+`<div class="info">Tape un <b>type</b> (A321, CRJ1000, B77W), une <b>immatriculation</b> (F-HBXA) ou un <b>poste</b> (5B) : dimensions, code, postes possibles, vols du jour.</div>`;
   if(!MUA.key&&/^(P|POSTE)?\s*\d{1,2}[A-Z]{0,2}\d?$/i.test(q.trim())&&!typeOfQuery(q))return lock+paShortcuts();
@@ -3066,14 +3069,19 @@ function wxAlertBox(full){const a=wxAlerts();if(!a.length)return "";
     const now=a.some(x=>x.when==="Maintenant")?"en ce moment":a.some(x=>/^Tendance/.test(x.when))?"dans les 2 h":"prévu";
     return `<div class="wxal"><div class="wxa ${lvl} wx1"><span class="wxi" aria-hidden="true">⚠︎</span><span><b>${esc(ph.join(", ").replace(/^./,c=>c.toUpperCase()))}</b> · ${now}${now==="en ce moment"&&metarMs(WX.metar)?` <span class="cst">(METAR ${hmZ(metarMs(WX.metar))}, <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>)</span>`:""}${a.length>1?` <span class="wxn">+${a.length-1} autre${a.length>2?"s":""} période${a.length>2?"s":""}</span>`:""}</span></div></div>`}
   return `<div class="wxal">${a.map(x=>`<div class="wxa ${x.lvl}"><b>${esc(x.when)}</b> : ${esc(x.txt)}</div>`).join("")}<div class="sub" style="margin-top:4px">Lu dans le METAR et le TAF : aide seulement, ne remplace pas les MAA de Météo-France.</div></div>`}
+/* Météo de l'accueil sur une ligne (31 déc. 2026, accord de Raph : le haut de l'accueil prenait tout le premier écran) :
+   vent, visibilité, QNH (sans « i » d'abréviation) + l'alerte ; toucher = rubrique Météo (carte complète). */
+function wxVane(){const wm=(WX.metar||"").match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);return wm?`<span class="vane${wm[3]?" gust":""}${wm[1]==="VRB"?" vrb":""}" style="--d:${wm[1]==="VRB"?0:+wm[1]}deg" title="Vent ${esc(wm[1])}° ${+wm[2]} kt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M7 13l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:""}
+function wxLine(){if(!WX.metar)return wxCard(false);const o=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));
+  const it=[o.wind&&o.wind.replace(/ \(de .*\)/,""),o.cavok?"CAVOK":o.vis,o.qnh&&"QNH "+o.qnh.replace(" hPa","")].filter(Boolean).map(x=>`<b>${esc(x)}</b>`).join('<i class="wxls"> · </i>');
+  return `<div class="wx wxl"><div class="wxl-r">${wxVane()}<span class="wxl-t"><span class="sub">Météo LFML · ${esc(String(o.time||"").replace(/ \(.*\)/,""))}</span><span class="wxl-v">${it}</span></span><span class="wxl-go" aria-hidden="true">›</span></div>${wxAlertBox(false)}</div>`}
 function wxCard(full){
   if(!WX.metar&&!WX.loading)wxLoad();
   if(!WX.metar)return `<div class="wx"><div class="wxh"><b>Météo LFML</b></div>${WX.err?`<div class="sub">${esc(WX.err)}</div>`:SKEL(4)}</div>`;
   const o=wxDecode(WX.metar.replace(/^(METAR|SPECI)\s+/,"").replace(/^LFML\s+/,""));
   const age=Math.round((Date.now()-WX.at)/60e3);
   const cell=(l,v)=>v?`<div><span>${l}</span>${esc(v)}</div>`:"";
-  const wm=WX.metar.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);
-  const vane=wm?`<span class="vane${wm[3]?" gust":""}${wm[1]==="VRB"?" vrb":""}" style="--d:${wm[1]==="VRB"?0:+wm[1]}deg" title="Vent ${esc(wm[1])}° ${+wm[2]} kt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M7 13l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:"";
+  const vane=wxVane();
   return `<div class="wx"><div class="wxh">${vane}<b>Météo LFML</b><span class="sub">${esc(o.time)}</span>${full?'<button class="refi" id="wxRefresh" title="Actualiser (ou tirer l&#39;écran vers le bas)" aria-label="Actualiser">↻</button>':""}</div>
   ${wxAlertBox(full)}
   <div class="wxgrid">${cell("Vent",o.wind)}${cell("Visibilité",o.vis)}${cell("Temps",o.wx.join(", "))}${cell("Nuages",o.clouds.join(", "))}${cell("Température",o.temp)}${cell("Point de rosée",o.dew)}${cell("QNH",o.qnh)}</div>
