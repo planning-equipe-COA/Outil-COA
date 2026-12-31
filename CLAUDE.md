@@ -10,6 +10,13 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
+## POINT DU 31 DÉC. 2026, nuit (Mac) — relais : route Plan Parking
+- **Relais à redéployer par Raph** (recoller `tools/notam-worker.js` dans Cloudflare, worker coa-notam) : nouvelle route `?pp=<id>`
+  pour l'appli Plan Parking LFML (dépôt planning-equipe-COA/plan-parking) : saisies et table des portes partagées entre iPhone, iPad,
+  Mac et PC. L'appli chiffre tout (AES-GCM, clé tirée du code MUA) ; le relais garde un bloc illisible dans le KV `PUSH` (clé `pp:<id>`,
+  30 jours). Écritures plafonnées à 300 / jour (`PP_WRITES_PER_DAY`) pour ne pas entamer le quota KV des notifications. Aucun impact
+  sur la Boîte à outils (route à part). Vérifier après redéploiement : `?pp=` + 64 « a » → `{"rev":0}` (avant : des NOTAM).
+
 ## POINT DU 31 DÉC. 2026, soir (Mac, relecture complète demandée par Raph)
 - Contrôle : 42 rubriques à 390 / 320 px sans erreur ni débordement ; 153 boutons touchés, 0 erreur JS ; captures clair / sombre.
 - **En-tête compact ≤ 440 px** : le titre était coupé (« Boîte à outil… », « Vols … », « PLATEFOR ») par l'horloge sur 2 lignes + pastille RWY.

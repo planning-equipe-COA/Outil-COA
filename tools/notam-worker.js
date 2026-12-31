@@ -13,6 +13,7 @@
 // Appel : https://<nom>.workers.dev/?icao=LFML   (seuls les codes de ALLOWED sont acceptés)
 // Vols du jour : https://<nom>.workers.dev/?vols=1 (sans identifiant, tableau public de l'aéroport)
 // Météo : ?wx=LFPG,LFPO (aviationweather.gov) · Notifications : ?push=key|sub|unsub|test + tâche planifiée (voir plus bas)
+// Plan Parking : ?pp=<identifiant> (saisies partagées entre appareils, chiffrées par l'appli, stockage KV PUSH)
 
 const ALLOWED = ['LFML', 'LFMM'];                        // aéroport + FIR de Marseille
 const ORIGINS = ['https://planning-equipe-coa.github.io']; // seule l'appli peut lire la réponse
@@ -771,6 +772,37 @@ async function pushRun(env) {
   if (changed) await env.PUSH.put('subs', JSON.stringify(subs));
 }
 
+/* ---------- Plan Parking LFML : saisies partagées entre appareils (31 déc. 2026) ----------
+   L'appli chiffre ses saisies (postes, blocs, liens, indisponibilités, table des portes) avec une clé tirée du code
+   MUA avant de les envoyer : le relais ne garde qu'un bloc illisible. L'identifiant (64 caractères hexadécimaux) est
+   tiré du même code : sans le code, on ne peut ni lire ni écraser. GET ?pp=<id> → { rev, at, iv, ct } (ou { rev: 0 }) ;
+   POST ?pp=<id> { base, iv, ct } → refusé (409) si quelqu'un a écrit depuis la version `base` : l'appli relit, fusionne
+   et renvoie. Écritures plafonnées par jour (quota KV gratuit : 1000 écritures/jour pour tout le compte, partagé avec
+   les notifications de la Boîte à outils). */
+const PP_MAX_BYTES = 512 * 1024, PP_WRITES_PER_DAY = 300, PP_TTL = 30 * 86400;
+async function ppApi(request, origin, env, id) {
+  if (!ORIGINS.includes(origin)) return json({ error: 'refusé' }, 403, origin);
+  if (!/^[0-9a-f]{64}$/.test(id || '')) return json({ error: 'identifiant invalide' }, 400, origin);
+  if (!env.PUSH) return json({ error: 'stockage du relais absent (KV PUSH)' }, 503, origin);
+  const k = 'pp:' + id, noStore = { 'Cache-Control': 'no-store' };
+  const cur = await env.PUSH.get(k);
+  if (request.method === 'GET') return new Response(cur || '{"rev":0}', { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin), ...noStore } });
+  if (request.method !== 'POST') return json({ error: 'méthode refusée' }, 405, origin);
+  const txt = await request.text();
+  if (txt.length > PP_MAX_BYTES) return json({ error: 'saisies trop volumineuses' }, 413, origin);
+  let b; try { b = JSON.parse(txt); } catch (e) { return json({ error: 'requête illisible' }, 400, origin); }
+  if (!b || !Number.isInteger(b.base) || typeof b.iv !== 'string' || b.iv.length > 32 || typeof b.ct !== 'string' || !b.ct) return json({ error: 'requête invalide' }, 400, origin);
+  let rev = 0; try { rev = cur ? JSON.parse(cur).rev || 0 : 0; } catch (e) {}
+  if (b.base !== rev) return json({ error: 'conflit', rev }, 409, origin, noStore);
+  const cache = caches.default, dayKey = new Request(`https://notam-cache.local/pp-count/${id}/${Math.floor(Date.now() / 86400e3)}`);
+  const used = +(await (await cache.match(dayKey) || new Response('0')).text()) || 0;
+  if (used >= PP_WRITES_PER_DAY) return json({ error: `trop d'envois aujourd'hui (${PP_WRITES_PER_DAY} max), les saisies restent sur l'appareil` }, 429, origin);
+  await cache.put(dayKey, new Response(String(used + 1), { headers: { 'Cache-Control': 'max-age=90000' } }));
+  const rec = { rev: rev + 1, at: Date.now(), iv: b.iv, ct: b.ct };
+  await env.PUSH.put(k, JSON.stringify(rec), { expirationTtl: PP_TTL });
+  return json({ ok: true, rev: rec.rev, at: rec.at }, 200, origin, noStore);
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(pushRun(env)); },
   async fetch(request, env, ctx) {
@@ -783,6 +815,7 @@ export default {
     if (sp.has('pos')) return position(origin, sp);
     if (sp.has('wx')) return wxMulti(origin, ctx, sp.get('wx'));
     if (sp.has('push')) return pushApi(request, origin, env, sp.get('push'));
+    if (sp.has('pp')) return ppApi(request, origin, env, sp.get('pp'));
     const icao = (new URL(request.url).searchParams.get('icao') || 'LFML').toUpperCase();
     if (!ALLOWED.includes(icao)) return json({ error: 'code non autorisé' }, 400, origin);
     const useAr = env.AR_EMAIL && env.AR_PASSWORD, useFaa = env.FAA_CLIENT_ID && env.FAA_CLIENT_SECRET;
