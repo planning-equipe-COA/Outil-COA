@@ -408,7 +408,7 @@ button.u-act{padding:0;font:inherit;cursor:pointer}.u-act.done{color:#1e7b34;bor
 .wxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .wxh b{font-size:15px}
 .wxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;font-size:14px}
-.wxgrid span{color:var(--mute);font-size:12px;display:block}
+.wxgrid span{color:var(--mute);font-size:12px;display:block}.wxgrid span .abi{display:inline-grid;vertical-align:1px;margin-left:3px}
 .raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--bg);border-radius:8px;padding:6px 8px;margin-top:8px;overflow-wrap:anywhere;color:var(--ink)}
 .cat{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;color:#fff}
 .favlist .u-row{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
@@ -654,6 +654,20 @@ html[data-theme=dark] .wxa.danger{background:#3d1a1d;color:#ffb3b3}
 .ntk{background:#ffe08a;color:#3a2600;border-radius:4px;padding:0 3px;font-weight:800}#ntBar .ntk{background:none;color:#ffd54f;padding:0}
 .wxa.info{background:#e3f0fc;color:#0d4a80}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .wxa.info{background:#14283d;color:#9ccbf5}}html[data-theme=dark] .wxa.info{background:#14283d;color:#9ccbf5}
 .sech{font-size:15px;font-weight:800;margin:16px 2px 6px;opacity:.85}
+
+/* En-tête compact sur téléphone (31 déc. 2026, relecture) : à 390 px le titre était coupé (« Boîte à outil… », « Vols … ») par l'horloge
+   sur deux lignes + la pastille RWY. Horloge : Z au-dessus, heure locale dessous, saison dans l'info-bulle ; titre court à l'accueil. */
+h1 .ttl .tshort{display:none}h1 .ttl .tlong,h1 .ttl .tshort{font:inherit;color:inherit}
+h1 .ttl .csep,#clk .csep{font-style:normal}
+@media (max-width:440px){
+  h1{gap:6px}
+  #clk{padding:3px 8px;font-size:13px}
+  #clk .ssn{display:none}
+  #clk>span:first-child{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  #clk .l{font-size:11.5px}#clk .csep{display:none}
+  h1 .ttl .tlong{display:none}h1 .ttl .tshort{display:inline}
+  #rwyPill{margin-left:0;padding:3px 6px;min-width:40px}
+}
 </style>
 </head>
 <body>
@@ -1300,7 +1314,7 @@ const INTENTS=[[["bruit","epndb","acoustique","acoustiques","couvre","nadp","inv
  [["lvp","lvo","brouillard","visibilite","rvr"],"lvp","LVP"],[["degivrage","givre","antigivrage","verglas","neige"],"givre","Dégivrage"],
  [["essai","essais","moteur","moteurs"],"essais","Essais moteurs"],[["ag","jet","prive","helico","evasan","nightstop","night-stop"],"agposte","Quel poste AG ?"],
  [["annule","annules","deroute","deroutes","retard","retards","situation"],"releve","Point de situation"],[["eta","estimee"],"eta","ETA depuis une ED"],
- [["vol","vols","arrivee","arrivees","depart","departs"],"vols","Vols du jour"],[["immat","immatriculation"],"immat","Immatriculations"],[["plan","plans"],"proc","Plans"],[["tour","twr","vigie","clairance","sid"],"sid","Tour"],[["carte","cartes","aip","airac","star","iac","ils","sup"],"cartes","Cartes AIP"]];
+ [["vol","vols","arrivee","arrivees","depart","departs"],"vols","Vols du jour"],[["immat","immatriculation"],"immat","Immatriculations"],[["plan","plans"],"proc","Plans"],[["piste","pistes","rwy","qfu","31r","31l","13l","13r"],"piste","Pistes"],[["tour","twr","vigie","clairance","sid"],"sid","Tour"],[["barre","barres","rdn"],"rdn","Barres d'arrêt"],[["carte","cartes","aip","airac","star","iac","ils","sup"],"cartes","Cartes AIP"]];
 let FIDX=null,FIDXsrc=null;
 function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;
   if(a.length>b.length)i++;else if(b.length>a.length)j++;else{if(a[i+1]===b[j]&&a[i]===b[j+1]){i+=2;j+=2;continue}i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
@@ -2379,6 +2393,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-flq]");if(
 /* recherche dans toute l'appli : [titre, rubrique, html, pertinence] (utilisée par « Tout » et sous chaque rubrique) */
 function globalParts(q){
   const parts=[];STRICT=true;
+  /* piste en service (31 déc. 2026, relecture : « piste », « 31R », « RWY » ne menaient pas à Pistes) */
+  if(/^(pistes?( en service)?|rwy|qfu|(rwy ?|piste ?)?(13|31)[lr]?)$/.test(norm(q).trim()))try{parts.push(["Piste en service","piste",rwyCard(),11])}catch(e){}
   {const dc=dlCard(q);if(dc)parts.push(["Code retard","dl",dc,12]);const v=volsSearch(q);if(v)parts.push(["Vols du jour","vols",v,9]);else{const h=flHint(q,false);if(h)parts.push(["Vol","vols",h,dc?2:8])}}
   /* un type d'avion tapé (CRJX, E195, A321, CRJ1000…) : les vols du jour assurés avec ce type (9 déc. 2026) */
   if(loaded===true&&volsFresh()){const c=cmp(q);const T=c.length>=3&&PL.find(r=>cmp(r[0])===c||cmp(r[1])===c||plAlias(r).split(" ").some(a=>cmp(a)===c));
@@ -2983,7 +2999,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#rwyPill"))return;ta
 function clockTick(){if(document.hidden)return;const d=new Date(),p=n=>String(n).padStart(2,"0");
   const loc=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).format(d);
   const s=iataSeason(d);
-  rwyPill();const el=$("#clk");if(el){el.innerHTML=`<span>${p(d.getUTCHours())}:${p(d.getUTCMinutes())} Z <span class="l">· ${loc} L</span></span><span class="ssn">${s.name} ${s.code} · GMT+${s.off}</span>`;
+  rwyPill();const el=$("#clk");if(el){el.innerHTML=`<span>${p(d.getUTCHours())}:${p(d.getUTCMinutes())} Z <span class="l"><i class="csep">· </i>${loc} L</span></span><span class="ssn">${s.name} ${s.code} · GMT+${s.off}</span>`;el.title=`${s.name} ${s.code} · GMT+${s.off}`;
     el.title=`Heure UTC (Z) et heure locale de Marseille (L). Saison aéronautique IATA ${s.name.toLowerCase()} ${s.code} : Marseille = GMT+${s.off} (été : GMT+2 de fin mars à fin octobre ; hiver : GMT+1).`}}
 /* saison IATA : été (S) du dernier dimanche de mars au dernier samedi d'octobre = heure d'été en France (GMT+2) ;
    hiver (W) le reste de l'année (GMT+1). Code : S26 = été 2026 ; W26 = hiver commencé fin octobre 2026 (jusqu'à fin mars 2027). */
@@ -3044,7 +3060,9 @@ function wxAlerts(){const res=[];
 }
 function wxAlertBox(full){const a=wxAlerts();if(!a.length)return "";
   if(!full){/* accueil : une seule ligne (les phénomènes, sans doublon, et jusqu'à quand le TAF les annonce) */
-    const ph=[...new Set(a.flatMap(x=>x.txt.split(", ")))],lvl=a.some(x=>x.lvl==="danger")?"danger":a.some(x=>x.lvl==="warn")?"warn":"info";
+    const ph=(L=>{/* une seule valeur de rafales et de vent (la plus forte) : « Rafales 30 kt, pluie, rafales 27 kt » (31 déc. 2026) */
+      for(const k of ["rafales","vent"]){const re=new RegExp("^"+k+" (\\d+) kt$","i"),g=L.filter(t=>re.test(t));if(g.length<2)continue;
+        const mx=Math.max(...g.map(t=>+t.match(re)[1]));let done=false;L=L.filter(t=>!re.test(t)||(!done&&(done=true))).map(t=>re.test(t)?t.replace(/\d+/,mx):t)}return L})([...new Set(a.flatMap(x=>x.txt.split(", ")))]),lvl=a.some(x=>x.lvl==="danger")?"danger":a.some(x=>x.lvl==="warn")?"warn":"info";
     const now=a.some(x=>x.when==="Maintenant")?"en ce moment":a.some(x=>/^Tendance/.test(x.when))?"dans les 2 h":"prévu";
     return `<div class="wxal"><div class="wxa ${lvl} wx1"><span class="wxi" aria-hidden="true">⚠︎</span><span><b>${esc(ph.join(", ").replace(/^./,c=>c.toUpperCase()))}</b> · ${now}${now==="en ce moment"&&metarMs(WX.metar)?` <span class="cst">(METAR ${hmZ(metarMs(WX.metar))}, <span data-obs="${metarMs(WX.metar)}">${agoTxt(metarMs(WX.metar))}</span>)</span>`:""}${a.length>1?` <span class="wxn">+${a.length-1} autre${a.length>2?"s":""} période${a.length>2?"s":""}</span>`:""}</span></div></div>`}
   return `<div class="wxal">${a.map(x=>`<div class="wxa ${x.lvl}"><b>${esc(x.when)}</b> : ${esc(x.txt)}</div>`).join("")}<div class="sub" style="margin-top:4px">Lu dans le METAR et le TAF : aide seulement, ne remplace pas les MAA de Météo-France.</div></div>`}
@@ -4171,7 +4189,7 @@ function render(){
   $("#menuCur").textContent=tabName(tab);try{urgBar()}catch(e){}try{ntBar()}catch(e){}
   try{helpHead(norm($("#q").value.trim()))}catch(e){}
   {const th=[...myThemes(),...THEMES,...THEMES_HID].find(([,it])=>it.some(([k])=>k===tab)),it=th&&th[1].find(([k])=>k===tab),t=$("h1 .ttl");
-   if(tab==="home"||!th){t.classList.remove("where");t.textContent="Boîte à outils COA"}
+   if(tab==="home"||!th){t.classList.remove("where");t.innerHTML='<span class="tlong">Boîte à outils COA</span><span class="tshort">Outils COA</span>'}
    else{t.classList.add("where");t.innerHTML=`<span class="tback" aria-hidden="true">‹</span><span class="tt"><small>${esc(th[0])}</small><span>${esc(it[1])}</span></span>`;t.title="Revenir à l'accueil"}}
   if(tab!=="ct"){CT.draft=null;if(AD.step!=="busy"){AD.step="";AD.draft=null}}
   {const qi=$("#q");qi.placeholder=tab==="postes"?"Type (A321), immat (F-HBXA) ou poste (5B)":"Rechercher : 5B, A321, MRS, LFML, AFR, 93, WCHR…";
@@ -4225,14 +4243,14 @@ function render(){
       if(!q){h=`<div class="card"><b>Recherche globale</b><p class="sub">Une seule barre pour tout : poste MUA, code aéroport, compagnie, type d'avion, code retard, abréviation ou contact. Les onglets filtrent par rubrique.</p></div>`;break}
       const parts=globalParts(q);
       parts.sort((x,y)=>y[3]-x[3]);
-      const af=acFiche(q),tb=af||topicBox(q),ab=tb?{html:tb}:answerBox(q),fold=ab.html&&looksLikeQuestion(q);h=intentChips(q)+ab.html+(fold&&parts.length?`<details class="more"><summary>Autres résultats (${parts.length} rubrique${parts.length>1?"s":""})</summary>`:"")+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`)+(fold&&parts.length?"</details>":"");
+      const dlq=dlCodes(q).length,af=acFiche(q),tb=af||(dlq?"":topicBox(q)),ab=tb?{html:tb}:dlq?{html:""}:answerBox(q),fold=ab.html&&looksLikeQuestion(q);h=intentChips(q)+ab.html+(fold&&parts.length?`<details class="more"><summary>Autres résultats (${parts.length} rubrique${parts.length>1?"s":""})</summary>`:"")+(parts.length?parts.map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" onclick="tab='${k}';render()">voir tout</button></h2>${x}`).join(""):`<div class="info">Aucun résultat.${MUA.sheets?"":" Les fiches sont protégées : saisis le code du MUA pour y chercher aussi."}</div>`)+(fold&&parts.length?"</details>":"");
     }
   }
   /* recherche tapée dans une rubrique (demandé le 26 nov. 2026 : immat. introuvable depuis Temps de vol) : si la rubrique ne trouve
      rien, on montre ce que le reste de l'appli trouve ; sinon seulement les correspondances exactes d'ailleurs (immat., poste, code) */
   /* un type d'avion tapé (318, A321, CRJX) : la fiche de l'avion avec ses postes possibles est la réponse, pas un passage de fiche
      qui cite le code (signalé le 9 déc. 2026 : « 318 » donnait « Limites des postes (AMS) ») */
-  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve","postes","gros","rdn"].includes(tab)&&!/class="answer"|class="acf"/.test(h)&&!/^\d{1,3}[A-Z]?\d?$/i.test(q.trim())){const tb=(acRow(q)&&acFiche(q))||topBox(q);if(tb)h=tb+h}
+  if(q&&!["home","all","calc","eta","proc","lvp","givre","essais","wx","bruit","releve","postes","gros","rdn"].includes(tab)&&!/class="answer"|class="acf"/.test(h)&&!/^\d{1,3}[A-Z]?\d?$/i.test(q.trim())){const tb=(acRow(q)&&acFiche(q))||(dlCodes(q).length?"":topBox(q));if(tb)h=tb+h}
   if(q&&!["home","all","calc","eta"].includes(tab)){const empty=/class="info">\s*Aucun|Aucun résultat|Aucun vol|Aucun aéroport/.test(h)||!h.trim();
     let el=globalParts(q).filter(p=>p[1]!==tab);if(!empty)el=el.filter(p=>p[3]>=4);
     if(el.length){el.sort((x,y)=>y[3]-x[3]);h+=`<div class="elsewhere"><div class="elh">${empty?"Trouvé ailleurs dans l'appli":"Aussi trouvé ailleurs"}</div>`+el.slice(0,4).map(([t,k,x])=>`<h2>${t} <button class="btn" style="font-size:11px;padding:2px 8px" data-gotab="${k}">ouvrir</button></h2>${x}`).join("")+"</div>"}}

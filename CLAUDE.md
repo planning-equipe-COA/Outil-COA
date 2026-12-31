@@ -10,6 +10,15 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
+## POINT DU 31 DÉC. 2026, soir (Mac, relecture complète demandée par Raph)
+- Contrôle : 42 rubriques à 390 / 320 px sans erreur ni débordement ; 153 boutons touchés, 0 erreur JS ; captures clair / sombre.
+- **En-tête compact ≤ 440 px** : le titre était coupé (« Boîte à outil… », « Vols … », « PLATEFOR ») par l'horloge sur 2 lignes + pastille RWY.
+  Horloge : Z au-dessus, locale dessous (`.csep` masqué), saison dans l'info-bulle (`el.title`) ; accueil : « Outils COA » (`.tlong` / `.tshort`).
+- **Recherche** : « piste », « pistes », « RWY », « QFU », « 31R », « 13L »… → carte « Piste en service » (`rwyCard`, score 11) + chip Pistes ;
+  chip « Barres d'arrêt » (barre, barres, rdn) ; un code retard (« retard 43 », « DL43 ») passe avant l'encadré Point de situation (`dlq`).
+- **Météo** : une seule valeur de rafales / de vent dans le résumé des alertes (la plus forte) au lieu de « rafales 30 kt, …, rafales 27 kt ».
+- **QNH** : le « i » d'abréviation restait seul sur sa ligne dans la grille météo (`.wxgrid span .abi` en ligne).
+
 ## POINT DU 31 DÉC. 2026
 - **Relais redéployé par Raph** (16 h) et vérifié : `?traffic=1` renvoie `la` / `lo` à ≤ 8 NM ; `?vols=1`, `?icao=LFML` et `?wx=LFML` répondent.
 - **Premier vrai vol vu en 31** : CCM38QO à l'atterrissage en **31R** à 15:00 Z (3 m de l'axe principal, 333 m de l'autre). Avec ces données réelles,
