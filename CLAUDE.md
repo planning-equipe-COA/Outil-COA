@@ -26,6 +26,11 @@
   (retirés aussi des accueils rangés). Raccourcis en tête de `postesView` : Tous les avions, Codes avion, Postes par code, Quel poste AG ?,
   Gros porteurs, Fiches MUA.
 
+- **Réponse directe « postes hélicoptères »** (signalé : « Helico » donnait de tout sauf les deux postes) : `quickAns(q)` → `heliCard()` en tête
+  de « Tout » et de toute rubrique (`HELI_RE` : helico, hélicoptère, heli, hélistation, rotor…). MUA ouvert : postes hélico du guide AG chiffré
+  (finder k = heli, conseillé / possible) ; sinon `HELI_AIP` = 65 et 24B / 25B (APDC, public, confirmés par Raph le 30/12). Rappels SAMU et
+  quick-turn 1 h ; bouton → Quel poste AG ? en mode hélico (`data-heli`). Pour une autre question « directe » du même genre : l'ajouter à `quickAns`.
+
 ## POINT DU 31 DÉC. 2026
 - **Relais redéployé par Raph** (16 h) et vérifié : `?traffic=1` renvoie `la` / `lo` à ≤ 8 NM ; `?vols=1`, `?icao=LFML` et `?wx=LFML` répondent.
 - **Premier vrai vol vu en 31** : CCM38QO à l'atterrissage en **31R** à 15:00 Z (3 m de l'axe principal, 333 m de l'autre). Avec ces données réelles,
