@@ -10,6 +10,13 @@
 > **RÈGLE DE FIN DE SÉANCE (11 déc. 2026, demandée par Raph) : avant de terminer, laisser ici un point daté** de ce qui a été fait,
 > de ce qui reste à faire et de ce qui attend Raph (iPhone ou Mac), puis le publier, pour que la séance suivante reprenne au bon endroit.
 
+## POINT DU 31 DÉC. 2026
+- **Relais redéployé par Raph** (16 h) et vérifié : `?traffic=1` renvoie `la` / `lo` à ≤ 8 NM ; `?vols=1`, `?icao=LFML` et `?wx=LFML` répondent.
+- **Premier vrai vol vu en 31** : CCM38QO à l'atterrissage en **31R** à 15:00 Z (3 m de l'axe principal, 333 m de l'autre). Avec ces données réelles,
+  l'appli affiche « 31R · observée ». Reste à voir : un vrai vol sur la 13R / 31L.
+- Quota adsb.lol : un refus 429 à 15:05 Z, réponse de nouveau à 15:08 Z ; la dernière piste vue est gardée 45 min. OpenSky toujours injoignable.
+- Aucun changement de l'appli (v227). Rien n'attend Raph.
+
 ## POINT DU 30 DÉC. 2026
 - **Un seul sens pour les arrivées et les départs** (Raph, 30/12 : « en 13 à l'arrivée, on l'est aussi au départ et inversement »). L'affichage de nuit
   « ARR 13L / DEP 31R » (v225, tiré de l'AIP AD 2.21) était faux en pratique : retiré en v226. Ne pas le remettre.
@@ -28,8 +35,7 @@
 - **Confirmé par Raph** (30/12, 11 h 15) : passage en 13, comme mesuré (2 atterrissages et 1 décollage en 13L vers 10:00 Z).
 - **Quota adsb.lol** : le 30/12 à 10:15 Z le relais recevait 429 (OpenSky toujours injoignable) → pas de piste automatique pendant ces refus, dernière
   piste gardée 45 min puis choix à la main. Si trop fréquent : relais OpenSky hors Cloudflare (`tools/opensky-relay.js`, hébergement à choisir).
-- **ATTEND RAPH** : redéployer `tools/notam-worker.js` dans Cloudflare (`coa-notam`) en rentrant. Ensuite vérifier que `?traffic=1` renvoie `la` / `lo`
-  et que la carte Pistes affiche « Vue sur l'ADS-B : … en 13L ». Reste à voir : un vrai vol en 31 et un sur la 13R / 31L.
+- Relais redéployé par Raph le 31/12 (voir point du 31 déc.).
 
 ## POINT DU 29 DÉC. 2026
 - **ETA depuis une ED : couleur selon le retard** (demandé) : nouveau champ facultatif « Heure prévue STA (Z) » (`cSta`, `CALC.sta`,
